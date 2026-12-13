@@ -43,10 +43,11 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
  .folio .gallery header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .folio .gallery section:not([hidden]){
    display:block;height:100%;overflow-y:auto;overflow-x:hidden;
-   touch-action:pan-x pinch-zoom;overscroll-behavior-y:contain;scrollbar-width:none;
+   scroll-snap-type:y mandatory;scroll-behavior:auto;overscroll-behavior-y:contain;scrollbar-width:none;
  }
  .folio .gallery section::-webkit-scrollbar,.folio nav::-webkit-scrollbar{display:none}
  .folio .gallery section a{
+   scroll-snap-align:start;scroll-snap-stop:always;scroll-margin:0;
    height:100%;width:100%;aspect-ratio:auto;margin:0;border-radius:0;outline:none;
    align-items:flex-end;
    padding:0 22px max(36px,calc(env(safe-area-inset-bottom) + 24px));color:white;
@@ -59,13 +60,6 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
  .folio .gallery strong{font-size:clamp(24px,7vw,34px);line-height:1.1;letter-spacing:-.035em;display:-webkit-box;-webkit-line-clamp:4;overflow:hidden}
  .folio .gallery section a{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:13px}
  .feed-position{display:block;position:absolute;top:16px;right:16px;padding:6px 12px;background:#101010aa;border-radius:20px;font:600 13px Arial}
-}
-@supports (animation-timeline:view()){
- @media(max-width:700px) and (prefers-reduced-motion:no-preference){
-   .folio .gallery a{view-timeline-name:--slide}
-   .folio .gallery .cover img{animation:feed-drag linear both;animation-timeline:--slide}
-   @keyframes feed-drag{0%{transform:translateY(-10%) scale(1.2)}50%{transform:none}100%{transform:translateY(10%) scale(1.2)}}
- }
 }
 @media(max-width:700px){body:has(.folio) .site-navigation-inner{padding-block:0}}
 .shelf-short{display:none}
