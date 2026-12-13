@@ -1,6 +1,6 @@
 import type { RefCallback } from "react";
 
-// A drag owns one page. Crossing its midpoint commits even before lift-off.
+// A drag owns one page. Dragging through 80% of the cover commits even before lift-off.
 export const attachFeed: RefCallback<HTMLElement> = node => {
   if (!node) return;
   const el = node;
@@ -63,7 +63,7 @@ export const attachFeed: RefCallback<HTMLElement> = node => {
     if (committed) return;
     const offset = Math.max(-origin, Math.min(el.scrollHeight-height-origin, delta));
     el.scrollTop = origin + offset;
-    if (Math.abs(offset) >= height / 2) {
+    if (Math.abs(offset) >= height * 0.8) {
       committed = true;
       settle(origin + Math.sign(offset)*height);
     }

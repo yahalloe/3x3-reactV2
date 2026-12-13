@@ -6,19 +6,16 @@ body:has(.folio) .site-navigation-inner{height:68px}
 body:has(.folio) .site-nav-link[data-active]{color:white}
 body:has(.folio) .site-nav-link:after{background:#ff795c}
 .folio{font-family:Arial,sans-serif;padding-bottom:50px}
-.folio nav,.views,.gallery header{display:flex;align-items:center}
+.folio nav,.gallery header{display:flex;align-items:center}
 .folio nav{gap:6px;overflow:auto;padding:24px 0}
 .folio button{font:600 14px Arial,sans-serif;color:#babab9;white-space:nowrap}
 .folio nav button{padding:11px 17px;border-radius:30px}
 .folio button:hover{background:#303030;color:white}
 .folio nav [aria-pressed=true]{background:#faf8f2;color:#151515}
-.views button{display:grid;place-items:center;width:39px;height:39px;border-radius:50%}
 .folio{max-width:960px}
 .gallery{min-width:0}
 .gallery header{justify-content:space-between;margin-bottom:16px}
 .gallery h1{font:600 clamp(24px,2.3vw,36px)/1.1 Arial;letter-spacing:-.05em}
-.views{background:#202020;padding:3px;border-radius:30px}
-.views [aria-pressed=true]{background:#414141;color:white}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gallery a,.empty{display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:center;gap:12px;border-radius:10px;background:#212121}
 .tiles a,.tiles .empty{aspect-ratio:1.08;padding:14px;align-items:end}
@@ -27,8 +24,6 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
 .tiles small,.tiles a svg{display:none}
 .tiles strong{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2;font-size:clamp(14px,1.2vw,18px);line-height:1.16;letter-spacing:-.025em}
 .gallery a:hover{outline:2px solid white}
-.rows a{margin-bottom:8px;padding:8px 16px 8px 8px}
-.rows .cover{width:58px;aspect-ratio:1;border-radius:6px;flex:none}
 .empty{justify-content:center;color:#aaa}
 @media(max-width:850px){
 .folio nav{padding:16px 0}
@@ -46,7 +41,6 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
  .folio nav button{padding:10px 13px}
  .folio .gallery{flex:1;min-height:0;position:relative}
  .folio .gallery header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .folio .views{display:none}
  .folio .gallery section:not([hidden]){
    display:block;height:100%;overflow-y:auto;overflow-x:hidden;
    touch-action:pan-x pinch-zoom;overscroll-behavior-y:contain;scrollbar-width:none;

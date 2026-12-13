@@ -15,7 +15,6 @@ const tabNames: Record<string,string> = {
 export function Home(){
  const {settings,collections,getAnimeForCollection,loading}=useContent();
  const [params,setParams]=useSearchParams();
- const [list,setList]=useState(false);
  const shelves=collections.filter(c=>c.isPublished&&!c.deletedAt).sort((a,b)=>a.sortOrder-b.sortOrder);
  const current=shelves.find(c=>c.slug===(params.get("shelf")||"favorites"))||shelves[0];
  // Retain the actual image nodes, including each cover's loaded and fallback state.
@@ -40,14 +39,6 @@ export function Home(){
        <h1>{current?.title ?? settings.homeTitle}</h1>
        
      </div>
-     <div className="views" role="group" aria-label="Display mode">
-       {[false,true].map(mode=><button key={String(mode)} aria-label={mode?"List":"Grid"} aria-pressed={mode===list} onClick={()=>setList(mode)}>
-         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-           {mode ? <path d="M2 4h3v3H2zm6 0h14v3H8zM2 11h3v3H2zm6 0h14v3H8zM2 18h3v3H2zm6 0h14v3H8z"/> :
-             Array.from({length:9},(_,i)=><rect key={i} x={2+i%3*7} y={2+Math.floor(i/3)*7} width="5" height="5" rx="1"/>)}
-         </svg>
-       </button>)}
-     </div>
    </header>
    {shelves.map(shelf=>{
      const selected=shelf.slug===active;
@@ -55,7 +46,7 @@ export function Home(){
      const {slots,overflow}=boardPositions(getAnimeForCollection(shelf.slug));
      const cards=[...slots,...overflow];
      const count=cards.filter(Boolean).length;
-     return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!selected} aria-label={shelf.title} className={list?"rows":"tiles"}>
+     return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!selected} aria-label={shelf.title} className="tiles">
      {cards.map((a,i)=>a?
        <Link key={a.id} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
          <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={preferredCover(a.slug,a.cardImageUrl)?50:a.focalX} focalY={preferredCover(a.slug,a.cardImageUrl)?40:a.focalY} priority={i===0} transitionName={"art-"+a.slug}/>
