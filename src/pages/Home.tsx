@@ -20,6 +20,7 @@ export function Home(){
  // Retain the actual image nodes, including each cover's loaded and fallback state.
  const [visited,setVisited]=useState<Set<string>>(()=>new Set());
  const active=current?.slug;
+ const tabs=useRef<HTMLElement>(null);
  const rail=useRef<HTMLDivElement>(null);
  const [mobile,setMobile]=useState(()=>matchMedia("(max-width:700px)").matches);
  const selectedIndex=shelves.indexOf(current);
@@ -39,9 +40,36 @@ export function Home(){
      if(width!==el.clientWidth){width=el.clientWidth;align()}
    });
    observer.observe(el);
-   el.closest("main")?.querySelector("nav button[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
-   return ()=>observer.disconnect();
- },[mobile,selectedIndex]);
+   const nav=tabs.current!;
+   const buttons=Array.from(nav.querySelectorAll("button"));
+   let centers:number[]=[];
+   const follow=()=>{
+     if(!el.clientWidth || !centers.length)return;
+     const page=Math.min(centers.length-1,Math.max(0,el.scrollLeft/el.clientWidth));
+     const i=Math.floor(page);
+     const center=centers[i]+((centers[i+1]??centers[i])-centers[i])*(page-i);
+     nav.style.setProperty("--indicator",center+"px");
+     nav.scrollLeft=Math.max(0,center-nav.clientWidth/2);
+     buttons.forEach((button,index)=>{
+       const weight=Math.max(0,1-Math.abs(page-index));
+       button.style.setProperty("--strength",String(.68+.32*weight));
+     });
+   };
+   const measure=()=>{
+     centers=buttons.map(button=>button.offsetLeft+button.offsetWidth/2);
+     follow();
+   };
+   const sizes=new ResizeObserver(measure);
+   buttons.forEach(button=>sizes.observe(button));
+   sizes.observe(nav);
+   measure();
+   el.addEventListener("scroll",follow,{passive:true});
+   return ()=>{
+     observer.disconnect();
+     sizes.disconnect();
+     el.removeEventListener("scroll",follow);
+   };
+ },[mobile,selectedIndex,collections]);
  useEffect(()=>{
    const el=rail.current;
    if(!mobile || !el)return;
@@ -65,7 +93,7 @@ export function Home(){
  useEffect(()=>{document.title=settings.homeTitle+" · Anime archive"},[settings.homeTitle]);
 
  return <main className="folio">
-   <nav aria-label="Switch collection">{shelves.map(c=>
+   <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>
      <button key={c.id} aria-pressed={current===c} onClick={()=>{setParams(c.slug==="favorites"?{}:{shelf:c.slug})}}>
        <span className="shelf-full">{c.title}</span>
        <span className="shelf-short">{tabNames[c.slug] ?? c.title.trim().split(/\s+/).slice(0,2).join(" ")}</span>

@@ -78,9 +78,10 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
    text-shadow:0 1px 5px #000;padding:12px 0;min-height:44px;
    border-radius:0;opacity:.78;
  }
- .folio nav button[aria-pressed=true]{opacity:1}
- .folio nav button[aria-pressed=true]:after{
-   content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+ .folio nav button,.folio nav button:is(:hover,[aria-pressed=true]){opacity:var(--strength,.78);transition:none}
+ .folio nav:after{
+   content:"";position:absolute;bottom:21px;left:0;pointer-events:none;
+   transform:translateX(calc(var(--indicator,-30px) - 50%));
    width:24px;height:3px;background:white;border-radius:4px;box-shadow:0 1px 4px #0005
  }
  .folio .feed-position{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);padding:0;background:none;font-size:11px;opacity:.8}
