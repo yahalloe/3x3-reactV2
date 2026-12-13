@@ -14,6 +14,34 @@ export const attachFeed: RefCallback<HTMLElement> = node => {
   let suppressUntil = 0, frame = 0, timer = 0;
   let wheel = false, distance = 0;
 
+  // Keep the visible show stable when returning from details or resizing.
+  const shelf=el.dataset.shelf;
+  const key="feed:"+shelf;
+  let last="";
+  try{last=sessionStorage.getItem(key)??""}catch{ /* optional */ }
+  let previousHeight=0;
+  const observer=new ResizeObserver(()=>{
+    if(!mobile.matches || !el.clientHeight || previousHeight===el.clientHeight)return;
+    previousHeight=el.clientHeight;
+    const cards=Array.from(el.querySelectorAll<HTMLElement>("[data-show]"));
+    const index=cards.findIndex(card=>card.dataset.show===last);
+    if(index>=0)el.scrollTop=index*el.clientHeight;
+  });
+  observer.observe(el);
+  // A tap can precede the final scroll event.
+  el.addEventListener("click",e=>{
+    const slug=e.target instanceof Element?e.target.closest<HTMLElement>("[data-show]")?.dataset.show:null;
+    if(slug && !e.defaultPrevented)try{sessionStorage.setItem(key,slug)}catch{ /* optional */ }
+  },{signal:events.signal});
+  el.addEventListener("scroll",()=>{
+    if(!mobile.matches || !el.clientHeight)return;
+    const page=el.scrollTop/el.clientHeight;
+    if(Math.abs(page-Math.round(page))>.01)return;
+    const slug=el.querySelectorAll<HTMLElement>("[data-show]")[Math.round(page)]?.dataset.show;
+    if(!slug||last===slug)return;
+    last=slug;
+    try{sessionStorage.setItem(key,slug)}catch{ /* optional */ }
+  },{signal:events.signal});
   function begin() {
     cancelAnimationFrame(frame);
     height = el.clientHeight;
@@ -86,6 +114,7 @@ export const attachFeed: RefCallback<HTMLElement> = node => {
     },220);
   }, options);
   return () => {
+    observer.disconnect();
     events.abort();
     clearTimeout(timer);
     cancelAnimationFrame(frame);

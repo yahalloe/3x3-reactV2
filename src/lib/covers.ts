@@ -5,3 +5,12 @@ export const covers: Record<string,string> = {
   "hunter-x-hunter": "/anime/hunter-team.png"
 };
 
+
+const originals:Record<string,string>={
+  frieren:"https://media.kitsu.app/anime/46474/poster_image/99d7df09d8cb9360b1e02825372ce612.jpg",
+  monogatari:"/anime/monogatari.jpg",
+  "hunter-x-hunter":"https://media.kitsu.app/anime/poster_images/6448/original.png"
+};
+export function preferredCover(slug:string,url:string){
+  return originals[slug]===url ? covers[slug] : undefined;
+}

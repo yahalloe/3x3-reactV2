@@ -1,3 +1,4 @@
+import {Detail} from "../components/AnimePage";
 import "../styles/studio.css";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -91,6 +92,7 @@ function AdminWorkspace({ email }: { email: string }) {
   const [draftSession,setDraftSession]=useState(0);
   const [confirmation,setConfirmation]=useState<{title:string;action:()=>void}|null>(null);
   const editableCollections = collectionPositions(collections);
+  const [preview,setPreview]=useState(false);
   const [tab, setTab] = useState<Tab>("anime");
   const [step, setStep] = useState<"details" | "placement">("details");
   const [form, setForm] = useState<AnimeForm>(() => blankAnime(collections[0]?.id, firstFreePosition(anime.filter((item) => item.collectionId === collections[0]?.id))));
@@ -167,6 +169,10 @@ function AdminWorkspace({ email }: { email: string }) {
             <div className="grid gap-5 p-5">
               {step === "details" ? <>
                 <JikanAnimePicker key={form.id} onSelect={(entry) => setForm((current) => ({ ...current, ...animeImportFields(entry), artworkLocked: false, focalX: 50, focalY: 50 }))} />
+                <button type="button" aria-expanded={preview} className="editor-secondary-button" onClick={()=>setPreview(!preview)}>{preview?"Close preview":"Preview details"}</button>
+                {preview && <div className="entry draft-preview" inert>
+                  <Detail anime={{...form,collectionSlug:collections.find(c=>c.id===form.collectionId)?.slug??""}} offset={0} parent="/" title={collections.find(c=>c.id===form.collectionId)?.title} position={form.sortOrder+1} count={9}/>
+                </div>}
                 <ArtworkPicker key={`${form.id}:${form.slug}`} slug={form.slug} title={form.title} value={form} onChange={(patch) => setForm((current) => ({ ...current, ...patch }))} />
                 <Field label="Title" value={form.title} onChange={(title) => setForm({ ...form, title })} required={false} />
                 <TextArea label="Your take" rows={4} value={form.editorNote} onChange={(editorNote)=>setForm({...form,editorNote})} />

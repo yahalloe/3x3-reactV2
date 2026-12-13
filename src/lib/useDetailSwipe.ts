@@ -4,6 +4,7 @@ import {useNavigate} from "react-router-dom";
 export function useDetailSwipe(previous?:string,next?:string){
   const navigate=useNavigate();
   const start=useRef<{x:number;y:number;id:number;locked:boolean}|null>(null);
+  const wheelUntil=useRef(0);
   const suppress=useRef(false);
   const track=useRef<HTMLDivElement>(null);
   const animation=useRef<Animation|null>(null);
@@ -40,7 +41,7 @@ export function useDetailSwipe(previous?:string,next?:string){
     animation.current=motion;
     motion.onfinish=()=>{
       if(animation.current!==motion)return;
-      if(slug)navigate("/anime/"+slug);
+      if(slug)navigate("/anime/"+slug,{replace:true});
       else{
         el.style.removeProperty("transform");
         motion.cancel();
@@ -57,6 +58,11 @@ export function useDetailSwipe(previous?:string,next?:string){
       if(!el||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
       e.preventDefault();
       if(start.current)return;
+      const now=performance.now();
+      if(now<wheelUntil.current){
+        wheelUntil.current=now+180;
+        return;
+      }
       clearTimeout(timer);
       if(animation.current)blocked=true;
       timer=window.setTimeout(()=>{
@@ -72,7 +78,7 @@ export function useDetailSwipe(previous?:string,next?:string){
       const drag=slug?Math.min(width,Math.abs(distance)):Math.min(32,Math.abs(distance)*.14);
       el.style.transform="translate3d("+Math.sign(distance)*drag+"px,0,0)";
       if(slug && drag>=width/2){
-        blocked=true;
+        wheelUntil.current=now+400;
         settle(el,Math.sign(distance)*width,slug);
       }
     }

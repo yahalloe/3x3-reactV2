@@ -6,7 +6,7 @@ import {boardPositions} from "../lib/adminModel";
 import {SavedArtwork} from "../components/SavedArtwork";
 import "../styles/folio.css";
 
-import {covers} from "../lib/covers";
+import {preferredCover} from "../lib/covers";
 
 const tabNames: Record<string,string> = {
   favorites: "Main", romcom: "Romcom", drama: "Drama", music: "Music"
@@ -55,10 +55,10 @@ export function Home(){
      const {slots,overflow}=boardPositions(getAnimeForCollection(shelf.slug));
      const cards=[...slots,...overflow];
      const count=cards.filter(Boolean).length;
-     return <section ref={attachFeed} key={shelf.slug} hidden={!selected} aria-label={shelf.title} className={list?"rows":"tiles"}>
+     return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!selected} aria-label={shelf.title} className={list?"rows":"tiles"}>
      {cards.map((a,i)=>a?
-       <Link key={a.id} to={"/anime/"+a.slug} aria-label={a.title}>
-         <SavedArtwork className="cover" sources={[covers[a.slug],a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={covers[a.slug]?50:a.focalX} focalY={covers[a.slug]?40:a.focalY} priority={i===0}/>
+       <Link key={a.id} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
+         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={preferredCover(a.slug,a.cardImageUrl)?50:a.focalX} focalY={preferredCover(a.slug,a.cardImageUrl)?40:a.focalY} priority={i===0} transitionName={"art-"+a.slug}/>
          <small>{String(i+1).padStart(2,"0")}</small>
          <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>

@@ -4,7 +4,7 @@ import {Link, useParams} from "react-router-dom";
 import {Footer} from "./Footer";
 import {NotFound} from "../pages/NotFound";
 import {getLocalArtwork,useContent} from "../content/ContentProvider";
-import {covers} from "../lib/covers";
+import {preferredCover} from "../lib/covers";
 import {PageSkeleton} from "./PageSkeleton";
 import {SavedArtwork} from "./SavedArtwork";
 import {Synopsis} from "./Synopsis";
@@ -15,7 +15,10 @@ export function AnimePage(){
   const {getAnime,getCollection,getAnimeForCollection,loading}=useContent();
   const anime=getAnime(id??"");
   useEffect(()=>{
-    if(anime) document.title=anime.title+" · yahalloe";
+    if(anime){
+      document.title=anime.title+" · yahalloe";
+      try{sessionStorage.setItem("feed:"+anime.collectionSlug,anime.slug)}catch{ /* optional */ }
+    }
   },[anime]);
   const list=anime?getAnimeForCollection(anime.collectionSlug):[];
   const index=list.findIndex(item=>item.id===anime?.id);
@@ -37,17 +40,17 @@ export function AnimePage(){
   </>
 }
 
-function Detail({anime,offset,parent,title,position,count}:{
+export function Detail({anime,offset,parent,title,position,count}:{
   anime:import("../content/ContentProvider").Anime; offset:number; parent:string;
   title?:string; position:number; count:number;
 }){
-  const cover=covers[anime.slug];
+  const cover=preferredCover(anime.slug,anime.detailImageUrl || anime.cardImageUrl);
   return <article inert={offset!==0} style={offset?{position:"absolute",left:offset*100+"%",top:"var(--preview-top,0px)",width:"100%"}:undefined}>
         <div className="entry-art">
-          <SavedArtwork className="entry-image" priority={offset===0} title={anime.title}
+          <SavedArtwork className="entry-image" priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
             sources={[cover,anime.detailImageUrl,anime.cardImageUrl,getLocalArtwork(anime.slug)]}
             focalX={cover?50:anime.focalX} focalY={cover?40:anime.focalY}/>
-          <Link to={parent} className="entry-back" aria-label="Back to collection">
+          <Link viewTransition to={parent} className="entry-back" aria-label="Back to collection">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 5l-7 7 7 7"/></svg>
           </Link>
         </div>

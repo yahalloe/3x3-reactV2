@@ -83,3 +83,10 @@
  .studio-tabs{grid-template-columns:1fr 1.3fr 1.14fr minmax(44px,.9fr) 1fr}
  .studio [aria-label="Your shows list"] button{width:min(205px,78vw)}
 }
+.studio .draft-preview{width:100%;margin:0;background:#131313;border-radius:16px}
+.studio .draft-preview article{display:block}
+.studio .draft-preview .entry-art{position:relative;top:auto}
+.studio .draft-preview .entry-image{height:clamp(260px,45svh,440px);aspect-ratio:auto;mask-image:linear-gradient(black 50%,transparent)}
+.studio .draft-preview .entry-copy{padding:0 18px 18px;position:relative;margin-top:-80px}
+.studio .draft-preview h1{font-size:32px}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}

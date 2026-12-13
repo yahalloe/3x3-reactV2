@@ -17,6 +17,10 @@ test('editor migration: authorization, draft CAS, publishing, history and parent
     await db.exec(base);
     await db.exec(await readFile(new URL('../supabase/migrations/202609100002_artwork_selection.sql',import.meta.url),'utf8'));
     await db.exec(await readFile(new URL('../supabase/migrations/202609140001_editor_safety.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/202612130001_validate_archive.sql',import.meta.url),'utf8'));
+    await assert.rejects(db.exec("update public.anime set title=' ' where slug='hyouka'"),/anime_fields/);
+    await assert.rejects(db.exec("update public.collections set sort_order=-1 where slug='favorites'"),/collection_fields/);
+    await assert.rejects(db.exec("update public.site_settings set home_title=''"),/site_fields/);
     const publish=async(entity,id)=>{
       const row=(await db.query('select revision from public.editor_drafts where entity=$1 and entity_id=$2',[entity,id])).rows[0];
       return db.query('select public.publish_editor_draft($1,$2,$3)',[entity,id,row.revision]);
