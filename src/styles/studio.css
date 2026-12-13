@@ -1,0 +1,85 @@
+.studio{
+ --color-cyan-200:#fff8ed;--color-cyan-300:#faf8f2;--color-cyan-400:#ff957a;
+ --color-zinc-950:#131313;--color-zinc-900:#232323;--color-zinc-500:#aaa;
+ background:#131313;color:#faf9f6;font-family:Arial,sans-serif;min-height:100dvh
+}
+.studio :is(h1,h2,h3,button,nav){font-family:inherit}
+.studio>div{max-width:1120px}
+.studio :is(fieldset,form,section,label,.grid>*,.flex>*){min-width:0}
+.studio :is(button,input,select,textarea,summary){scroll-margin:90px 0 150px}
+.studio :focus-visible{outline:2px solid #ffad96;outline-offset:2px}
+.studio h1{font-size:clamp(26px,4vw,42px);line-height:1.15;font-weight:700;letter-spacing:-.055em;margin-top:8px}
+.studio h2{letter-spacing:-.035em}
+.studio-brand{font-size:18px;font-weight:700;letter-spacing:-.06em}
+.studio-brand:after{content:".";color:#ff8565}
+.studio-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio .admin-panel{background:#1c1c1c;border:1px solid #333;border-radius:20px;box-shadow:none}
+.studio .studio-login{margin-top:clamp(24px,10vh,110px);padding:clamp(22px,5vw,40px)}
+.studio-login h1{font-size:34px;margin-top:24px}
+.studio-caption{color:#bababa;margin:10px 0 28px;font-size:15px;line-height:1.5}
+.studio-login .admin-button{width:100%;margin-top:6px}
+.studio .admin-input{background:#111;border:1px solid #404040;border-radius:12px;min-height:46px;padding:12px;font-weight:400;color:white;max-width:100%}
+.studio .admin-input:focus{border-color:#faf8f2;box-shadow:none}
+.studio .admin-input::placeholder{color:#999}
+.studio .section-label{color:#bdbdbd;font:600 11px Arial;letter-spacing:.12em}
+.studio :is(.admin-button,.editor-secondary-button,.editor-text-button){min-height:44px;font-weight:600}
+.studio .admin-button{background:#faf8f2;color:#161616}
+.studio .editor-secondary-button{background:#282828;border-color:#444}
+.studio .editor-text-button{color:#faf8f2}
+.studio input[type=checkbox]{height:20px;width:20px;accent-color:#ff977d}
+.studio label:has(input[type=checkbox]){min-height:44px}
+.studio-tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;background:#131313f5;backdrop-filter:blur(16px);padding:20px 0;margin-bottom:8px}
+.studio-tabs button{color:#bdbdbd;min-height:44px;border-radius:30px;background:transparent}
+.studio-tabs button[aria-current],.studio-steps button[aria-pressed=true]{color:#171717;background:#faf8f2}
+.studio-steps{display:flex;gap:6px;padding:16px 18px 0}
+.studio-steps button{min-height:44px;font-size:14px;color:#bbb}
+.studio .editor-columns{gap:20px}
+.studio aside button[aria-pressed=true]{background:#353535;box-shadow:inset 0 0 0 1px #666}
+.studio [aria-label="Your shows list"]{scrollbar-width:thin;scroll-snap-type:x proximity}
+.studio [aria-label="Your shows list"] button{scroll-snap-align:start}
+.studio [aria-label="3 by 3 position picker"]{margin:auto;width:100%}
+.studio [aria-label="3 by 3 position picker"] button[aria-pressed=true]{border-color:#ff977d;background:#ff977d18}
+.studio summary{padding-block:6px}
+.studio-save{position:sticky;bottom:0;z-index:10;background:#1c1c1cf7;border-radius:0 0 20px 20px}
+.studio-trash{padding-inline:14px}
+.studio-trash button{min-height:44px}
+.studio-save .draft-controls{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.studio-save .draft-controls>p{flex:1}
+.draft-controls>.flex{gap:8px}
+.studio dialog{max-height:85dvh;overflow:auto;padding:20px}
+.studio dialog .flex{flex-wrap:wrap;gap:8px}
+@media(max-width:1023px){
+ .studio [aria-label="Your shows list"] button{width:184px}
+ .studio [aria-label="Your shows list"]{padding-bottom:2px}
+ .studio aside .mb-3{margin-bottom:6px}
+}
+@media(max-width:700px){
+ .studio{padding:16px 12px calc(24px + env(safe-area-inset-bottom))}
+ .studio-header{padding:0 4px}
+ .studio-tabs{display:grid;grid-template-columns:1fr 1.3fr 1.14fr .78fr 1fr;gap:0;padding:8px 0;margin:10px 0 8px}
+ .studio-tabs button{flex-direction:column;justify-content:center;gap:5px;font-size:clamp(10px,2.9vw,12px);padding:9px 0;border-radius:12px;min-width:0}
+ .studio .admin-panel{padding:15px;border-radius:16px}
+ .studio .editor-columns{grid-template-columns:minmax(0,1fr);gap:12px}
+ .studio :is(input:not([type=checkbox]),textarea,select){font-size:16px}
+ .studio .p-5{padding:14px}
+ .studio .p-4{padding:12px}
+ .studio-steps{padding:12px 12px 0}
+ .studio-steps button{flex:1;padding:6px;font-size:13px}
+ .studio-save .draft-controls{display:grid;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+ .studio-save p:empty{display:none}
+ .studio-save p{font-size:12px;max-height:65px;overflow:auto}
+ .draft-controls>.flex{display:grid;grid-template-columns:1fr 1.3fr}
+ .draft-controls>.flex button{padding:8px;width:100%;font-size:13px}
+ #editor-collections .admin-panel>div:first-child{flex-wrap:wrap;gap:0}
+ #editor-collections .overflow-x-auto button{min-width:158px}
+ .studio dialog{width:calc(100% - 24px);max-width:420px}
+}
+@media(max-height:520px){.studio-tabs,.studio-save{position:static}}
+.studio [aria-label="3 by 3 position picker"] button:disabled{opacity:.85}
+.studio .admin-panel button:not([aria-pressed]){min-height:44px}
+.studio .admin-panel .editor-secondary-button{min-width:44px}
+.studio [aria-label="Your shows list"]{scrollbar-width:none}
+@media(max-width:700px){
+ .studio-tabs{grid-template-columns:1fr 1.3fr 1.14fr minmax(44px,.9fr) 1fr}
+ .studio [aria-label="Your shows list"] button{width:min(205px,78vw)}
+}

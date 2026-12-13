@@ -5,7 +5,7 @@ import { collectionPath } from "../lib/publicNavigation";
 
 export function Others({ standalone = false }: { standalone?: boolean }) {
   const { collections } = useContent();
-  const otherCollections = collections.filter((collection) => collection.slug !== "favorites" && collection.isPublished);
+  const otherCollections = collections.filter((collection) => collection.slug !== "favorites" && collection.isPublished && !collection.deletedAt);
 
   return (
     <section className="border-y border-white/15 bg-zinc-950" aria-label="Other Collections">

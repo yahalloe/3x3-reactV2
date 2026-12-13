@@ -7,6 +7,8 @@ import { canonicalSlug } from "../lib/publicNavigation";
 export type StreamingProvider = "netflix" | "crunchyroll";
 
 export interface Collection {
+  revision?: number;
+  deletedAt?: string | null;
   id: string;
   slug: string;
   title: string;
@@ -18,6 +20,8 @@ export interface Collection {
 }
 
 export interface Anime {
+  revision?: number;
+  deletedAt?: string | null;
   artworkLocked?: boolean;
   focalX?: number;
   focalY?: number;
@@ -36,6 +40,7 @@ export interface Anime {
 }
 
 export interface SiteSettings {
+  revision?: number;
   homeTitle: string;
   archiveLabel: string;
   aboutTitle: string;
@@ -85,11 +90,13 @@ type ContentContextValue = {
 const ContentContext = createContext<ContentContextValue | null>(null);
 
 const mapCollection = (row: Record<string, unknown>): Collection => ({
+  revision: Number(row.revision ?? 1), deletedAt: row.deleted_at as string | null,
   id: String(row.id), slug: String(row.slug), title: String(row.title), eyebrow: String(row.eyebrow),
   description: String(row.description), coverImageUrl: String(row.cover_image_url), sortOrder: Number(row.sort_order), isPublished: Boolean(row.is_published),
 });
 
 const mapAnime = (row: Record<string, unknown>, collectionSlug: string): Anime => ({
+  revision: Number(row.revision ?? 1), deletedAt: row.deleted_at as string | null,
   artworkLocked: row.artwork_locked === true, focalX: Number(row.focal_x ?? 50), focalY: Number(row.focal_y ?? 50),
   id: String(row.id), collectionId: String(row.collection_id), collectionSlug, slug: String(row.slug), title: String(row.title),
   cardImageUrl: String(row.card_image_url ?? ""), detailImageUrl: String(row.detail_image_url ?? ""), synopsis: String(row.synopsis ?? ""),
@@ -129,7 +136,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     let nextSettings = fallbackSettings;
     if (settingsResult.data) {
       const row = settingsResult.data;
-      nextSettings = { homeTitle: row.home_title, archiveLabel: row.archive_label, aboutTitle: row.about_title, aboutBody: row.about_body, footerText: row.footer_text };
+      nextSettings = { revision: row.revision, homeTitle: row.home_title, archiveLabel: row.archive_label, aboutTitle: row.about_title, aboutBody: row.about_body, footerText: row.footer_text };
     }
     setSettings(nextSettings);
       const slugsByCollectionId = new Map(nextCollections.map((collection) => [collection.id, collection.slug]));
@@ -153,9 +160,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ContentContextValue>(() => ({
     settings, collections, anime, loading, error, refresh,
-    getCollection: (slug) => collections.find((collection) => collection.slug === slug && collection.isPublished),
-    getAnime: (slug) => anime.find((entry) => entry.slug === canonicalSlug(slug) && entry.isPublished && collections.some((collection) => collection.id === entry.collectionId && collection.isPublished)),
-    getAnimeForCollection: (slug) => anime.filter((entry) => entry.collectionSlug === slug && entry.isPublished).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
+    getCollection: (slug) => collections.find((collection) => collection.slug === slug && collection.isPublished && !collection.deletedAt),
+    getAnime: (slug) => anime.find((entry) => entry.slug === canonicalSlug(slug) && entry.isPublished && !entry.deletedAt && collections.some((collection) => collection.id === entry.collectionId && collection.isPublished && !collection.deletedAt)),
+    getAnimeForCollection: (slug) => anime.filter((entry) => entry.collectionSlug === slug && entry.isPublished && !entry.deletedAt && collections.some(c => c.id === entry.collectionId && c.isPublished && !c.deletedAt)).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
   }), [settings, collections, anime, loading, error, refresh]);
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

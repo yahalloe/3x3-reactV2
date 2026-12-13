@@ -69,7 +69,7 @@ export function PositionPicker({ items, currentId, value, onChange }: {
         return <button type="button" key={location} disabled={!available} aria-pressed={value === index} aria-label={`${location}${occupant ? `, occupied by ${occupant.title}` : value === index ? ", selected" : ", available"}`}
           title={occupant ? `Occupied: ${occupant.title}` : location} onClick={() => onChange(index)}
           className={`relative aspect-square overflow-hidden rounded-xl border-2 transition ${value === index && available ? "border-cyan-300 bg-cyan-300/15 ring-2 ring-cyan-300/20" : "border-white/10 bg-zinc-900 enabled:hover:border-cyan-300/70"}`}>
-          {occupant ? <><Cover src={occupant.image} title="" className="absolute inset-0 h-full w-full opacity-35" /><span className="absolute inset-x-1 bottom-1 line-clamp-2 text-[10px] leading-3 text-zinc-200">{occupant.title}</span><span aria-hidden="true" className="relative text-xl">▣</span></>
+          {occupant ? <><Cover src={occupant.image} title="" className="absolute inset-0 h-full w-full opacity-35" /><span className="absolute inset-x-1 bottom-1 line-clamp-2 text-[10px] leading-3 text-zinc-200">{occupant.title}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute top-2 left-2 h-4 w-4"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></>
             : <span className={value === index ? "text-2xl text-cyan-300" : "text-xl text-zinc-600"} aria-hidden="true">{value === index ? "✓" : "+"}</span>}
         </button>;
       })}

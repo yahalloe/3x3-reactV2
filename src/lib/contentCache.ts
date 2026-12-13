@@ -16,8 +16,8 @@ export function readSnapshot() {
   try { return parseSnapshot(localStorage.getItem(CONTENT_CACHE_KEY)); } catch { return null; }
 }
 export function saveSnapshot(snapshot: ContentSnapshot) {
-  const collections = snapshot.collections.filter((item) => item.isPublished);
+  const collections = snapshot.collections.filter((item) => item.isPublished && !item.deletedAt);
   const ids = new Set(collections.map((item) => item.id));
-  const anime = snapshot.anime.filter((item) => item.isPublished && ids.has(item.collectionId));
+  const anime = snapshot.anime.filter((item) => item.isPublished && !item.deletedAt && ids.has(item.collectionId));
   try { localStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify({ ...snapshot, collections, anime })); } catch { /* Storage is optional. */ }
 }

@@ -21,11 +21,11 @@ export function SiteNavigation() {
   }, [open]);
   if (pathname.startsWith("/admin")) return null;
   const animeCollection = pathname.startsWith("/anime/") ? getAnime(pathname.split("/")[2])?.collectionSlug : undefined;
-  const shelves = collections.filter(item => item.isPublished).sort((a, b) => a.sortOrder - b.sortOrder);
+  const shelves = collections.filter(item => item.isPublished && !item.deletedAt).sort((a, b) => a.sortOrder - b.sortOrder);
   return <div className="site-navigation">
     <a href="#main-content" className="skip-link">Skip to content</a>
     <div className="site-navigation-inner">
-      <Link to="/" aria-label="Yahalloe’s anime archive home" className="site-brand"><span aria-hidden="true">▦</span><span>Yahalloe</span></Link>
+      <Link to="/" aria-label="yahalloe’s anime archive home" className="site-brand"><span>yahalloe</span></Link>
       <nav aria-label="Main navigation" className="site-nav-links">
         <div ref={root} className="collection-disclosure" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false); }} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); } }}>
           <button ref={trigger} type="button" className="site-nav-link" aria-expanded={open} aria-controls={panelId} data-active={pathname !== "/about" || undefined} onClick={() => setOpen(!open)}>3×3’s <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" /></svg></button>
