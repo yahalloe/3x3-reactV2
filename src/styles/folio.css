@@ -152,3 +152,8 @@ footer{border-top:1px solid #303030}
 .detail-track a{-webkit-user-drag:none}
 .detail-track article[inert]{pointer-events:none}
 .detail-track .entry-art{user-select:none;cursor:grab}.detail-track .entry-art:active{cursor:grabbing}
+@media(max-width:700px){
+ .shelf-rail{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+ .shelf-rail::-webkit-scrollbar{display:none}
+ .shelf-rail>section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+}
