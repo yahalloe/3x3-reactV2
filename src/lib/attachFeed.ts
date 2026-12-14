@@ -1,30 +1,36 @@
 import type { RefCallback } from "react";
 
+// Keep positions only for in-app navigation. A fresh page starts at the intro.
+export const feedPositions = new Map<string, string>();
+
 // The browser owns the gesture and snapping. Only remember settled covers.
 export const attachFeed: RefCallback<HTMLElement> = el => {
   if (!el) return;
   const mobile = matchMedia("(max-width:700px)");
-  const key = "feed:" + el.dataset.shelf;
+  const key = el.dataset.shelf ?? "";
   const events = new AbortController();
   const options = { signal: events.signal, passive: true };
   let timer = 0;
 
   function restore() {
     if (!el || !mobile.matches || !el.clientHeight) return;
-    let slug: string | null;
-    try { slug = sessionStorage.getItem(key); } catch { return; }
+    const slug = feedPositions.get(key);
     if (!slug) return;
     const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-show]"));
-    const index = cards.findIndex(card => card.dataset.show === slug);
-    if (index >= 0) el.scrollTop = index * el.clientHeight;
+    const card = cards.find(item => item.dataset.show === slug);
+    if (card) el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top;
   }
 
   function remember() {
     if (!el || !mobile.matches || !el.clientHeight) return;
-    const page = el.scrollTop / el.clientHeight;
-    if (Math.abs(page - Math.round(page)) > 0.02) return;
-    const slug = el.querySelectorAll<HTMLElement>("[data-show]")[Math.round(page)]?.dataset.show;
-    if (slug) try { sessionStorage.setItem(key, slug); } catch { /* optional */ }
+    if (el.scrollTop < 2) {
+      feedPositions.delete(key);
+      return;
+    }
+    const top = el.getBoundingClientRect().top;
+    const slug = Array.from(el.querySelectorAll<HTMLElement>("[data-show]"))
+      .find(card => Math.abs(card.getBoundingClientRect().top - top) < 2)?.dataset.show;
+    if (slug) feedPositions.set(key, slug);
   }
 
   restore();

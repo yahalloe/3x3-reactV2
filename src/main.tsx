@@ -4,6 +4,9 @@ import './styles/globals.css'
 import App from './App.tsx'
 import { ContentProvider } from './content/ContentProvider.tsx'
 
+// The feed owns scroll restoration when returning from details.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ContentProvider>

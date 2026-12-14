@@ -104,13 +104,6 @@ export function Home(){
      </button>
    )}</nav>
    <div className="gallery">
-   <header>
-     <div>
-       
-       <h1>{active==="favorites" ? settings.homeTitle : current?.title}</h1>
-       
-     </div>
-   </header>
    <div className="shelf-rail" ref={rail}>
    {shelves.map(shelf=>{
      const selected=shelf.slug===active;
@@ -119,6 +112,12 @@ export function Home(){
      const cards=[...slots,...overflow];
      const count=cards.filter(Boolean).length;
      return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!mobile && !selected} aria-hidden={!selected} aria-label={shelf.title} className="tiles">
+     <header className="shelf-intro">
+       <div>
+         <h1>{shelf.slug==="favorites" ? settings.homeTitle : shelf.title}</h1>
+         {shelf.description && <p>{shelf.description}</p>}
+       </div>
+     </header>
      {cards.map((a,i)=>a?
        <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
          <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected} transitionName={selected?"art-"+a.slug:undefined}/>

@@ -3,7 +3,13 @@ import {useNavigate} from "react-router-dom";
 
 export function useDetailSwipe(previous?:string,next?:string){
   const navigate=useNavigate();
-  const start=useRef<{x:number;y:number;id:number;locked:boolean}|null>(null);
+  const start=useRef<{x:number;y:number;id:number;locked:boolean;width:number;lastX:number;time:number;velocity:number}|null>(null);
+  const frame=useRef(0);
+  const pending=useRef(0);
+  function paint(el:HTMLElement){
+    frame.current=0;
+    el.style.transform="translate3d("+pending.current+"px,0,0)";
+  }
   const wheelUntil=useRef(0);
   const suppress=useRef(false);
   const track=useRef<HTMLDivElement>(null);
@@ -13,6 +19,8 @@ export function useDetailSwipe(previous?:string,next?:string){
     const el=track.current;
     return ()=>{
       start.current=null;
+      cancelAnimationFrame(frame.current);
+      frame.current=0;
       animation.current?.cancel();
       animation.current=null;
       el?.style.removeProperty("transform");
@@ -31,11 +39,15 @@ export function useDetailSwipe(previous?:string,next?:string){
     return ()=>window.removeEventListener("keydown",key);
   },[previous,next,navigate]);
 
-  const settle=useCallback((el:HTMLElement,offset:number,slug?:string)=>{
+  const settle=useCallback((el:HTMLElement,offset:number,slug?:string,duration=240)=>{
     start.current=null;
+    if(frame.current){
+      cancelAnimationFrame(frame.current);
+      paint(el);
+    }
     const target="translate3d("+offset+"px,0,0)";
     const motion=el.animate([{transform:el.style.transform},{transform:target}],{
-      duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:240,
+      duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:duration,
       easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"
     });
     animation.current=motion;
@@ -94,16 +106,24 @@ export function useDetailSwipe(previous?:string,next?:string){
     if(!point.locked){
       if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
       if(Math.abs(dx)<=Math.abs(dy)){start.current=null;return;}
+      point.width=el.clientWidth;
       point.locked=true;
       suppress.current=true;
       if(e.buttons && !el.hasPointerCapture(e.pointerId))el.setPointerCapture(e.pointerId);
       el.style.setProperty("--preview-top",window.scrollY+"px");
     }
     const slug=dx<0?next:previous;
-    const width=el.clientWidth;
+    const width=point.width;
+    const dt=e.timeStamp-point.time;
+    if(dt>0 && e.clientX!==point.lastX){
+      const speed=(e.clientX-point.lastX)/dt;
+      point.velocity=dt>90 ? speed : .35*point.velocity+.65*speed;
+      point.time=e.timeStamp;
+      point.lastX=e.clientX;
+    }
     const drag=slug?Math.sign(dx)*Math.min(width,Math.abs(dx)):Math.sign(dx)*Math.min(32,Math.abs(dx)*.14);
-    el.style.transform="translate3d("+drag+"px,0,0)";
-    if(slug && Math.abs(dx)>=width/2)settle(el,Math.sign(dx)*width,slug);
+    pending.current=drag;
+    if(!frame.current)frame.current=requestAnimationFrame(()=>paint(el));
   }
 
   function finish(e:PointerEvent<HTMLDivElement>){
@@ -111,14 +131,23 @@ export function useDetailSwipe(previous?:string,next?:string){
     const point=start.current;
     if(!point||point.id!==e.pointerId)return;
     start.current=null;
-    if(point.locked)settle(e.currentTarget,0);
+    if(!point.locked)return;
+    const dx=point.lastX-point.x;
+    const speed=e.timeStamp-point.time<90 ? point.velocity : 0;
+    const flick=Math.abs(dx)>=Math.max(40,point.width*.16) && speed*Math.sign(dx)>.85;
+    const slug=dx<0?next:previous;
+    const advance=slug && e.type==="pointerup" && (Math.abs(dx)>=point.width/2 || flick);
+    const end=advance?Math.sign(dx)*point.width:0;
+    const remaining=Math.abs(end-pending.current);
+    const duration=Math.min(260,Math.max(110,remaining/Math.max(.8,Math.abs(speed))));
+    settle(e.currentTarget,end,advance?slug:undefined,duration);
   }
   return {
     ref:track,
     onPointerDown(e:PointerEvent<HTMLDivElement>){
       if(!e.isPrimary||e.button!==0||animation.current)return;
       suppress.current=false;
-      start.current={x:e.clientX,y:e.clientY,id:e.pointerId,locked:false};
+      start.current={x:e.clientX,y:e.clientY,id:e.pointerId,locked:false,width:0,lastX:e.clientX,time:e.timeStamp,velocity:0};
     },
     onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture(e:PointerEvent<HTMLDivElement>){
       // Touch transfers implicit capture from the image to the track.

@@ -40,7 +40,7 @@ body:has(.folio) .site-nav-link:after{background:#ff795c}
  .folio nav{flex:none;padding:8px 12px;scrollbar-width:none}
  .folio nav button{padding:10px 13px}
  .folio .gallery{flex:1;min-height:0;position:relative}
- .folio .gallery header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
  .folio .gallery section:not([hidden]){
    display:block;height:100%;overflow-y:auto;overflow-x:hidden;
    scroll-snap-type:y mandatory;scroll-behavior:auto;overscroll-behavior-y:contain;scrollbar-width:none;
@@ -163,4 +163,20 @@ footer{border-top:1px solid #303030}
  .site-nav-links{gap:0}
  .site-nav-link{padding-inline:6px;font-size:13px}
  .site-navigation-inner{gap:4px}
+}
+
+.gallery .shelf-intro{grid-column:1/-1;margin:4px 0 12px}
+.shelf-intro p{max-width:66ch;margin-top:10px;color:#c6c3bf;font-size:16px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+.shelf-intro h1{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .gallery .shelf-intro{
+   box-sizing:border-box;min-height:calc(50dvh - 55px);margin:0;
+   padding:clamp(58px,9svh,88px) 24px 12px;flex-direction:column;
+   justify-content:center;align-items:flex-start;gap:16px;
+   scroll-snap-align:start;scroll-snap-stop:always;
+   background:linear-gradient(155deg,#131313 50%,#251e1d)
+ }
+ .shelf-intro h1{font-size:clamp(26px,7.7vw,38px);line-height:1.06}
+ .shelf-intro p{font-size:clamp(15px,4vw,18px);line-height:1.5}
+ .detail-track{will-change:transform}
 }

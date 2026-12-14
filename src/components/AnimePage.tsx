@@ -1,3 +1,4 @@
+import {feedPositions} from "../lib/attachFeed";
 import {useDetailSwipe} from "../lib/useDetailSwipe";
 import {useEffect} from "react";
 import {Link, useParams} from "react-router-dom";
@@ -17,7 +18,7 @@ export function AnimePage(){
   useEffect(()=>{
     if(anime){
       document.title=anime.title+" · yahalloe";
-      try{sessionStorage.setItem("feed:"+anime.collectionSlug,anime.slug)}catch{ /* optional */ }
+      feedPositions.set(anime.collectionSlug, anime.slug);
     }
   },[anime]);
   const list=anime?getAnimeForCollection(anime.collectionSlug):[];
