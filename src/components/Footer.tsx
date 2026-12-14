@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-9 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <p className="font-bold text-xs tracking-[0.18em] text-cyan-300">
-            YAHALLOE'S 3×3
+            {settings.homeTitle}
           </p>
           <p className="mt-2 text-xs text-zinc-400">
             {settings.footerText}

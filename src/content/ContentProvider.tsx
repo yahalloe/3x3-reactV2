@@ -158,6 +158,24 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  useEffect(() => {
+    // Re-read published rows instead of accepting content from another tab.
+    const sync = () => {
+      if (document.visibilityState === "visible" && !location.pathname.startsWith("/admin")) void refresh();
+    };
+    const changed = (event: StorageEvent) => {
+      if (event.key === "archive:published:changed") sync();
+    };
+    window.addEventListener("storage",changed);
+    window.addEventListener("online",sync);
+    document.addEventListener("visibilitychange",sync);
+    return () => {
+      window.removeEventListener("storage",changed);
+      window.removeEventListener("online",sync);
+      document.removeEventListener("visibilitychange",sync);
+    };
+  },[refresh]);
+
   const value = useMemo<ContentContextValue>(() => ({
     settings, collections, anime, loading, error, refresh,
     getCollection: (slug) => collections.find((collection) => collection.slug === slug && collection.isPublished && !collection.deletedAt),

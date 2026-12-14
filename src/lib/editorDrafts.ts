@@ -27,5 +27,8 @@ export async function publishDraft(entity: Entity, id: string, revision: number)
   if (!supabase) throw new Error('Content service unavailable');
   const { data, error } = await supabase.rpc('publish_editor_draft', {p_entity:entity,p_entity_id:id,p_expected_revision:revision});
   if (error) throw error;
+  if (!data || String(data.id)!==id || !Number.isInteger(data.revision)) {
+    throw new Error('Could not verify publication. Refresh before retrying.');
+  }
   return data as Payload;
 }

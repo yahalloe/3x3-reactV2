@@ -11,6 +11,6 @@ const originals:Record<string,string>={
   monogatari:"/anime/monogatari.jpg",
   "hunter-x-hunter":"https://media.kitsu.app/anime/poster_images/6448/original.png"
 };
-export function preferredCover(slug:string,url:string){
-  return originals[slug]===url ? covers[slug] : undefined;
+export function preferredCover(slug:string,url:string,locked=false){
+  return !locked && originals[slug]===url ? covers[slug] : undefined;
 }

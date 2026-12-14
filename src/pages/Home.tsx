@@ -8,8 +8,9 @@ import "../styles/folio.css";
 
 import {preferredCover} from "../lib/covers";
 
-const tabNames: Record<string,string> = {
-  favorites: "Main", romcom: "Romcom", drama: "Drama", music: "Music"
+const originalTabs:Record<string,string>={
+  "All-time favorites":"Main", "The romcom shelf":"Romcom",
+  "The drama shelf":"Drama", "The music shelf":"Music"
 };
 
 export function Home(){
@@ -96,14 +97,14 @@ export function Home(){
    <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>
      <button key={c.id} aria-pressed={current===c} onClick={()=>{setParams(c.slug==="favorites"?{}:{shelf:c.slug})}}>
        <span className="shelf-full">{c.title}</span>
-       <span className="shelf-short">{tabNames[c.slug] ?? c.title.trim().split(/\s+/).slice(0,2).join(" ")}</span>
+       <span className="shelf-short">{originalTabs[c.title] ?? c.title}</span>
      </button>
    )}</nav>
    <div className="gallery">
    <header>
      <div>
        
-       <h1>{current?.title ?? settings.homeTitle}</h1>
+       <h1>{active==="favorites" ? settings.homeTitle : current?.title}</h1>
        
      </div>
    </header>
@@ -117,7 +118,7 @@ export function Home(){
      return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!mobile && !selected} aria-hidden={!selected} aria-label={shelf.title} className="tiles">
      {cards.map((a,i)=>a?
        <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
-         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={preferredCover(a.slug,a.cardImageUrl)?50:a.focalX} focalY={preferredCover(a.slug,a.cardImageUrl)?40:a.focalY} priority={selected && i===0} lazy={!selected} transitionName={selected?"art-"+a.slug:undefined}/>
+         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected} transitionName={selected?"art-"+a.slug:undefined}/>
          <small>{String(i+1).padStart(2,"0")}</small>
          <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>

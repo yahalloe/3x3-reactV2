@@ -44,12 +44,12 @@ export function Detail({anime,offset,parent,title,position,count}:{
   anime:import("../content/ContentProvider").Anime; offset:number; parent:string;
   title?:string; position:number; count:number;
 }){
-  const cover=preferredCover(anime.slug,anime.detailImageUrl || anime.cardImageUrl);
+  const cover=preferredCover(anime.slug,anime.detailImageUrl || anime.cardImageUrl,anime.artworkLocked);
   return <article inert={offset!==0} style={offset?{position:"absolute",left:offset*100+"%",top:"var(--preview-top,0px)",width:"100%"}:undefined}>
         <div className="entry-art">
           <SavedArtwork className="entry-image" priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
             sources={[cover,anime.detailImageUrl,anime.cardImageUrl,getLocalArtwork(anime.slug)]}
-            focalX={cover?50:anime.focalX} focalY={cover?40:anime.focalY}/>
+            focalX={anime.focalX} focalY={anime.focalY}/>
           <Link viewTransition to={parent} className="entry-back" aria-label="Back to collection">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 5l-7 7 7 7"/></svg>
           </Link>

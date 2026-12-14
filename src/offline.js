@@ -10,8 +10,13 @@ self.addEventListener('activate',event=>{
 async function artwork(request){
   const cache=await caches.open(images);
   const hit=await cache.match(request);
-  if(hit)return hit;
-  const response=await fetch(request);
+  let response;
+  try {
+    response=await fetch(request,{cache:'no-cache'});
+  } catch(error) {
+    if(hit)return hit;
+    throw error;
+  }
   if(response.ok && response.headers.get('content-type')?.startsWith('image/') && !/private|no-store/i.test(response.headers.get('cache-control')||'')){
     try{
       await cache.put(request,response.clone());

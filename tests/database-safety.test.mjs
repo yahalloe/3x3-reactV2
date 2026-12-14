@@ -59,6 +59,15 @@ test('editor migration: authorization, draft CAS, publishing, history and parent
     await publish('site_settings','true');
     assert.equal((await db.query('select home_title from public.site_settings')).rows[0].home_title,'Draft home');
     await assert.rejects(db.query('delete from public.anime where id=$1',[id]),/permission denied/);
+    await db.query("select public.save_editor_draft('collections',$1,$2,1,0)",[collectionId,{title:'Updated shelf'}]);
+    const published=(await publish('collections',collectionId)).rows[0].publish_editor_draft;
+    assert.equal(published.id,collectionId);
+    assert.equal(published.revision,2);
+    await db.exec("reset role; select set_config('request.jwt.claim.sub','',false); set role anon;");
+    assert.equal((await db.query("select title from public.collections where id=$1",[collectionId])).rows[0].title,'Updated shelf');
+    assert.equal((await db.query("select title from public.anime where id=$1",[id])).rows[0].title,'Draft Hyouka');
+    assert.equal((await db.query("select home_title from public.site_settings")).rows[0].home_title,'Draft home');
+    assert.equal((await db.query("select id from public.anime where id=$1",[fresh])).rows.length,0);
     // Being signed in does not itself grant editorial privileges.
     await db.exec("reset role; insert into auth.users values('00000000-0000-0000-0000-000000000002'); select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false); set role authenticated;");
     assert.equal((await db.query('select * from public.editor_drafts')).rows.length,0);

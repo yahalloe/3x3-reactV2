@@ -5,7 +5,7 @@ import { collectionPath } from "../lib/publicNavigation";
 
 export function SiteNavigation() {
   const { pathname } = useLocation();
-  const { collections, getAnime } = useContent();
+  const { settings, collections, getAnime } = useContent();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -30,7 +30,7 @@ export function SiteNavigation() {
         <div ref={root} className="collection-disclosure" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false); }} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); } }}>
           <button ref={trigger} type="button" className="site-nav-link" aria-expanded={open} aria-controls={panelId} data-active={pathname !== "/about" || undefined} onClick={() => setOpen(!open)}>3×3’s <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" /></svg></button>
           <div id={panelId} hidden={!open} className="collection-dropdown">
-            <p className="section-label">Browse the 3×3’s</p>
+            <p className="section-label">{settings.archiveLabel}</p>
             {shelves.map(item => <Link key={item.id} to={collectionPath(item.slug)} aria-current={pathname === collectionPath(item.slug) || pathname === `/collection/${item.slug}` || animeCollection === item.slug ? "page" : undefined} onClick={() => setOpen(false)}>{item.title}<span aria-hidden="true">↗</span></Link>)}
             <Link to="/collections" className="all-collections-link" onClick={() => setOpen(false)}>All collections<span aria-hidden="true">→</span></Link>
           </div>
