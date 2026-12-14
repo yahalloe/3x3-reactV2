@@ -82,7 +82,7 @@ async function request(path: string, signal?: AbortSignal, attempts = 3): Promis
     const controller = new AbortController();
     const cancel = () => controller.abort();
     signal?.addEventListener("abort", cancel, { once: true });
-    const timeout = setTimeout(cancel, 10000);
+    const timeout = setTimeout(cancel, path.startsWith("/anime?q=") && attempts === 1 ? 3500 : 10000);
     try {
       signal?.throwIfAborted();
       const response = await fetch(`${API_URL}${path}`, { signal: controller.signal });

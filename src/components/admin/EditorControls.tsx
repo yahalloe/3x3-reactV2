@@ -25,6 +25,7 @@ export function SectionTitle({ title, children }: { title: string; children?: Re
 export function AnimeLibrary({ anime, selectedId, onSelect, onNew }: { anime: Anime[]; selectedId: string; onSelect: (entry: Anime) => void; onNew?: () => void }) {
   const id = useId();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const list = scroller.current;
@@ -43,12 +44,12 @@ export function AnimeLibrary({ anime, selectedId, onSelect, onNew }: { anime: An
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
   const matches = anime.filter((entry) => entry.title.toLowerCase().includes(query.toLowerCase()));
-  return <aside className="admin-panel min-w-0 self-start p-3!">
-    <div className="mb-3 flex items-center justify-between px-1"><h2 className="text-sm!">Your shows <span className="ml-1 font-normal text-zinc-500">{anime.length}</span></h2>{onNew && <button type="button" className="editor-text-button" onClick={onNew}>+ Add anime</button>}</div>
-    <label className="sr-only" htmlFor={id}>Filter your shows</label><input id={id} className="admin-input mb-3 text-sm" type="search" value={query} placeholder="Filter your shows…" onChange={(event) => setQuery(event.target.value)} />
+  return <aside data-open={open} className="admin-panel min-w-0 self-start p-3!">
+    <div className="mb-3 flex items-center justify-between px-1"><h2 className="text-sm!"><span className="hidden lg:inline">Library</span><button type="button" className="lg:hidden min-h-11" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close library −" : "Library ▾"}</button> <span className="ml-1 font-normal text-zinc-500">{anime.length}</span></h2>{onNew && <button type="button" className="editor-text-button" onClick={() => { setOpen(false); onNew(); }}>+ Add anime</button>}</div>
+    <label className="sr-only" htmlFor={id}>Filter your shows</label><input id={id} className="admin-input mb-3 text-sm" type="search" value={query} placeholder="Filter saved titles…" onChange={(event) => setQuery(event.target.value)} />
     <div ref={scroller} aria-label="Your shows list" className="flex gap-2 overflow-x-auto pb-2 lg:grid lg:max-h-[var(--show-list-height,40vh)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-      {matches.map((entry, index) => <button type="button" key={`${entry.id}:${index}`} aria-pressed={selectedId === entry.id} onClick={() => onSelect(entry)} className={`flex w-56 shrink-0 items-center gap-3 rounded-xl p-2 text-left transition lg:w-auto ${selectedId === entry.id ? "bg-cyan-300/10 ring-1 ring-inset ring-cyan-300/40" : "hover:bg-white/5"}`}>
-        <Cover src={entry.cardImageUrl} title="" className="h-14 w-10 shrink-0 rounded-md" /><span className="min-w-0"><span className="line-clamp-2 text-sm font-semibold">{entry.title}</span><span className="mt-1 block text-[11px] capitalize text-zinc-500">{entry.collectionSlug} · {entry.isPublished ? "Published" : "Draft"}</span></span>
+      {matches.map((entry, index) => <button type="button" key={`${entry.id}:${index}`} aria-pressed={selectedId === entry.id} onClick={() => { setOpen(false); onSelect(entry); }} className={`flex w-56 shrink-0 items-center gap-3 rounded-xl p-2 text-left transition lg:w-auto ${selectedId === entry.id ? "bg-cyan-300/10 ring-1 ring-inset ring-cyan-300/40" : "hover:bg-white/5"}`}>
+        <Cover src={entry.cardImageUrl} title="" className="h-14 w-10 shrink-0 rounded-md" /><span className="min-w-0"><span className="line-clamp-2 text-sm font-semibold">{entry.title}</span><span className="mt-1 block text-[11px] capitalize text-zinc-500">{entry.collectionSlug} · {entry.isPublished ? "Published" : "Hidden"}</span></span>
       </button>)}
       {!matches.length && <p className="px-2 py-5 text-sm text-zinc-500">No shows match your search.</p>}
     </div>
