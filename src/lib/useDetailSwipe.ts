@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,type PointerEvent,type MouseEvent} from "react";
+import {useCallback,useEffect,useLayoutEffect,useRef,type PointerEvent,type MouseEvent} from "react";
 import {useNavigate} from "react-router-dom";
 
 export function useDetailSwipe(previous?:string,next?:string){
@@ -31,7 +31,7 @@ export function useDetailSwipe(previous?:string,next?:string){
     return ()=>window.removeEventListener("keydown",key);
   },[previous,next,navigate]);
 
-  function settle(el:HTMLElement,offset:number,slug?:string){
+  const settle=useCallback((el:HTMLElement,offset:number,slug?:string)=>{
     start.current=null;
     const target="translate3d("+offset+"px,0,0)";
     const motion=el.animate([{transform:el.style.transform},{transform:target}],{
@@ -48,7 +48,7 @@ export function useDetailSwipe(previous?:string,next?:string){
         animation.current=null;
       }
     };
-  }
+  },[navigate]);
 
   useEffect(()=>{
     const el=track.current;
@@ -84,7 +84,7 @@ export function useDetailSwipe(previous?:string,next?:string){
     }
     el.addEventListener("wheel",wheel,{passive:false});
     return ()=>{clearTimeout(timer);el.removeEventListener("wheel",wheel)};
-  },[previous,next]);
+  },[previous,next,settle]);
 
   function move(e:PointerEvent<HTMLDivElement>){
     const point=start.current;

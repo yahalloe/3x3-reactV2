@@ -91,7 +91,10 @@ export function Home(){
  useEffect(()=>{
    if(active) setVisited(previous=>previous.has(active)?previous:new Set(previous).add(active));
  },[active]);
- useEffect(()=>{document.title=settings.homeTitle+" · Anime archive"},[settings.homeTitle]);
+ useEffect(()=>{
+   const name = current && current.slug !== "favorites" ? current.title : settings.homeTitle;
+   document.title=name+" · Anime archive";
+ },[current,settings.homeTitle]);
 
  return <main className="folio">
    <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>

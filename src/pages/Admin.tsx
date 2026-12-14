@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { type Anime, type Collection, useContent } from "../content/ContentProvider";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { animeImportFields } from "../lib/jikan";
-import { collectionPositions, firstFreePosition, positionIsAvailable } from "../lib/adminModel";
+import { draftPosition, collectionPositions, firstFreePosition, positionIsAvailable } from "../lib/adminModel";
 import { JikanAnimePicker } from "../components/JikanAnimePicker";
 import { AnimeLibrary, Cover, Field, PositionPicker, SaveToast, SectionTitle, TextArea, type SaveNotice } from "../components/admin/EditorControls";
 import { DraftBar } from "../components/admin/DraftBar";
@@ -34,6 +34,7 @@ const blankAnime = (collectionId = "", sortOrder = -1): AnimeForm => ({ id: cryp
 const formFromAnime = (entry: Anime): AnimeForm => ({ editorNote: typeof entry.editorNote === "string" ? entry.editorNote : "", revision: entry.revision, id: entry.id, collectionId: entry.collectionId, slug: entry.slug, title: entry.title, cardImageUrl: preferredCover(entry.slug,entry.cardImageUrl,entry.artworkLocked)??entry.cardImageUrl, detailImageUrl: preferredCover(entry.slug,entry.detailImageUrl,entry.artworkLocked)??entry.detailImageUrl, synopsis: entry.synopsis, streamingProviders: entry.streamingProviders, sortOrder: entry.sortOrder, isPublished: entry.isPublished, artworkLocked: entry.artworkLocked ?? false, focalX: entry.focalX ?? 50, focalY: entry.focalY ?? 50 });
 
 export function Admin() {
+  useEffect(() => { document.title = "Studio · yahalloe"; }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [account, setAccount] = useState<string | null>(null);
@@ -91,7 +92,7 @@ function AdminWorkspace({ email }: { email: string }) {
   const anime=allAnime.filter(a=>!a.deletedAt), collections=allCollections.filter(c=>!c.deletedAt);
   const [draftSaved,setDraftSaved]=useState(true);
   const [publishing,setPublishing]=useState(false);
-  const [draftSession,setDraftSession]=useState(0);
+  const [draftSession,setDraftSession]=useState({anime:0, collections:0, site_settings:0});
   const [confirmation,setConfirmation]=useState<{title:string;action:()=>void}|null>(null);
   const editableCollections = collectionPositions(collections);
   const stepNav = useRef<HTMLDivElement>(null);
@@ -123,10 +124,12 @@ function AdminWorkspace({ email }: { email: string }) {
   const destination = collections.find(c => c.id === form.collectionId);
   const canPlace = !!destination && positionIsAvailable(collectionEntries, form.sortOrder, form.id);
 
+  const hasSpace = firstFreePosition(collectionEntries,form.id) >= 0;
   const blocker = !form.title.trim() ? {label:"Add title", step:"details", hint:"Find a show or enter its title."}
     : !form.cardImageUrl.trim() ? {label:"Add artwork", step:"artwork", hint:"Choose a cover image."}
     : !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug) ? {label:"Edit URL", step:"details", hint:"Use lowercase letters, numbers and hyphens for the URL slug."}
     : !destination?.isPublished ? {label:"Choose collection", step:"placement", hint:"Choose a public collection or publish one in Collections."}
+    : !canPlace && hasSpace ? {label:"Choose spot", step:"placement", hint:"That spot is unavailable. Pick another spot below."}
     : !canPlace ? {label:"Choose collection", step:"placement", hint:"Pick a collection with a free spot."}
     : null;
   const fixBlocker = () => {
@@ -193,7 +196,12 @@ function AdminWorkspace({ email }: { email: string }) {
     <div inert={publishing}>
     <header className="studio-header"><div><Link to="/" className="studio-brand">yahalloe</Link><h1>Studio</h1></div><button type="button" className="editor-secondary-button" disabled={busy||publishing} onClick={() => setSignOutOpen(true)}>Sign out</button></header>
     <nav aria-label="Editor sections" className="studio-tabs">
-      {tabs.map((item) => <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} aria-controls={`editor-${item.id}`} disabled={busy} onClick={() => {setTab(item.id);window.scrollTo({top:0,behavior:"instant"});}} className={`flex min-w-fit items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${tab === item.id ? "bg-cyan-300 text-zinc-950" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`}><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d={tabPaths[item.id]}/></svg><span>{item.label}</span></button>)}
+      {tabs.map((item) => <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} aria-controls={`editor-${item.id}`} disabled={busy} onClick={() => {
+        if(item.id==="recovery" && dirty && !draftSaved && tab==="anime"){
+          setNotice({kind:"error",message:"Wait for the draft to finish saving before opening Drafts."});
+          return;
+        }
+        setTab(item.id);window.scrollTo({top:0,behavior:"instant"});}} className={`flex min-w-fit items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${tab === item.id ? "bg-cyan-300 text-zinc-950" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`}><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d={tabPaths[item.id]}/></svg><span>{item.label}</span></button>)}
     </nav>
     {contentError && <p role="alert" className="mb-4 rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">Content could not be refreshed: {contentError}</p>}
     <fieldset disabled={busy||publishing} className="min-w-0">
@@ -221,8 +229,8 @@ function AdminWorkspace({ email }: { email: string }) {
               </>}
               {step === "placement" && <>
                 <label className="editor-label">Collection<select className="admin-input mt-1.5" value={form.collectionId} onChange={(event) => { const collectionId = event.target.value; setForm({ ...form, collectionId, sortOrder: firstFreePosition(anime.filter((entry) => entry.collectionId === collectionId), form.id) }); }}><option value="" disabled>Select a collection</option>{collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}{collection.isPublished ? "" : " (hidden)"} · {anime.filter(show => show.collectionId === collection.id).length}/9</option>)}</select></label>
-                {!canPlace && <p className="text-sm text-amber-200">Select a collection with an open spot. The first free spot is selected automatically.</p>}
-                {canPlace && <PositionPicker items={collectionEntries.map((entry) => ({ ...entry, image: entry.cardImageUrl }))} currentId={form.id} value={form.sortOrder} onChange={(sortOrder) => setForm({ ...form, sortOrder })} />}
+                {!canPlace && <p className="text-sm text-amber-200">{hasSpace ? "Select an open spot below." : "This collection is full. Choose another collection."}</p>}
+                {destination && <PositionPicker items={collectionEntries.map((entry) => ({ ...entry, image: entry.cardImageUrl }))} currentId={form.id} value={form.sortOrder} onChange={(sortOrder) => setForm({ ...form, sortOrder })} />}
                 <div className="flex flex-wrap gap-5 border-t border-white/10 pt-4">{(["netflix", "crunchyroll"] as const).map((provider) => <label key={provider} className="flex items-center gap-2 text-sm capitalize"><input type="checkbox" checked={form.streamingProviders.includes(provider)} onChange={() => setForm({ ...form, streamingProviders: form.streamingProviders.includes(provider) ? form.streamingProviders.filter((item) => item !== provider) : [...form.streamingProviders, provider] })} />{provider}</label>)}</div>
                 <button type="button" className="editor-secondary-button" onClick={()=>goToStep("preview")}>Preview show</button>
               </>}
@@ -231,7 +239,13 @@ function AdminWorkspace({ email }: { email: string }) {
                 </div>}
             </div>
             {existing && <div className="studio-trash"><button type="button" className="text-sm text-red-300" onClick={deleteAnime}>Move to Trash</button></div>}
-            <div className="studio-save"><DraftBar onPublishing={setPublishing} key={draftSession+":"+form.id+":"+form.revision} entity="anime" id={form.id} account={email} payload={animePayload(form)} baseRevision={form.revision??0} dirty={dirty} onRestore={p=>setForm(restoreAnime(form,p))}
+            <div className="studio-save"><DraftBar onPublishing={setPublishing} key={draftSession.anime+":"+form.id+":"+form.revision} entity="anime" id={form.id} account={email} payload={animePayload(form)} baseRevision={form.revision??0} dirty={dirty} onRestore={p=>{
+                const draft = restoreAnime(form,p);
+                const entries = anime.filter(a=>a.collectionId===draft.collectionId);
+                const sortOrder = draftPosition(entries,draft.sortOrder,draft.id);
+                setForm({...draft,sortOrder});
+                if(sortOrder!==draft.sortOrder) goToStep("placement");
+              }}
               show={{
                 saved: setDraftSaved,
                 published: baseline.isPublished,
@@ -250,13 +264,13 @@ function AdminWorkspace({ email }: { email: string }) {
       <div id="editor-collections" hidden={tab !== "collections"}>
         <section className="admin-panel"><div className="mb-5 flex items-start justify-between gap-4"><SectionTitle title="Collections">Choose a shelf to edit, or create a new one.</SectionTitle><button type="button" className="editor-secondary-button" onClick={() => chooseCollection({ id: crypto.randomUUID(), slug: "", title: "", eyebrow: "Genre collection", description: "", coverImageUrl: "", sortOrder: firstFreePosition(editableCollections), isPublished: false, revision: 0 })}>+ New collection</button></div>
           <div className="mb-6 flex gap-3 overflow-x-auto pb-2">{editableCollections.map((entry) => <button type="button" key={entry.id} aria-pressed={collectionForm?.id === entry.id} onClick={() => chooseCollection(entry)} className={`flex min-w-48 items-center gap-3 rounded-xl border p-3 text-left ${collectionForm?.id === entry.id ? "border-cyan-300/50 bg-cyan-300/10" : "border-white/10 hover:bg-white/5"}`}><Cover src={entry.coverImageUrl} title="" className="h-12 w-12 rounded-lg" /><span className="text-sm font-semibold">{entry.title}</span></button>)}</div>
-          {collectionForm && <form onSubmit={event=>event.preventDefault()} className="grid gap-6 lg:grid-cols-[1fr_320px]"><div className="grid gap-4"><Field label="Title" value={collectionForm.title} onChange={(title) => setCollectionForm({ ...collectionForm, title })} /><Field label="URL slug" value={collectionForm.slug} onChange={(slug) => setCollectionForm({ ...collectionForm, slug })} /><Field label="Eyebrow" value={collectionForm.eyebrow} onChange={(eyebrow) => setCollectionForm({ ...collectionForm, eyebrow })} /><TextArea label="Description" rows={3} value={collectionForm.description} onChange={(description) => setCollectionForm({ ...collectionForm, description })} /><Field label="Cover image URL" value={collectionForm.coverImageUrl} onChange={(coverImageUrl) => setCollectionForm({ ...collectionForm, coverImageUrl })} /></div><div className="grid content-start gap-5"><PositionPicker items={editableCollections.map((entry) => ({ ...entry, image: entry.coverImageUrl }))} currentId={collectionForm.id} value={collectionForm.sortOrder} onChange={(sortOrder) => setCollectionForm({ ...collectionForm, sortOrder })} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={collectionForm.isPublished} onChange={(event) => setCollectionForm({ ...collectionForm, isPublished: event.target.checked })} />Published</label><DraftBar onPublishing={setPublishing} key={draftSession+":"+collectionForm.id+":"+collectionForm.revision} entity="collections" id={collectionForm.id} account={email} payload={collectionPayload(collectionForm)} baseRevision={collectionForm.revision??0} dirty={JSON.stringify(collectionForm)!==JSON.stringify(collectionBaseline)} onRestore={p=>setCollectionForm(restoreCollection(collectionForm,p))} validate={()=>collectionForm.slug==="favorites"?"The homepage slug is reserved.":!positionIsAvailable(editableCollections,collectionForm.sortOrder,collectionForm.id)?"Choose an available position.":null} onPublished={async(revision)=>{const next={...collectionForm,revision};setCollectionForm(next);setCollectionBaseline(next);await published(collectionForm.isPublished);}} /></div></form>}
+          {collectionForm && <form onSubmit={event=>event.preventDefault()} className="grid gap-6 lg:grid-cols-[1fr_320px]"><div className="grid gap-4"><Field label="Title" value={collectionForm.title} onChange={(title) => setCollectionForm({ ...collectionForm, title })} /><Field label="URL slug" value={collectionForm.slug} onChange={(slug) => setCollectionForm({ ...collectionForm, slug })} /><Field label="Eyebrow" value={collectionForm.eyebrow} onChange={(eyebrow) => setCollectionForm({ ...collectionForm, eyebrow })} /><TextArea label="Description" rows={3} value={collectionForm.description} onChange={(description) => setCollectionForm({ ...collectionForm, description })} /><Field label="Cover image URL" value={collectionForm.coverImageUrl} onChange={(coverImageUrl) => setCollectionForm({ ...collectionForm, coverImageUrl })} /></div><div className="grid content-start gap-5"><PositionPicker items={editableCollections.map((entry) => ({ ...entry, image: entry.coverImageUrl }))} currentId={collectionForm.id} value={collectionForm.sortOrder} onChange={(sortOrder) => setCollectionForm({ ...collectionForm, sortOrder })} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={collectionForm.isPublished} onChange={(event) => setCollectionForm({ ...collectionForm, isPublished: event.target.checked })} />Published</label><DraftBar onPublishing={setPublishing} key={draftSession.collections+":"+collectionForm.id+":"+collectionForm.revision} entity="collections" id={collectionForm.id} account={email} payload={collectionPayload(collectionForm)} baseRevision={collectionForm.revision??0} dirty={JSON.stringify(collectionForm)!==JSON.stringify(collectionBaseline)} onRestore={p=>setCollectionForm(restoreCollection(collectionForm,p))} validate={()=>collectionForm.slug==="favorites"?"The homepage slug is reserved.":!positionIsAvailable(editableCollections,collectionForm.sortOrder,collectionForm.id)?"Choose an available position.":null} onPublished={async(revision)=>{const next={...collectionForm,revision};setCollectionForm(next);setCollectionBaseline(next);await published(collectionForm.isPublished);}} /></div></form>}
         </section>
       </div>
-      <div id="editor-recovery" hidden={tab !== "recovery"}><RecoveryPanel active={tab === "recovery"} anime={allAnime} collections={allCollections} refresh={refresh} onDraft={(entity,id)=>{setDraftSession(s=>s+1);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
+      <div id="editor-recovery" hidden={tab !== "recovery"}><RecoveryPanel active={tab === "recovery"} anime={allAnime} collections={allCollections} refresh={refresh} onDraft={(entity,id)=>{setDraftSession(s=>({...s,[entity]:s[entity]+1}));window.scrollTo(0,0);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
       <div id="editor-site" hidden={tab !== "site"}><section className="admin-panel max-w-3xl"><SectionTitle title="Site text">Edit your introduction and the words around your archive.</SectionTitle><form onSubmit={event=>event.preventDefault()} className="grid gap-5">
         {([ ["homeTitle", "Homepage and footer title"], ["archiveLabel", "Collection menu heading"], ["aboutTitle", "About title"], ["footerText", "Footer text"] ] as const).map(([key, label]) => <Field key={key} label={label} value={settingsForm[key]} onChange={(value) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, [key]: value }); }} />)}
-        <TextArea label="About body" value={settingsForm.aboutBody} onChange={(aboutBody) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, aboutBody }); }} /><DraftBar onPublishing={setPublishing} key={draftSession+":"+"site:"+settings.revision} entity="site_settings" id="true" account={email} payload={settingsPayload(settingsForm)} baseRevision={settings.revision??1} dirty={settingsDirty} onRestore={p=>{setSettingsForm(restoreSettings(settingsForm,p));setSettingsDirty(true);}} onPublished={async()=>{await published();setSettingsDirty(false);}} />
+        <TextArea label="About body" value={settingsForm.aboutBody} onChange={(aboutBody) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, aboutBody }); }} /><DraftBar onPublishing={setPublishing} key={draftSession.site_settings+":site:"+settingsForm.revision} entity="site_settings" id="true" account={email} payload={settingsPayload(settingsForm)} baseRevision={settingsForm.revision??1} dirty={settingsDirty} onRestore={p=>{setSettingsForm(restoreSettings(settingsForm,p));setSettingsDirty(true);}} onPublished={async()=>{await published();setSettingsDirty(false);}} />
       </form></section></div>
       <div id="editor-account" hidden={tab !== "account"}><PasswordSettings email={email} busy={busy} runAction={runAction} /></div>
     </fieldset>{signOutOpen && <SignOutDialog onCancel={() => setSignOutOpen(false)} onConfirm={() => { setSignOutOpen(false); void runAction("Signing out…", "Signed out.", async () => { const result = await supabase?.auth.signOut(); if (result?.error) throw result.error; }); }} />}<SaveToast notice={notice} onDismiss={dismissNotice} />

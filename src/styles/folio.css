@@ -158,3 +158,9 @@ footer{border-top:1px solid #303030}
  .shelf-rail::-webkit-scrollbar{display:none}
  .shelf-rail>section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 }
+
+@media(max-width:420px){
+ .site-nav-links{gap:0}
+ .site-nav-link{padding-inline:6px;font-size:13px}
+ .site-navigation-inner{gap:4px}
+}

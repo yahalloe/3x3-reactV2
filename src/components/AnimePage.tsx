@@ -45,7 +45,7 @@ export function Detail({anime,offset,parent,title,position,count}:{
   title?:string; position:number; count:number;
 }){
   const cover=preferredCover(anime.slug,anime.detailImageUrl || anime.cardImageUrl,anime.artworkLocked);
-  return <article inert={offset!==0} style={offset?{position:"absolute",left:offset*100+"%",top:"var(--preview-top,0px)",width:"100%"}:undefined}>
+  return <article aria-hidden={offset!==0} inert={offset!==0} style={offset?{position:"absolute",left:offset*100+"%",top:"var(--preview-top,0px)",width:"100%"}:undefined}>
         <div className="entry-art">
           <SavedArtwork className="entry-image" priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
             sources={[cover,anime.detailImageUrl,anime.cardImageUrl,getLocalArtwork(anime.slug)]}

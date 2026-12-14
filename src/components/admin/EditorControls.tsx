@@ -43,7 +43,7 @@ export function AnimeLibrary({ anime, selectedId, onSelect, onNew }: { anime: An
     fit();
     return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
-  const matches = anime.filter((entry) => entry.title.toLowerCase().includes(query.toLowerCase()));
+  const matches = anime.filter((entry) => entry.title.toLowerCase().includes(query.trim().toLowerCase()));
   return <aside data-open={open} className="admin-panel min-w-0 self-start p-3!">
     <div className="mb-3 flex items-center justify-between px-1"><h2 className="text-sm!"><span className="hidden lg:inline">Library</span><button type="button" className="lg:hidden min-h-11" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close library −" : "Library ▾"}</button> <span className="ml-1 font-normal text-zinc-500">{anime.length}</span></h2>{onNew && <button type="button" className="editor-text-button" onClick={() => { setOpen(false); onNew(); }}>+ Add anime</button>}</div>
     <label className="sr-only" htmlFor={id}>Filter your shows</label><input id={id} className="admin-input mb-3 text-sm" type="search" value={query} placeholder="Filter saved titles…" onChange={(event) => setQuery(event.target.value)} />

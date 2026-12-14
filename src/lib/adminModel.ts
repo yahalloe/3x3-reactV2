@@ -41,3 +41,8 @@ export function passwordValidation(current: string, next: string, confirmation: 
   if (current === next) return "Choose a different password from your current one.";
   return null;
 }
+
+// A draft may predate another publication or a change in collection capacity.
+export function draftPosition(items: PositionedItem[], position: number, id: string) {
+  return positionIsAvailable(items, position, id) ? position : firstFreePosition(items, id);
+}

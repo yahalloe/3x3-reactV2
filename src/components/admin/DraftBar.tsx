@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadDraft, writeDraft, publishDraft, errorMessage, recoveryKey, recoveryCandidate, type Entity, type Payload, type Draft } from '../../lib/editorDrafts';
 import { supabase } from '../../lib/supabase';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -25,6 +25,15 @@ export function DraftBar({entity,id,account,payload,baseRevision,dirty,onRestore
   const encoded=JSON.stringify(payload);
   const reportSaved = show?.saved;
   const synced = !dirty || (ready && !failed && !busy && saved.current === encoded);
+  useEffect(() => {
+    if (synced || recovery) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [synced,recovery]);
   useEffect(() => { reportSaved?.(synced); }, [reportSaved,synced]);
   const key=recoveryKey(account,entity,id);
 
@@ -41,21 +50,21 @@ export function DraftBar({entity,id,account,payload,baseRevision,dirty,onRestore
     }).catch(error=>{if(active){setLoadFailed(true);setMessage(errorMessage(error));}});
     return()=>{active=false;};
   },[entity,id,key,reload]);
+  const save=useCallback(async(data:Payload=JSON.parse(encoded))=>{
+    if(lock.current||!ready)return false;
+    lock.current=true;setBusy(true);setFailed(false);
+    try {version.current=await writeDraft(entity,id,data,base.current,version.current);saved.current=encoded;try{localStorage.setItem(key,JSON.stringify({payload:JSON.parse(encoded),base_revision:base.current,revision:version.current}));}catch{}setMessage('Draft saved');return true;}
+    catch(error){setFailed(true);saved.current=encoded;setMessage(errorMessage(error));return false;}
+    finally{lock.current=false;setBusy(false);}
+  },[encoded,entity,id,key,ready]);
   useEffect(()=>{
     if(!ready||!dirty||busy||confirm||saved.current===encoded)return;
     setMessage('Saving draft…');setFailed(false);
-    const draft={payload,base_revision:base.current,revision:version.current};
+    const draft={payload:JSON.parse(encoded),base_revision:base.current,revision:version.current};
     try {localStorage.setItem(key,JSON.stringify(draft));}catch {setMessage('Local recovery unavailable. Keep this tab open until the draft is saved.');}
     const timer=setTimeout(()=>{void save();},1000);
     return()=>clearTimeout(timer);
-  },[encoded,dirty,ready,busy,confirm]);
-  const save=async(data:Payload=payload)=>{
-    if(lock.current||!ready)return false;
-    lock.current=true;setBusy(true);setFailed(false);
-    try {version.current=await writeDraft(entity,id,data,base.current,version.current);saved.current=encoded;try{localStorage.setItem(key,JSON.stringify({payload,base_revision:base.current,revision:version.current}));}catch{}setMessage('Draft saved');return true;}
-    catch(error){setFailed(true);saved.current=encoded;setMessage(errorMessage(error));return false;}
-    finally{lock.current=false;setBusy(false);}
-  };
+  },[encoded,dirty,ready,busy,confirm,key,save]);
   const publish=async()=>{
     setConfirm(false);
     const issue=validate?.();if(issue){setMessage(issue);return;}
