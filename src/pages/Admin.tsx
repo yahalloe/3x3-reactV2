@@ -1,3 +1,4 @@
+import { PasskeySettings, supportsPasskeys, passkeyError } from "../components/admin/PasskeySettings";
 import {Detail} from "../components/AnimePage";
 import "../styles/studio.css";
 import {preferredCover} from "../lib/covers";
@@ -46,6 +47,13 @@ export function Admin() {
     if (!supabase) { setChecking(false); return; }
     const client = supabase;
     let active = true;
+    const lock = () => {
+      active=false;
+      setChecking(false);
+      setAccount(null);
+      setError("Session expired after 30 minutes of inactivity. Sign in again.");
+    };
+    window.addEventListener("archive:idle",lock);
     void (async () => {
       try {
         const { data: { user }, error: userError } = await client.auth.getUser();
@@ -59,21 +67,21 @@ export function Admin() {
     const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") setAccount(null);
     });
-    return () => { active = false; subscription.unsubscribe(); };
+    return () => { active = false; window.removeEventListener("archive:idle",lock); subscription.unsubscribe(); };
   }, []);
 
-  const signIn = async (event: FormEvent) => {
-    event.preventDefault(); if (!supabase || signingIn) return;
+  const signIn = async (event?: FormEvent) => {
+    event?.preventDefault(); if (!supabase || signingIn) return;
     setSigningIn(true); setError("");
     try {
-      const result = await supabase.auth.signInWithPassword({ email, password });
+      const result = !event ? await supabase.auth.signInWithPasskey() : await supabase.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       if (!result.data.user) throw new Error("Unable to sign in.");
       const grant = await supabase.from("content_admins").select("user_id").eq("user_id", result.data.user.id).maybeSingle();
       if (grant.error) throw grant.error;
-      if (!grant.data) throw new Error("This account does not have editor access.");
+      if (!grant.data) { await supabase.auth.signOut({scope:"local"}); throw new Error("This account does not have editor access."); }
       setAccount(result.data.user.email ?? email); setPassword("");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Sign-in failed. Please try again."); }
+    } catch (cause) { setError(!event ? passkeyError(cause) : cause instanceof Error ? cause.message : "Sign-in failed. Please try again."); }
     finally { setSigningIn(false); }
   };
 
@@ -81,8 +89,12 @@ export function Admin() {
   return <AdminShell><Link to="/" className="editor-text-button">← View archive</Link><section className="admin-panel studio-login mx-auto max-w-md">
     <p className="studio-brand">yahalloe</p><h1>Studio</h1><p className="studio-caption">Sign in to manage your shows and collections.</p>
     {!isSupabaseConfigured ? <p className="text-sm text-zinc-400">Configure Supabase in .env.local and restart the dev server.</p> : checking ? <p role="status">Checking editor access…</p> : <form onSubmit={signIn} className="grid gap-5">
+      {supportsPasskeys && <>
+        <button type="button" disabled={signingIn} className="admin-button" onClick={()=>void signIn()}>Sign in with passkey</button>
+        <p className="text-center text-sm text-zinc-400">Or use your password</p>
+      </>}
       <Field label="Email" type="email" autoComplete="username" value={email} onChange={setEmail} /><Field label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
-      <button disabled={signingIn} className="admin-button">{signingIn ? "Signing in…" : "Sign in"}</button>
+      <button disabled={signingIn} className="editor-secondary-button">{signingIn ? "Signing in…" : "Sign in"}</button>
     </form>}{error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
   </section></AdminShell>;
 }
@@ -272,7 +284,7 @@ function AdminWorkspace({ email }: { email: string }) {
         {([ ["homeTitle", "Homepage title"], ["archiveLabel", "Collection menu heading"], ["aboutTitle", "About title"], ["footerText", "Footer text"] ] as const).map(([key, label]) => <Field key={key} label={label} value={settingsForm[key]} onChange={(value) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, [key]: value }); }} />)}
         <TextArea label="About body" value={settingsForm.aboutBody} onChange={(aboutBody) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, aboutBody }); }} /><DraftBar onPublishing={setPublishing} key={draftSession.site_settings+":site:"+settingsForm.revision} entity="site_settings" id="true" account={email} payload={settingsPayload(settingsForm)} baseRevision={settingsForm.revision??1} dirty={settingsDirty} onRestore={p=>{setSettingsForm(restoreSettings(settingsForm,p));setSettingsDirty(true);}} onPublished={async()=>{await published();setSettingsDirty(false);}} />
       </form></section></div>
-      <div id="editor-account" hidden={tab !== "account"}><PasswordSettings email={email} busy={busy} runAction={runAction} /></div>
+      <div id="editor-account" hidden={tab !== "account"}>{tab==="account" && <PasskeySettings />}<PasswordSettings email={email} busy={busy} runAction={runAction} /></div>
     </fieldset>{signOutOpen && <SignOutDialog onCancel={() => setSignOutOpen(false)} onConfirm={() => { setSignOutOpen(false); void runAction("Signing out…", "Signed out.", async () => { const result = await supabase?.auth.signOut(); if (result?.error) throw result.error; }); }} />}<SaveToast notice={notice} onDismiss={dismissNotice} />
     {confirmation&&<ConfirmDialog title={confirmation.title} onCancel={()=>setConfirmation(null)} onConfirm={()=>{const action=confirmation.action;setConfirmation(null);action();}}>Published revisions remain in history. Drafts can be recovered from Drafts.</ConfirmDialog>}
     </div>

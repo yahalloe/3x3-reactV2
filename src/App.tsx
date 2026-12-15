@@ -1,3 +1,5 @@
+import { watchEditorSession } from "./lib/editorIdle";
+import { useEffect } from "react";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Home } from "./pages/Home";
@@ -14,6 +16,7 @@ import { Collections } from "./pages/Collections";
 const Admin = lazy(() => import("./pages/Admin").then((module) => ({ default: module.Admin })));
 
 function App() {
+  useEffect(watchEditorSession, []);
   return (
     <BrowserRouter>
       <ScrollToTop />
