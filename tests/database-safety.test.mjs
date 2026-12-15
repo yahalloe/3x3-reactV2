@@ -42,6 +42,13 @@ test('editor migration: authorization, draft CAS, publishing, history and parent
     assert.equal((await db.query('select * from public.editor_drafts')).rows.length,1);
     await db.query('delete from public.editor_drafts where entity_id=$1',[id]);
     // New records retain unpublished defaults and ignore privileged payload fields.
+    const main = (await db.query("select * from public.collections where slug='favorites'")).rows[0];
+    const description = "An updated introduction";
+    await db.query("select public.save_editor_draft('collections',$1,$2,$3,0)",[main.id,{description},main.revision]);
+    assert.equal((await db.query("select description from public.collections where slug='favorites'")).rows[0].description,main.description);
+    const updated = (await publish('collections',main.id)).rows[0].publish_editor_draft;
+    assert.equal(updated.description,description);
+    for(const field of ['slug','sort_order','is_published','title','cover_image_url']) assert.equal(updated[field],main[field]);
     const collectionId=(await db.query("select id from public.collections where slug='drama'")).rows[0].id;
     const fresh='00000000-0000-0000-0000-000000000010';
     await db.query("select public.save_editor_draft('anime',$1,$2,0,0)",[fresh,{collection_id:collectionId,slug:'test-draft',title:'New draft',card_image_url:'/anime/hyouka.jpg',detail_image_url:'/anime/hyouka.jpg',sort_order:8,revision:999,deleted_at:'2020-01-01'}]);

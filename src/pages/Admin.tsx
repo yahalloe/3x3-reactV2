@@ -104,8 +104,10 @@ function AdminWorkspace({ email }: { email: string }) {
   const anime=allAnime.filter(a=>!a.deletedAt), collections=allCollections.filter(c=>!c.deletedAt);
   const [draftSaved,setDraftSaved]=useState(true);
   const [publishing,setPublishing]=useState(false);
-  const [draftSession,setDraftSession]=useState({anime:0, collections:0, site_settings:0});
+  const [draftSession,setDraftSession]=useState({home:0,anime:0, collections:0, site_settings:0});
   const [confirmation,setConfirmation]=useState<{title:string;action:()=>void}|null>(null);
+  const home = collections.find(c=>c.slug==="favorites" && c.revision);
+  const [intro,setIntro] = useState<{text:string;revision:number}|null>(null);
   const editableCollections = collectionPositions(collections);
   const stepNav = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab>("anime");
@@ -279,8 +281,30 @@ function AdminWorkspace({ email }: { email: string }) {
           {collectionForm && <form onSubmit={event=>event.preventDefault()} className="grid gap-6 lg:grid-cols-[1fr_320px]"><div className="grid gap-4"><Field label="Title" value={collectionForm.title} onChange={(title) => setCollectionForm({ ...collectionForm, title })} /><Field label="URL slug" value={collectionForm.slug} onChange={(slug) => setCollectionForm({ ...collectionForm, slug })} /><Field label="Eyebrow" value={collectionForm.eyebrow} onChange={(eyebrow) => setCollectionForm({ ...collectionForm, eyebrow })} /><TextArea label="Description" rows={3} value={collectionForm.description} onChange={(description) => setCollectionForm({ ...collectionForm, description })} /><Field label="Cover image URL" value={collectionForm.coverImageUrl} onChange={(coverImageUrl) => setCollectionForm({ ...collectionForm, coverImageUrl })} /></div><div className="grid content-start gap-5"><PositionPicker items={editableCollections.map((entry) => ({ ...entry, image: entry.coverImageUrl }))} currentId={collectionForm.id} value={collectionForm.sortOrder} onChange={(sortOrder) => setCollectionForm({ ...collectionForm, sortOrder })} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={collectionForm.isPublished} onChange={(event) => setCollectionForm({ ...collectionForm, isPublished: event.target.checked })} />Published</label><DraftBar onPublishing={setPublishing} key={draftSession.collections+":"+collectionForm.id+":"+collectionForm.revision} entity="collections" id={collectionForm.id} account={email} payload={collectionPayload(collectionForm)} baseRevision={collectionForm.revision??0} dirty={JSON.stringify(collectionForm)!==JSON.stringify(collectionBaseline)} onRestore={p=>setCollectionForm(restoreCollection(collectionForm,p))} validate={()=>collectionForm.slug==="favorites"?"The homepage slug is reserved.":!positionIsAvailable(editableCollections,collectionForm.sortOrder,collectionForm.id)?"Choose an available position.":null} onPublished={async(revision)=>{const next={...collectionForm,revision};setCollectionForm(next);setCollectionBaseline(next);await published(collectionForm.isPublished);}} /></div></form>}
         </section>
       </div>
-      <div id="editor-recovery" hidden={tab !== "recovery"}><RecoveryPanel active={tab === "recovery"} anime={allAnime} collections={allCollections} refresh={refresh} onDraft={(entity,id)=>{setDraftSession(s=>({...s,[entity]:s[entity]+1}));window.scrollTo(0,0);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
-      <div id="editor-site" hidden={tab !== "site"}><section className="admin-panel max-w-3xl"><SectionTitle title="Site text">Edit your introduction and the words around your archive.</SectionTitle><form onSubmit={event=>event.preventDefault()} className="grid gap-5">
+      <div id="editor-recovery" hidden={tab !== "recovery"}><RecoveryPanel active={tab === "recovery"} anime={allAnime} collections={allCollections} refresh={refresh} onDraft={(entity,id)=>{
+        if(entity==="collections" && id===home?.id){
+          setIntro(null);
+          setDraftSession(s=>({...s,home:s.home+1}));
+          setTab("site");
+          window.scrollTo(0,0);
+          return;
+        }
+        setDraftSession(s=>({...s,[entity]:s[entity]+1}));window.scrollTo(0,0);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
+      <div id="editor-site" hidden={tab !== "site"}>
+        {home && <section className="admin-panel max-w-3xl mb-5 grid gap-4">
+          <SectionTitle title="Main 3×3">This introduction appears above the first collection on desktop and mobile.</SectionTitle>
+          <TextArea label="Main 3×3 description" rows={4} value={intro?.text ?? home.description}
+            onChange={text=>setIntro({text,revision:intro?.revision ?? home.revision!})} />
+          <DraftBar key={draftSession.home+":"+home.id+":"+(intro?.revision ?? home.revision)}
+            entity="collections" id={home.id} account={email}
+            payload={{description:intro?.text ?? home.description}}
+            baseRevision={intro?.revision ?? home.revision!}
+            dirty={intro!==null && intro.text!==home.description}
+            onRestore={p=>setIntro({text:String(p.description ?? home.description),revision:home.revision!})}
+            onPublishing={setPublishing}
+            onPublished={async()=>{await published();setIntro(null);}} />
+        </section>}
+        <section className="admin-panel max-w-3xl"><SectionTitle title="Site text">Edit the homepage title, menu, footer and About page.</SectionTitle><form onSubmit={event=>event.preventDefault()} className="grid gap-5">
         {([ ["homeTitle", "Homepage title"], ["archiveLabel", "Collection menu heading"], ["aboutTitle", "About title"], ["footerText", "Footer text"] ] as const).map(([key, label]) => <Field key={key} label={label} value={settingsForm[key]} onChange={(value) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, [key]: value }); }} />)}
         <TextArea label="About body" value={settingsForm.aboutBody} onChange={(aboutBody) => { setSettingsDirty(true); setSettingsForm({ ...settingsForm, aboutBody }); }} /><DraftBar onPublishing={setPublishing} key={draftSession.site_settings+":site:"+settingsForm.revision} entity="site_settings" id="true" account={email} payload={settingsPayload(settingsForm)} baseRevision={settingsForm.revision??1} dirty={settingsDirty} onRestore={p=>{setSettingsForm(restoreSettings(settingsForm,p));setSettingsDirty(true);}} onPublished={async()=>{await published();setSettingsDirty(false);}} />
       </form></section></div>

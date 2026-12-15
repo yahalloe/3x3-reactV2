@@ -5,7 +5,7 @@ import { collectionPath } from "../lib/publicNavigation";
 
 export function SiteNavigation() {
   const { pathname, search } = useLocation();
-  const { settings, collections, getAnime } = useContent();
+  const { settings, collections, getAnime, getAnimeForCollection } = useContent();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -32,10 +32,20 @@ export function SiteNavigation() {
       <Link to="/" aria-label="yahalloe’s anime archive home" className="site-brand"><span>yahalloe</span></Link>
       <nav aria-label="Main navigation" className="site-nav-links">
         <div ref={root} className="collection-disclosure" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false); }} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); } }}>
-          <button ref={trigger} type="button" className="site-nav-link" aria-expanded={open} aria-controls={panelId} data-active={pathname !== "/about" || undefined} onClick={() => setOpen(!open)}>3×3’s <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" /></svg></button>
+          <button ref={trigger} type="button" className="site-nav-link" aria-expanded={open} aria-controls={panelId} data-active={selected || pathname === "/collections" || undefined} onClick={() => setOpen(!open)}>3×3’s <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" /></svg></button>
           <div id={panelId} hidden={!open} className="collection-dropdown">
             <p className="section-label">{settings.archiveLabel}</p>
-            {shelves.map(item => <Link key={item.id} to={collectionPath(item.slug)} aria-current={selected === item.slug ? "page" : undefined} onClick={() => setOpen(false)}>{item.title}<span aria-hidden="true">↗</span></Link>)}
+            {open && shelves.map(item => {
+              const shows = getAnimeForCollection(item.slug);
+              const cover = item.coverImageUrl || shows[0]?.cardImageUrl;
+              return <Link key={item.id} to={collectionPath(item.slug)} aria-current={selected === item.slug ? "page" : undefined} onClick={() => setOpen(false)}>
+                <span className="shelf-thumbnail" aria-hidden="true">
+                  {cover && <img src={cover} alt="" onError={event => {event.currentTarget.hidden = true;}} />}
+                </span>
+                <span className="shelf-label">{item.title}<small>{shows.length} {shows.length === 1 ? "show" : "shows"}</small></span>
+                {selected === item.slug && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>}
+              </Link>;
+            })}
             <Link to="/collections" aria-current={pathname === "/collections" ? "page" : undefined} className="all-collections-link" onClick={() => setOpen(false)}>All collections<span aria-hidden="true">→</span></Link>
           </div>
         </div>
