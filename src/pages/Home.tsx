@@ -1,3 +1,4 @@
+import { Footer } from "../components/Footer";
 import {attachFeed} from "../lib/attachFeed";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
@@ -96,7 +97,7 @@ export function Home(){
    document.title=name+" · Anime archive";
  },[current,settings.homeTitle]);
 
- return <main className="folio">
+ return <><main className="folio">
    <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>
      <button key={c.id} aria-pressed={current===c} onClick={()=>{setParams(c.slug==="favorites"?{}:{shelf:c.slug})}}>
        <span className="shelf-full">{c.title}</span>
@@ -129,5 +130,5 @@ export function Home(){
    })}
    </div>
    </div>
- </main>
+ </main><Footer /></>
 }

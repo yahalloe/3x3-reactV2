@@ -53,7 +53,7 @@ const fallbackSettings: SiteSettings = {
   archiveLabel: "A personal anime archive · est. 2023",
   aboutTitle: "About me",
   aboutBody: "Hello, I am Yahallo. I am a huge anime fan and I have been watching anime for around 5 years now. I have watched over 400 or so anime series and movies. I created this site to share my top nine favorite anime series of all time. I hope you enjoy my selections and find some new favorites to watch!",
-  footerText: "© 2023–2026 · Made for the stories worth revisiting.",
+  footerText: "yahalloe © 2023–2027",
 };
 
 const fallbackCollections: Collection[] = [
@@ -136,7 +136,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     let nextSettings = fallbackSettings;
     if (settingsResult.data) {
       const row = settingsResult.data;
-      nextSettings = { revision: row.revision, homeTitle: row.home_title, archiveLabel: row.archive_label, aboutTitle: row.about_title, aboutBody: row.about_body, footerText: row.footer_text };
+      nextSettings = { revision: row.revision, homeTitle: row.home_title, archiveLabel: row.archive_label, aboutTitle: row.about_title, aboutBody: row.about_body, footerText: row.footer_text === "© 2023–2026 · Made for the stories worth revisiting." ? fallbackSettings.footerText : row.footer_text };
     }
     setSettings(nextSettings);
       const slugsByCollectionId = new Map(nextCollections.map((collection) => [collection.id, collection.slug]));
