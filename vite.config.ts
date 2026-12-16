@@ -1,11 +1,18 @@
 import {readFileSync} from "node:fs";
-import { defineConfig } from 'vite'
+import { defineConfig, type Connect } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// Match the Vercel rewrite before Vite falls back to the archive.
+function serveResume(server: { middlewares: Connect.Server }) {
+  server.middlewares.use((req, _res, next) => {
+    req.url = req.url?.replace(/^\/resume\/?(?=\?|$)/, "/resume/index.html")
+    next()
+  })
+}
+
 export default defineConfig({
-  plugins: [react(),tailwindcss(),{
+  plugins: [{ name: "resume", configureServer: serveResume, configurePreviewServer: serveResume }, react(),tailwindcss(),{
     name:"archive-offline",apply:"build",enforce:"post",
     generateBundle(_,bundle){
       const files=Object.keys(bundle).filter(path=>/^assets\/index-.*\.(js|css)$/.test(path));

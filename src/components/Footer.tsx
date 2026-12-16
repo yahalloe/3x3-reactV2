@@ -1,6 +1,7 @@
 import { useContent } from "../content/ContentProvider";
 
 const links = [
+  { url: "/resume", label: "Résumé" },
   {
     "url": "https://github.com/yahalloe/3x3-reactV2",
     "label": "GitHub"
