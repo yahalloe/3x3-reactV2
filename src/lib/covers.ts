@@ -2,7 +2,7 @@
 export const covers: Record<string,string> = {
   frieren: "/anime/frieren-woodland.jpg",
   monogatari: "/anime/monogatari-sky.jpg",
-  "hunter-x-hunter": "/anime/hunter-team.png"
+  "hunter-x-hunter": "/anime/hunter-team.webp"
 };
 
 
