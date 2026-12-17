@@ -35,7 +35,8 @@ The archive uses React, TypeScript, React Router, and Tailwind CSS. Vite builds 
 | Command | Purpose |
 | --- | --- |
 | `npm run lint` | Check the source with ESLint |
-| `node --test tests/*.test.mjs` | Run the test suite |
+| `node --test tests/*.test.mjs` | Run the Node test suite |
+| `npm run test:browser` | Run the [public archive browser tests](docs/public-ux-qa.md#public-archive-browser-tests) |
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 

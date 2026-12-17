@@ -97,6 +97,13 @@ export function Home(){
    document.title=name+" · Anime archive";
  },[current,settings.homeTitle]);
 
+ if (!current) return <>
+   <main className="page-shell py-12">
+     <h1 className="text-3xl font-bold">{settings.homeTitle}</h1>
+     <p role="status" className="mt-4">{loading ? "Loading collections…" : "No collections are published yet."}</p>
+   </main>
+   <Footer />
+ </>;
  return <><main className="folio">
    <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>
      <button key={c.id} aria-pressed={current===c} onClick={()=>{setParams(c.slug==="favorites"?{}:{shelf:c.slug})}}>
@@ -120,8 +127,8 @@ export function Home(){
        </div>
      </header>
      {cards.map((a,i)=>a?
-       <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
-         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected} transitionName={selected?"art-"+a.slug:undefined}/>
+       <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} data-show={a.slug} viewTransition>
+         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title="" focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected || (mobile && i > 1)} transitionName={selected?"art-"+a.slug:undefined}/>
          <small>{String(i+1).padStart(2,"0")}</small>
          <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>

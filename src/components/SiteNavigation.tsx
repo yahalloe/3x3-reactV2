@@ -26,7 +26,7 @@ export function SiteNavigation() {
   const selected = pathname === "/"
     ? (shelves.find(item => item.slug === requested) ?? shelves[0])?.slug
     : animeCollection ?? shelves.find(item => pathname === collectionPath(item.slug) || pathname === "/collection/" + item.slug)?.slug;
-  return <div className="site-navigation">
+  return <header className="site-navigation">
     <a href="#main-content" className="skip-link">Skip to content</a>
     <div className="site-navigation-inner">
       <Link to="/" aria-label="yahalloe’s anime archive home" className="site-brand"><span>yahalloe</span></Link>
@@ -53,5 +53,5 @@ export function SiteNavigation() {
         <Link to="/admin" className="site-nav-link">Editor</Link>
       </nav>
     </div>
-  </div>;
+  </header>;
 }

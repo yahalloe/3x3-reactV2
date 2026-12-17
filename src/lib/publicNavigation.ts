@@ -1,3 +1,5 @@
+export const animePickerUrl = "https://picker.yahallo.me";
+
 export function collectionPath(slug: string) {
   return slug === "favorites" ? "/" : ["romcom", "drama", "music"].includes(slug) ? `/${slug}` : `/collection/${slug}`;
 }
