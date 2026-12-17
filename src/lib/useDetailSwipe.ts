@@ -31,8 +31,11 @@ export function useDetailSwipe(previous?:string,next?:string){
   useEffect(()=>{
     function key(e:KeyboardEvent){
       if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.defaultPrevented||animation.current)return;
-      if(e.target instanceof HTMLElement && e.target.closest("input,textarea,select,[contenteditable]"))return;
-      const slug=e.key==="ArrowLeft"?previous:e.key==="ArrowRight"?next:undefined;
+      if(e.key!=="ArrowLeft" && e.key!=="ArrowRight")return;
+      if(e.target instanceof Element && e.target.closest("nav,footer,input,textarea,select,[contenteditable]"))return;
+      // Some browsers leave focus on the page when a menu opens by pointer.
+      if(document.querySelector(".collection-disclosure [aria-expanded=true]"))return;
+      const slug=e.key==="ArrowLeft"?previous:next;
       if(slug){e.preventDefault();navigate("/anime/"+slug);}
     }
     window.addEventListener("keydown",key);

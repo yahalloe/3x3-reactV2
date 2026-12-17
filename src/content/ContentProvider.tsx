@@ -66,7 +66,7 @@ const fallbackCollections: Collection[] = [
 const sourceLists = [["favorites", animeList], ["romcom", romcomList], ["drama", dramaList], ["music", musicList]] as const;
 
 const fallbackAnime: Anime[] = sourceLists.flatMap(([collectionSlug, list]) =>
-  list.map((item, sortOrder) => ({
+  list.filter(item => item.id !== "dunno").map((item, sortOrder) => ({
     id: item.id, collectionId: collectionSlug, collectionSlug, slug: canonicalSlug(item.id), title: item.title,
     cardImageUrl: item.image, detailImageUrl: item.image1, synopsis: item.description, editorNote: item.reason,
     streamingProviders: "streaming" in item ? item.streaming ?? [] : [], sortOrder, isPublished: true,
@@ -86,6 +86,15 @@ type ContentContextValue = {
   getAnime: (slug: string) => Anime | undefined;
   getAnimeForCollection: (slug: string) => Anime[];
 };
+
+// The seed includes one sample card. Keep it editable, but leave its slot
+// empty on public pages until the editor replaces it.
+function isSeedPlaceholder(entry: Anime) {
+  return entry.slug === "dunno" && entry.title === "Dunno" &&
+    entry.synopsis === "A small placeholder for future music-focused picks in the collection." &&
+    entry.cardImageUrl === "/anime/question.webp" && entry.detailImageUrl === "/anime/question.webp" &&
+    !entry.editorNote && entry.streamingProviders.length === 0;
+}
 
 const ContentContext = createContext<ContentContextValue | null>(null);
 
@@ -176,12 +185,20 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   },[refresh]);
 
-  const value = useMemo<ContentContextValue>(() => ({
-    settings, collections, anime, loading, error, refresh,
-    getCollection: (slug) => collections.find((collection) => collection.slug === slug && collection.isPublished && !collection.deletedAt),
-    getAnime: (slug) => anime.find((entry) => entry.slug === canonicalSlug(slug) && entry.isPublished && !entry.deletedAt && collections.some((collection) => collection.id === entry.collectionId && collection.isPublished && !collection.deletedAt)),
-    getAnimeForCollection: (slug) => anime.filter((entry) => entry.collectionSlug === slug && entry.isPublished && !entry.deletedAt && collections.some(c => c.id === entry.collectionId && c.isPublished && !c.deletedAt)).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
-  }), [settings, collections, anime, loading, error, refresh]);
+  const value = useMemo<ContentContextValue>(() => {
+    const shelves = collections.filter(item => item.isPublished && !item.deletedAt);
+    const publicAnime = anime.filter(entry => entry.isPublished && !entry.deletedAt &&
+      !isSeedPlaceholder(entry) && shelves.some(shelf => shelf.id === entry.collectionId &&
+        shelf.slug === entry.collectionSlug));
+    return {
+      settings, collections, anime, loading, error, refresh,
+      getCollection: slug => shelves.find(shelf => shelf.slug === slug),
+      getAnime: slug => publicAnime.find(entry => entry.slug === slug) ??
+        publicAnime.find(entry => entry.slug === canonicalSlug(slug)),
+      getAnimeForCollection: slug => publicAnime.filter(entry => entry.collectionSlug === slug)
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
+    };
+  }, [settings, collections, anime, loading, error, refresh]);
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }

@@ -1,3 +1,4 @@
+import { animePickerUrl } from "../lib/publicNavigation";
 import { useContent } from "../content/ContentProvider";
 
 const links = [
@@ -11,7 +12,7 @@ const links = [
     "label": "MyAnimeList"
   },
   {
-    "url": "https://picker.yahallo.me",
+    "url": animePickerUrl,
     "label": "Anime Picker"
   }
 ];
