@@ -1,5 +1,3 @@
-import { animePickerUrl } from "../lib/publicNavigation";
-
 export const archiveLinks = [
   { url: "/resume", label: "Résumé" },
   {
@@ -11,7 +9,7 @@ export const archiveLinks = [
     "label": "MyAnimeList"
   },
   {
-    "url": animePickerUrl,
+    "url": "https://picker.yahallo.me",
     "label": "Anime Picker"
   }
 ];

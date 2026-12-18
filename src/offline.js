@@ -36,12 +36,10 @@ self.addEventListener('fetch',event=>{
     }
     return;
   }
-  if(r.mode==='navigate' && /^\/(?:$|anime\/|collection\/|(?:collections|music|romcom|drama|about)\/?$)/.test(url.pathname)){
+  if(r.mode==='navigate' && /^\/(?:$|anime\/|collection\/|collections$|music$|romcom$|drama$|about$)/.test(url.pathname)){
     event.respondWith(fetch(r).catch(()=>caches.open(shell).then(c=>c.match('/index.html'))));
   }else if(files.includes(url.pathname.slice(1))){
-    // Precache and module requests can have different Origin headers. Only
-    // these same-origin, content-hashed build files are invariant across origins.
-    event.respondWith(caches.open(shell).then(async c=>(await c.match(r,{ignoreVary:true}))||fetch(r)));
+    event.respondWith(caches.open(shell).then(async c=>(await c.match(r))||fetch(r)));
   }else if(r.destination==='image' && /^\/(anime|assets)\//.test(url.pathname)){
     event.respondWith(artwork(r));
   }

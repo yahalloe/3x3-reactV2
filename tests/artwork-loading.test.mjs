@@ -7,7 +7,7 @@ test('public grid has no provider lookup or image-comparison dependency', () => 
   assert.doesNotMatch(grid, /useJikanAnime|useArtworkSource|getJikan|artworkGallery/);
   assert.match(grid, /SavedArtwork/);
   assert.match(grid, /priority=\{selected && i===0\}/);
-  assert.match(grid, /lazy=\{!selected \|\| \(mobile && i > 1\)\}/);
+  assert.match(grid, /lazy=\{!selected \|\| i > 2\}/);
 });
 
 test('detail images do not wait for optional synopsis requests', () => {
