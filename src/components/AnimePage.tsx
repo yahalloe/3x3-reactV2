@@ -4,12 +4,18 @@ import {useEffect} from "react";
 import {Link, useParams} from "react-router-dom";
 import {Footer} from "./Footer";
 import {NotFound} from "../pages/NotFound";
-import {getLocalArtwork,useContent} from "../content/ContentProvider";
+import {type Anime,getLocalArtwork,useContent} from "../content/ContentProvider";
 import {preferredCover} from "../lib/covers";
 import {PageSkeleton} from "./PageSkeleton";
 import {SavedArtwork} from "./SavedArtwork";
 import {Synopsis} from "./Synopsis";
 import {OpinionText} from "./OpinionText";
+
+// Reuse the detail track’s artwork for the pager so it can use the same cached files.
+function detailSources(item: Anime) {
+  const cover = preferredCover(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked);
+  return [cover, item.detailImageUrl, item.cardImageUrl, getLocalArtwork(item.slug)];
+}
 
 export function AnimePage(){
   const {id}=useParams();
@@ -29,16 +35,6 @@ export function AnimePage(){
   const parent=anime.collectionSlug==="favorites"?"/":"/?shelf="+encodeURIComponent(anime.collectionSlug);
   return <>
     <main className="entry">
-      {index >= 0 && list.length > 1 && <nav className="show-navigation" aria-label="Shows in this collection">
-        {[-1, 1].map(step => {
-          const neighbor = list[index + step];
-          const label = step < 0 ? "← Previous" : "Next →";
-          return neighbor
-            ? <Link key={step} to={"/anime/" + neighbor.slug} title={neighbor.title}
-                aria-label={(step < 0 ? "Previous show, " : "Next show, ") + neighbor.title}>{label}</Link>
-            : <span key={step} aria-disabled="true">{label}</span>;
-        })}
-      </nav>}
       <div className="detail-track" {...swipe}>
         {[-1,0,1].map(offset=>{
           const item=list[index+offset];
@@ -47,19 +43,45 @@ export function AnimePage(){
         })}
       </div>
     </main>
+    {index >= 0 && list.length > 1 && <nav className="entry-pager" aria-label="More from this collection">
+      {[-1, 1].map(step => {
+        const item = list[index + step];
+        if (!item) return null;
+        const next = step === 1;
+        return <Link key={item.id} replace to={"/anime/" + item.slug} rel={next ? "next" : "prev"}>
+          <SavedArtwork className="pager-cover" title="" lazy
+            sources={detailSources(item)}
+            focalX={item.focalX} focalY={item.focalY}/>
+          <span>
+            <small>{next ? "Next →" : "← Previous"}</small>
+            <strong>{item.title}</strong>
+          </span>
+        </Link>;
+      })}
+    </nav>}
     <Footer/>
   </>
 }
 
 export function Detail({anime,offset,parent,title,position,count}:{
-  anime:import("../content/ContentProvider").Anime; offset:number; parent:string;
+  anime:Anime; offset:number; parent:string;
   title?:string; position:number; count:number;
 }){
-  const cover=preferredCover(anime.slug,anime.detailImageUrl || anime.cardImageUrl,anime.artworkLocked);
-  return <article aria-hidden={offset!==0} inert={offset!==0} style={offset?{position:"absolute",left:offset*100+"%",top:"var(--preview-top,0px)",width:"100%"}:undefined}>
-        <div className="entry-art">
+  const previewStyle = offset ? {
+    position: "absolute" as const,
+    left: offset * 100 + "%",
+    top: "var(--preview-top,0px)",
+    width: "100%",
+  } : undefined;
+  return <article aria-hidden={offset!==0} inert={offset!==0} style={previewStyle}>
+        <div className="entry-art" onLoadCapture={event => {
+          // Tint the background only after the actual cover (including a fallback) loads.
+          if (event.target instanceof HTMLImageElement) {
+            event.currentTarget.style.setProperty("--art", "url(" + JSON.stringify(event.target.currentSrc) + ")");
+          }
+        }}>
           <SavedArtwork className="entry-image" priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
-            sources={[cover,anime.detailImageUrl,anime.cardImageUrl,getLocalArtwork(anime.slug)]}
+            sources={detailSources(anime)}
             focalX={anime.focalX} focalY={anime.focalY}/>
           <Link viewTransition to={parent} className="entry-back" aria-label="Back to collection">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 5l-7 7 7 7"/></svg>
@@ -68,7 +90,7 @@ export function Detail({anime,offset,parent,title,position,count}:{
         <div className="entry-copy">
           <header>
             <Link to={parent}>{title ?? "Archive"}</Link>
-            <span>{position} / {count}</span>
+            <span>{String(position).padStart(2,"0")} / {String(count).padStart(2,"0")}</span>
             <h1>{anime.title}</h1>
           </header>
 

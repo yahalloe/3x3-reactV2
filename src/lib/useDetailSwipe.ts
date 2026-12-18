@@ -33,7 +33,7 @@ export function useDetailSwipe(previous?:string,next?:string){
       if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.defaultPrevented||animation.current)return;
       if(e.target instanceof HTMLElement && e.target.closest("input,textarea,select,[contenteditable]"))return;
       const slug=e.key==="ArrowLeft"?previous:e.key==="ArrowRight"?next:undefined;
-      if(slug){e.preventDefault();navigate("/anime/"+slug);}
+      if(slug){e.preventDefault();navigate("/anime/"+slug,{replace:true});}
     }
     window.addEventListener("keydown",key);
     return ()=>window.removeEventListener("keydown",key);

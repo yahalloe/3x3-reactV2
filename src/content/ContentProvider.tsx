@@ -69,7 +69,7 @@ const fallbackAnime: Anime[] = sourceLists.flatMap(([collectionSlug, list]) =>
   list.map((item, sortOrder) => ({
     id: item.id, collectionId: collectionSlug, collectionSlug, slug: canonicalSlug(item.id), title: item.title,
     cardImageUrl: item.image, detailImageUrl: item.image1, synopsis: item.description, editorNote: item.reason,
-    streamingProviders: "streaming" in item ? item.streaming ?? [] : [], sortOrder, isPublished: true,
+    streamingProviders: "streaming" in item ? item.streaming ?? [] : [], sortOrder, isPublished: item.id !== "dunno",
   })),
 );
 

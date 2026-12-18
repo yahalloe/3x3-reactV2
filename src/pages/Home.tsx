@@ -139,7 +139,13 @@ export function Home(){
          <small>{String(i+1).padStart(2,"0")}</small>
          <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>
-       </Link>:<div key={i} className={count?"empty vacant":"empty"}>{loading?"Loading…":"To be discovered"}</div>)}
+       </Link> : (
+         <div key={i} className={count ? "empty vacant" : "empty"}>
+           {loading ? "Loading…" : count
+             ? <span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+             : "To be discovered"}
+         </div>
+       ))}
    </section>
    })}
    </div>

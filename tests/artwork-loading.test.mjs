@@ -12,7 +12,7 @@ test('public grid has no provider lookup or image-comparison dependency', () => 
 
 test('detail images do not wait for optional synopsis requests', () => {
   const page = readFileSync(new URL('../src/components/AnimePage.tsx', import.meta.url), 'utf8');
-  const artwork = page.match(/<SavedArtwork[^>]+\/>/)[0];
+  const artwork = page.match(/<SavedArtwork className="entry-image"[^>]+\/>/)[0];
   assert.doesNotMatch(artwork, /jikan|ready=/);
 });
 
