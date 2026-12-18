@@ -1,3 +1,4 @@
+import {rememberPosition} from "../lib/archivePosition";
 import {feedPositions} from "../lib/attachFeed";
 import {useDetailSwipe} from "../lib/useDetailSwipe";
 import {useEffect} from "react";
@@ -25,8 +26,9 @@ export function AnimePage(){
     if(anime){
       document.title=anime.title+" · yahalloe";
       feedPositions.set(anime.collectionSlug, anime.slug);
+      if (!loading) rememberPosition(anime.collectionSlug, { lastAnime: anime.slug, cover: anime.slug });
     }
-  },[anime]);
+  },[anime, loading]);
   const list=anime?getAnimeForCollection(anime.collectionSlug):[];
   const index=list.findIndex(item=>item.id===anime?.id);
   const swipe=useDetailSwipe(list[index-1]?.slug,list[index+1]?.slug);

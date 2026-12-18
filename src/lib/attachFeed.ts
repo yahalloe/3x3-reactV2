@@ -1,7 +1,11 @@
 import type { RefCallback } from "react";
 
-// Keep positions only for in-app navigation. A fresh page starts at the intro.
+import { rememberPosition, savedPosition } from "./archivePosition";
+
+// Keep other shelves in memory only for the current session.
 export const feedPositions = new Map<string, string>();
+const saved = savedPosition();
+if (saved?.cover) feedPositions.set(saved.shelf, saved.cover);
 
 // The browser owns the gesture and snapping. Only remember settled covers.
 export const attachFeed: RefCallback<HTMLElement> = el => {
@@ -23,17 +27,23 @@ export const attachFeed: RefCallback<HTMLElement> = el => {
 
   function remember() {
     if (!el || !mobile.matches || !el.clientHeight) return;
+    const active = el.getAttribute("aria-hidden") === "false";
     if (el.scrollTop < 2) {
       feedPositions.delete(key);
+      if (active) rememberPosition(key, { cover: undefined });
       return;
     }
     const top = el.getBoundingClientRect().top;
     const slug = Array.from(el.querySelectorAll<HTMLElement>("[data-show]"))
       .find(card => Math.abs(card.getBoundingClientRect().top - top) < 2)?.dataset.show;
-    if (slug) feedPositions.set(key, slug);
+    if (slug) {
+      feedPositions.set(key, slug);
+      if (active) rememberPosition(key, { cover: slug });
+    }
   }
 
   restore();
+  window.addEventListener("pagehide", remember, options);
   mobile.addEventListener("change", restore, options);
   const observer = new MutationObserver(restore);
   observer.observe(el, { childList: true, attributes: true, attributeFilter: ["hidden"] });

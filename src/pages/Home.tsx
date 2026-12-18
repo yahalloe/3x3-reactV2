@@ -1,5 +1,6 @@
 import { Footer } from "../components/Footer";
-import {attachFeed} from "../lib/attachFeed";
+import {rememberPosition, savedPosition} from "../lib/archivePosition";
+import {attachFeed, feedPositions} from "../lib/attachFeed";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
 import {getLocalArtwork,useContent} from "../content/ContentProvider";
@@ -39,6 +40,41 @@ export function Home(){
  const rail=useRef<HTMLDivElement>(null);
  const [mobile,setMobile]=useState(()=>matchMedia("(max-width:700px)").matches);
  const selectedIndex=shelves.indexOf(current);
+ useLayoutEffect(() => {
+   if (!active || loading) return;
+   const saved = savedPosition();
+   const sameShelf = saved?.shelf === active;
+   const cover = feedPositions.get(active);
+   if (mobile) {
+     rememberPosition(active, { cover, top: undefined });
+     return;
+   }
+
+   const grid = rail.current?.querySelector<HTMLElement>('section[aria-hidden="false"]');
+   const card = cover && Array.from(grid?.querySelectorAll<HTMLElement>("[data-show]") ?? [])
+     .find(item => item.dataset.show === cover);
+   const top = sameShelf ? saved.top : undefined;
+   if (top !== undefined) window.scrollTo({ top, behavior: "instant" });
+   else if (card) card.scrollIntoView({ block: "center", behavior: "instant" });
+
+   let timer = 0;
+   let latest = window.scrollY;
+   const save = () => rememberPosition(active, { top: latest, cover });
+   const onScroll = () => {
+     latest = window.scrollY;
+     clearTimeout(timer);
+     timer = window.setTimeout(save, 120);
+   };
+   save();
+   window.addEventListener("scroll", onScroll, { passive: true });
+   window.addEventListener("pagehide", save);
+   return () => {
+     clearTimeout(timer);
+     save();
+     window.removeEventListener("scroll", onScroll);
+     window.removeEventListener("pagehide", save);
+   };
+ }, [active, loading, mobile]);
  useLayoutEffect(()=>{
    const query=matchMedia("(max-width:700px)");
    const update=()=>setMobile(query.matches);
