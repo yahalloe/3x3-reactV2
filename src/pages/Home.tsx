@@ -14,6 +14,19 @@ const originalTabs:Record<string,string>={
   "The drama shelf":"Drama", "The music shelf":"Music"
 };
 
+function SwipeHint() {
+  const key = "archive.swipeHintSeen";
+  const [visible] = useState(() => {
+    try { return !localStorage.getItem(key); }
+    catch { return true; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(key, "1"); }
+    catch { /* Storage may be blocked. */ }
+  }, []);
+  return visible ? <p className="swipe-hint">Swipe ↑ for shows · ↔ for shelves</p> : null;
+}
+
 export function Home(){
  const {settings,collections,getAnimeForCollection,loading}=useContent();
  const [params,setParams]=useSearchParams();
@@ -124,12 +137,13 @@ export function Home(){
        <div>
          <h1>{shelf.slug==="favorites" ? settings.homeTitle : shelf.title}</h1>
          {shelf.description && <p>{shelf.description}</p>}
+         {mobile && selected && !loading && count > 0 && <SwipeHint/>}
        </div>
      </header>
      {cards.map((a,i)=>a?
        <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} data-show={a.slug} viewTransition>
          <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title="" focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected || (mobile && i > 1)} transitionName={selected?"art-"+a.slug:undefined}/>
-         <small>{String(i+1).padStart(2,"0")}</small>
+         <small aria-hidden="true">{String(i+1).padStart(2,"0")}</small>
          <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>
        </Link>:<div key={i} className={count?"empty vacant":"empty"}>{loading?"Loading…":"To be discovered"}</div>)}

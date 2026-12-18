@@ -22,7 +22,7 @@ export function PasswordSettings({ email, runAction, busy }: { email: string; bu
       setCurrent(""); setNext(""); setConfirmation("");
     });
   };
-  return <section className="admin-panel max-w-xl"><SectionTitle title="Account & password">Change the password for your signed-in account.</SectionTitle><p className="mb-6 break-all text-sm text-cyan-200">{email}</p>
+  return <section className="admin-panel max-w-xl"><SectionTitle title="Account & password">Change the password for your signed-in account.</SectionTitle><p className="mb-6 break-all text-sm text-coral-200">{email}</p>
     <form onSubmit={changePassword}><fieldset disabled={busy} className="grid gap-5">
       <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={setCurrent} />
       <Field label="New password" type="password" autoComplete="new-password" value={next} onChange={setNext} />

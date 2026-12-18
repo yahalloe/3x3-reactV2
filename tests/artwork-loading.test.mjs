@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 test('public grid has no provider lookup or image-comparison dependency', () => {
-  const grid = readFileSync(new URL('../src/components/MainContainer.tsx', import.meta.url), 'utf8');
+  const grid = readFileSync(new URL('../src/pages/Home.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(grid, /useJikanAnime|useArtworkSource|getJikan|artworkGallery/);
   assert.match(grid, /SavedArtwork/);
-  assert.match(grid, /priority=\{index === 0\}/);
-  assert.match(grid, /lazy=\{index > 2\}/);
+  assert.match(grid, /priority=\{selected && i===0\}/);
+  assert.match(grid, /lazy=\{!selected \|\| \(mobile && i > 1\)\}/);
 });
 
 test('detail images do not wait for optional synopsis requests', () => {

@@ -14,7 +14,7 @@ export function FormattingToolbar({ onFormat }: { onFormat: (marker: string, blo
   return <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap gap-1 border-b border-white/10 p-2">
     {actions.map(({ label, marker, icon }, index) => <div key={label} className="group relative">
       <button type="button" aria-label={label} aria-describedby={`${id}-${index}`} onMouseDown={(event) => event.preventDefault()} onClick={() => onFormat(marker, marker.endsWith(" "))}
-        className="grid h-10 w-10 place-items-center rounded-full text-zinc-300 transition hover:bg-white/10 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-300">
+        className="grid h-10 w-10 place-items-center rounded-full text-zinc-300 transition hover:bg-white/10 hover:text-coral-300 focus-visible:outline-2 focus-visible:outline-coral-300">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">{icon}</svg>
       </button>
       <span id={`${id}-${index}`} role="tooltip" className="pointer-events-none absolute left-1/2 bottom-full z-30 mb-2 invisible opacity-0 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/15 bg-zinc-950 px-2.5 py-1.5 text-xs text-white shadow-lg translate-y-1 transition-[opacity,translate,visibility] duration-150 ease-out delay-0 motion-reduce:transition-none motion-reduce:translate-y-0 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-hover:delay-[400ms] group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:delay-[400ms]">

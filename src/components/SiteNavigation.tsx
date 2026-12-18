@@ -1,3 +1,4 @@
+import { archiveLinks } from "../content/archiveLinks";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useContent } from "../content/ContentProvider";
@@ -47,10 +48,12 @@ export function SiteNavigation() {
               </Link>;
             })}
             <Link to="/collections" aria-current={pathname === "/collections" ? "page" : undefined} className="all-collections-link" onClick={() => setOpen(false)}>All collections<span aria-hidden="true">→</span></Link>
+            <div className="mobile-links">
+              {archiveLinks.map(({url, label}) => <a key={url} href={url}>{label}</a>)}
+            </div>
           </div>
         </div>
         <Link to="/about" aria-current={pathname === "/about" ? "page" : undefined} className="site-nav-link">About</Link>
-        <Link to="/admin" className="site-nav-link">Editor</Link>
       </nav>
     </div>
   </header>;

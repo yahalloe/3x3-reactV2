@@ -53,7 +53,7 @@ function AnimeCard({ anime, index, condensed }: { anime: Anime; index: number; c
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent" />
             <div className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 sm:gap-3 sm:p-4 ${condensed ? "p-1.5" : "p-3"}`}>
               <h2 className={`line-clamp-2 min-w-0 leading-tight font-bold sm:max-w-[80%] tracking-tight text-white sm:text-lg ${condensed ? "text-xs" : "text-lg"}`}>{anime.title}</h2>
-              <span aria-hidden="true" className="shrink-0 text-sm text-cyan-200">↗</span>
+              <span aria-hidden="true" className="shrink-0 text-sm text-coral-200">↗</span>
             </div>
           </Link>
   );

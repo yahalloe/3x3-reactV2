@@ -29,6 +29,16 @@ export function AnimePage(){
   const parent=anime.collectionSlug==="favorites"?"/":"/?shelf="+encodeURIComponent(anime.collectionSlug);
   return <>
     <main className="entry">
+      {index >= 0 && list.length > 1 && <nav className="show-navigation" aria-label="Shows in this collection">
+        {[-1, 1].map(step => {
+          const neighbor = list[index + step];
+          const label = step < 0 ? "← Previous" : "Next →";
+          return neighbor
+            ? <Link key={step} to={"/anime/" + neighbor.slug} title={neighbor.title}
+                aria-label={(step < 0 ? "Previous show, " : "Next show, ") + neighbor.title}>{label}</Link>
+            : <span key={step} aria-disabled="true">{label}</span>;
+        })}
+      </nav>}
       <div className="detail-track" {...swipe}>
         {[-1,0,1].map(offset=>{
           const item=list[index+offset];
@@ -71,7 +81,12 @@ export function Detail({anime,offset,parent,title,position,count}:{
             {anime.streamingProviders.map(provider=>{
               const netflix=provider==="netflix";
               const url=netflix?"https://www.netflix.com/search?q=":"https://www.crunchyroll.com/search?q=";
-              return <a key={provider} target="_blank" rel="noreferrer" href={url+encodeURIComponent(anime.title)}>{netflix?"Netflix":"Crunchyroll"}</a>
+              return <a key={provider} target="_blank" rel="noreferrer" href={url+encodeURIComponent(anime.title)}>{netflix?"Netflix":"Crunchyroll"}
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M4 12 12 4M4 4h8v8"/>
+                </svg>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             })}
           </div></section>}
         </div>

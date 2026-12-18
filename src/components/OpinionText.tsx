@@ -13,7 +13,7 @@ function inline(text: string): ReactNode {
 // Render only supported formatting as React nodes; saved HTML remains inert text.
 export function OpinionText({ text }: { text: string }) {
   return <div className="whitespace-pre-wrap break-words">{text.split("\n").map((line, index) =>
-    line.startsWith("> ") ? <blockquote key={index} className="my-2 border-l-2 border-cyan-300/50 pl-4 text-zinc-400">{inline(line.slice(2))}</blockquote>
+    line.startsWith("> ") ? <blockquote key={index} className="my-2 border-l-2 border-coral-300/50 pl-4 text-zinc-400">{inline(line.slice(2))}</blockquote>
       : line.startsWith("- ") ? <div key={index} className="flex gap-2"><span aria-hidden="true">•</span><span>{inline(line.slice(2))}</span></div>
         : <div key={index} className="min-h-[1lh]">{inline(line)}</div>)}</div>;
 }

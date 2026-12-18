@@ -129,3 +129,27 @@ test('About and Collections keep the page heading inside main with one site bann
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
   }
 });
+
+test('the mobile menu keeps Résumé while the footer keeps Editor', async ({ page }) => {
+  await catalog(page);
+  await page.goto('/');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await navigation.getByRole('button', { name: '3×3’s' }).click();
+  await expect(navigation.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', '/resume');
+  await expect(navigation.locator('a[href="/admin"]')).toHaveCount(0);
+  await page.goto('/about');
+  const footer = page.getByRole('navigation', { name: 'Footer navigation' });
+  await expect(footer.getByRole('link', { name: 'Editor' })).toBeVisible();
+  await expect(footer.locator('a[href="/resume"]')).toHaveCount(0);
+});
+
+test('desktop detail controls follow the current shelf', async ({ page }) => {
+  await catalog(page);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/anime/favorites-1');
+  const controls = page.getByRole('navigation', { name: 'Shows in this collection' });
+  await controls.getByRole('link', { name: /Next show/ }).click();
+  await expect(page).toHaveURL(/\/anime\/favorites-2$/);
+  await controls.getByRole('link', { name: /Previous show/ }).press('Enter');
+  await expect(page).toHaveURL(/\/anime\/favorites-1$/);
+});
