@@ -10,10 +10,12 @@ export function useCarousel(
   const [visibleIndex, setVisibleIndex] = useState(index);
   const navigate = useNavigate();
   const move = useRef<(i: number) => void>(() => {});
+  const advance = useRef<(delta: number) => void>(() => {});
   const keys = JSON.stringify(list.map((item) => item.slug));
   useLayoutEffect(() => {
     setVisibleIndex(index);
     let displayed = index;
+    let committed = index;
     if (!root.current || index < 0) return;
     const items: string[] = JSON.parse(keys);
     const rail = root.current.querySelector<HTMLElement>(".rail")!;
@@ -25,6 +27,7 @@ export function useCarousel(
     const controller = new AbortController();
     const signal = controller.signal;
     let drag: { x: number; left: number } | null = null;
+    let touch: { x: number; y: number; start: number; left: number; locked: boolean } | null = null;
     let target: number | null = null;
     let settleTimer = 0;
     let raf = 0;
@@ -48,6 +51,8 @@ export function useCarousel(
     }
     let centeredWidth = 0;
     function centerPoster() {
+      touch = null;
+      rail.classList.remove("dragging");
       stopGlide();
       centeredWidth = rail.clientWidth;
       geometry = frames.map((frame) => {
@@ -60,9 +65,8 @@ export function useCarousel(
     }
     function paintRail() {
       // Skip passing titles on long dot jumps. Commit the URL only at rest.
-      // On touch screens, both native scroll and scripted glides update
-      // the article through settle() and the resulting route change.
-      if (items.length > 1 && !coarse.matches) {
+      // Touch updates the article only through settle() and the route change.
+      if (items.length > 1 && !coarse.matches && !touch?.locked) {
         const closest = nearest();
         const next = (closest + items.length) % items.length;
         if (next !== displayed && (target === null || closest === target)) {
@@ -87,7 +91,7 @@ export function useCarousel(
       });
     }
     function settle() {
-      if (drag || gliding || items.length < 2) return;
+      if (drag || touch || gliding || items.length < 2) return;
       clearTimeout(settleTimer);
       // Rotation can fire scrollend for an old snap point before ResizeObserver runs.
       if (rail.clientWidth !== centeredWidth) {
@@ -106,7 +110,9 @@ export function useCarousel(
       }
       target = null;
       const next = (i + items.length) % items.length;
-      if (index !== next) {
+      if (i !== next) rail.scrollLeft = railPosition(next);
+      if (committed !== next) {
+        committed = next;
         navigate("/anime/" + items[next], {
           replace: true,
           state: { carousel: true },
@@ -123,10 +129,10 @@ export function useCarousel(
       rail.classList.remove("gliding");
     }
     function moveTo(i: number, initialVelocity = velocity) {
-      if (items.length < 2 || drag) return;
+      if (items.length < 2 || drag || touch?.locked) return;
       target = Math.min(items.length, Math.max(-1, i));
       const to = railPosition(target);
-      if (reduced.matches) {
+      if (reduced.matches || Math.abs(rail.scrollLeft - to) < 1) {
         stopGlide();
         rail.scrollTo({ left: to, behavior: "instant" });
         settle();
@@ -140,18 +146,30 @@ export function useCarousel(
       const stiffness = 190;
       const damping = 2 * Math.sqrt(stiffness) * 0.96;
       // Keep subpixel motion even when the browser rounds scrollLeft.
-      let x = rail.scrollLeft;
-      let last = performance.now();
+      const start = rail.scrollLeft;
+      const startedAt = performance.now();
+      let x = start;
+      let last = startedAt;
       function tick(now: number) {
-        const dt = Math.max(0, Math.min(0.032, (now - last) / 1000));
-        last = now;
-        velocity += (stiffness * (to - x) - damping * velocity) * dt;
-        x += velocity * dt;
-        if (Math.abs(to - x) < 0.5 && Math.abs(velocity) < 10) {
+        const elapsed = Math.max(0, now - startedAt);
+        if (coarse.matches) {
+          // A bounded ease-out avoids spring overshoot and long settling tails
+          // between quick flicks, including on low-frame-rate devices.
+          const progress = Math.min(1, elapsed / 230);
+          x = to + (start - to) * (1 - progress) ** 3;
+        } else {
+          const dt = Math.max(0, Math.min(0.032, (now - last) / 1000));
+          last = now;
+          velocity += (stiffness * (to - x) - damping * velocity) * dt;
+          x += velocity * dt;
+        }
+        if (Math.abs(to - x) < 0.5 && (coarse.matches || Math.abs(velocity) < 10)) {
           rail.scrollLeft = to;
           // Let the final position render before restoring native scroll snapping.
           raf = requestAnimationFrame(() => {
             stopGlide();
+            // A finger may already be down for the next swipe.
+            if (touch) target = nearest();
             settle();
           });
           return;
@@ -162,9 +180,18 @@ export function useCarousel(
       raf = requestAnimationFrame(tick);
     }
     function step(delta: number) {
-      moveTo((target ?? index) + delta);
+      const from = target ?? committed;
+      if (from < 0 || from >= items.length) {
+        // Continue through the duplicate frames without animating back across the shelf.
+        const actual = (from + items.length) % items.length;
+        rail.scrollLeft += railPosition(actual) - railPosition(from);
+        moveTo(actual + delta, 0);
+      } else {
+        moveTo(from + delta);
+      }
     }
     move.current = moveTo;
+    advance.current = step;
 
     // Keep horizontal trackpad scrolling native. Group vertical wheel events so
     // one notch or a short burst of momentum doesn't skip through several shows.
@@ -201,7 +228,7 @@ export function useCarousel(
         if (Math.abs(wheelTotal) < 32) return;
         wheelStep = now;
         wheelTotal = 0;
-        step(Math.sign(delta));
+        step(-Math.sign(delta));
       },
       { signal, passive: false },
     );
@@ -210,7 +237,7 @@ export function useCarousel(
       "scroll",
       () => {
         paintRail();
-        if (gliding || drag) return;
+        if (gliding || drag || touch?.locked) return;
         clearTimeout(settleTimer);
         settleTimer = window.setTimeout(settle, 120);
       },
@@ -235,47 +262,75 @@ export function useCarousel(
       { signal },
     );
 
-    // The side buttons and reading area sit outside the native scroll container.
-    // Only a deliberate horizontal gesture here changes shows.
-    let swipeStart: Touch | null = null;
-    detail.addEventListener(
-      "touchstart",
-      (event) => {
-        swipeStart =
-          event.target instanceof Element &&
-          event.touches.length === 1 &&
-          !rail.contains(event.target) &&
-          !event.target.closest("a, .dots, #read-more")
-            ? event.touches[0]
-            : null;
-      },
-      { signal, passive: true },
-    );
-    detail.addEventListener(
-      "touchcancel",
-      () => {
-        swipeStart = null;
-      },
-      { signal },
-    );
-    detail.addEventListener(
-      "touchend",
-      (event) => {
-        if (!swipeStart || event.touches.length) return;
-        const end = event.changedTouches[0];
-        const dx = swipeStart.clientX - end.clientX;
-        const dy = swipeStart.clientY - end.clientY;
-        swipeStart = null;
-        if (Math.abs(dx) >= 42 && Math.abs(dx) > 1.6 * Math.abs(dy)) {
-          if (event.cancelable) event.preventDefault();
-          step(Math.sign(dx));
-        }
-      },
-      { signal, passive: false },
-    );
+    // Let the browser own vertical movement and zoom. Horizontal gestures on
+    // both the poster and the article share one destination and animation.
+    function finishTouch(dx: number) {
+      const gesture = touch;
+      touch = null;
+      if (!gesture) return;
+      if (!gesture.locked) {
+        if (!gliding && target !== null) settle();
+        return;
+      }
+      const direction = Math.abs(dx) >= 36 ? Math.sign(dx) : 0;
+      moveTo(gesture.start + direction, 0);
+      rail.classList.remove("dragging");
+    }
+    detail.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1) {
+        finishTouch(0);
+        return;
+      }
+      if (items.length < 2 || drag || !(event.target instanceof Element) ||
+          event.target.closest("a, .dots, #read-more, summary, button:not(.previous,.next)")) return;
+      const finger = event.touches[0];
+      touch = { x: finger.clientX, y: finger.clientY, start: index, left: 0, locked: false };
+    }, { signal, passive: true });
 
-    // Mouse drag complements native touch and trackpad scrolling.
-    rail.addEventListener("touchstart", stopGlide, { signal, passive: true });
+    detail.addEventListener("touchmove", event => {
+      if (!touch || event.touches.length !== 1) return;
+      const dx = touch.x - event.touches[0].clientX;
+      const dy = touch.y - event.touches[0].clientY;
+      if (!touch.locked) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
+        if (Math.abs(dx) < 1.5 * Math.abs(dy)) {
+          finishTouch(0);
+          return;
+        }
+        // A second flick starts from the pending show, even before the URL
+        // changes. Keep the fractional offset when crossing the loop seam.
+        const closest = nearest();
+        const from = target !== null && Math.abs(target - closest) <= 1 ? target : closest;
+        touch.start = (from + items.length) % items.length;
+        touch.locked = true;
+        clearTimeout(settleTimer);
+        rail.classList.add("dragging");
+        stopGlide();
+        target = null;
+        touch.left = rail.scrollLeft + railPosition(touch.start) - railPosition(from);
+      }
+      const min = railPosition(touch.start - 1);
+      const max = railPosition(touch.start + 1);
+      rail.scrollLeft = Math.max(min, Math.min(max, touch.left + dx));
+    }, { signal, passive: true });
+
+    detail.addEventListener("touchcancel", () => finishTouch(0), { signal });
+    detail.addEventListener("touchend", event => {
+      if (!touch) return;
+      // Browsers can suppress the second synthetic click of a double tap.
+      const arrow = event.target instanceof Element && event.target.closest(".previous,.next");
+      if (arrow && !touch.locked && event.cancelable) {
+        event.preventDefault();
+        touch = null;
+        step(arrow.matches(".next") ? 1 : -1);
+        return;
+      }
+      // A swipe beginning on an arrow must not also produce a button click.
+      if (touch.locked && event.cancelable) event.preventDefault();
+      finishTouch(touch.x - event.changedTouches[0].clientX);
+    }, { signal, passive: false });
+
+    // Mouse and trackpad scrolling stay independent of touch gestures.
     rail.addEventListener(
       "wheel",
       (event) => {
@@ -291,13 +346,13 @@ export function useCarousel(
       while (samples.length > 1 && t - samples[0].t > 100) samples.shift();
     }
     rail.onpointerdown = (event) => {
-      stopGlide();
       if (
         event.pointerType !== "mouse" ||
         event.button !== 0 ||
         items.length < 2
       )
         return;
+      stopGlide();
       rail.setPointerCapture(event.pointerId);
       drag = { x: event.clientX, left: rail.scrollLeft };
       samples.length = 0;
@@ -344,5 +399,5 @@ export function useCarousel(
       rail.classList.remove("dragging");
     };
   }, [index, keys, navigate, root]);
-  return { move, visibleIndex };
+  return { move, advance, visibleIndex };
 }

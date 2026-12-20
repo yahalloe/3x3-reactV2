@@ -458,7 +458,7 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   justify-content: center;
   border-radius: 14px;
 }
-.previous, .next, .show-text { touch-action: pan-y pinch-zoom }
+.rail, .previous, .next, .show-text { touch-action: pan-y pinch-zoom }
 .previous { left: 0 }
 .next { right: 0 }
 .poster-window button:focus-visible { outline-offset: -4px }

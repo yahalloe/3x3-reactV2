@@ -24,7 +24,7 @@ export function AnimePage() {
   const index = list.findIndex((a) => a.id === anime?.id);
   const count = list.length;
   const root = useRef<HTMLElement>(null);
-  const { move, visibleIndex } = useCarousel(root, list, index);
+  const { move, advance, visibleIndex } = useCarousel(root, list, index);
   useEffect(() => {
     if (anime && !loading)
       rememberPosition(anime.collectionSlug, {
@@ -109,7 +109,7 @@ export function AnimePage() {
                       className={delta < 0 ? "previous" : "next"}
                       title={name}
                       aria-label={name}
-                      onClick={() => move.current(index + delta)}
+                      onClick={() => advance.current(delta)}
                     />
                   );
                 })}

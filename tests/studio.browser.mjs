@@ -325,3 +325,72 @@ test("collection icons fit without desktop scrollbars and stay accessible on pho
   await nav.getByRole("link", {name:"Music"}).click();
   await page.waitForURL("**/music");
 });
+
+test("rapid poster swipes wrap, reverse and keep the poster, dot and URL together", async t => {
+  const page = await phone(t);
+  await page.goto(url + "/anime/86-eighty-six");
+  const rail = page.locator(".rail");
+  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
+  const client = await page.context().newCDPSession(page);
+  const flick = async (dx, dy = 0) => {
+    const box = await rail.boundingBox();
+    for (let i = 0; i <= 4; i++) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [{x: box.x + box.width / 2 + dx * i / 4, y: box.y + box.height / 2 + dy * i / 4}],
+      });
+    }
+    await client.send("Input.dispatchTouchEvent", {type:"touchEnd",touchPoints:[]});
+  };
+  async function check(slug, title) {
+    await page.waitForFunction(() => !document.querySelector(".rail").matches(".gliding,.dragging"));
+    await page.waitForTimeout(180);
+    assert.equal(page.url(), url + "/anime/" + slug);
+    assert.equal(await page.locator("article h1").innerText(), title);
+    assert.equal(await page.locator(".dots [aria-current]").getAttribute("title"),title);
+    const frame = await rail.locator('.frame[aria-hidden="false"]').boundingBox();
+    const box = await rail.boundingBox();
+    assert.ok(Math.abs(frame.x + frame.width/2 - box.x - box.width/2) < 2);
+  }
+  await flick(-145);
+  await flick(-145);
+  await check("edgerunner","Cyberpunk: Edgerunners");
+  await flick(145);
+  await flick(-145);
+  await check("edgerunner","Cyberpunk: Edgerunners");
+  await flick(145);
+  await flick(145);
+  await check("86-eighty-six","86: Eighty-Six");
+  await page.locator(".next").tap();
+  await page.locator(".next").tap();
+  await check("edgerunner","Cyberpunk: Edgerunners");
+  await page.locator(".previous").tap();
+  await page.locator(".previous").tap();
+  await check("86-eighty-six","86: Eighty-Six");
+  await flick(-12);
+  await check("86-eighty-six","86: Eighty-Six");
+  await flick(-50,-130);
+  await check("86-eighty-six","86: Eighty-Six");
+  assert.ok(await page.evaluate(() => window.scrollY > 0));
+});
+
+test("wheel down goes to the previous show and wheel up goes to the next", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 650 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  await page.route("https://**/*", route => route.abort());
+  await page.goto(url + "/anime/frieren");
+  await page.locator(".rail").hover();
+  await page.mouse.wheel(0, 120);
+  await page.waitForURL(url + "/anime/edgerunner");
+  await page.getByRole("button", { name: /^Next show, Frieren/ }).waitFor();
+  await page.mouse.wheel(0, -120);
+  await page.waitForURL(url + "/anime/frieren");
+  await page.getByRole("button", { name: /^Previous show, Cyberpunk/ }).waitFor();
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForURL(url + "/anime/edgerunner");
+  await page.mouse.move(10, 200);
+  await page.mouse.wheel(0, 200);
+  await page.waitForFunction(() => window.scrollY > 0);
+  assert.equal(page.url(), url + "/anime/edgerunner");
+});
