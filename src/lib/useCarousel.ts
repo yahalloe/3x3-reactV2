@@ -21,6 +21,7 @@ export function useCarousel(
     const carousel = root.current.querySelector<HTMLElement>(".carousel")!;
     const frames = Array.from(rail.querySelectorAll<HTMLElement>(".frame"));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const coarse = matchMedia("(pointer: coarse)");
     const controller = new AbortController();
     const signal = controller.signal;
     let drag: { x: number; left: number } | null = null;
@@ -59,7 +60,7 @@ export function useCarousel(
     }
     function paintRail() {
       // Skip passing titles on long dot jumps. Commit the URL only at rest.
-      if (items.length > 1) {
+      if (items.length > 1 && !(coarse.matches && target === null)) {
         const closest = nearest();
         const next = (closest + items.length) % items.length;
         if (next !== displayed && (target === null || closest === target)) {
@@ -146,8 +147,11 @@ export function useCarousel(
         x += velocity * dt;
         if (Math.abs(to - x) < 0.5 && Math.abs(velocity) < 10) {
           rail.scrollLeft = to;
-          stopGlide();
-          settle();
+          // Let the final position render before restoring native scroll snapping.
+          raf = requestAnimationFrame(() => {
+            stopGlide();
+            settle();
+          });
           return;
         }
         rail.scrollLeft = x;

@@ -408,7 +408,6 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 .rail::-webkit-scrollbar { display: none }
 .rail:focus-visible { outline-offset: -3px }
 .rail.gliding { scroll-snap-type: none }
-.rail:is(.dragging,.gliding) .frame { will-change: transform }
 .rail.dragging { cursor: grabbing; scroll-snap-type: none }
 .rail.solo { justify-content: center; cursor: auto }
 .frame {
