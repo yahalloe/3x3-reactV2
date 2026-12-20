@@ -1,0 +1,173 @@
+/* global document, window, requestAnimationFrame, CanvasRenderingContext2D, Image */
+// Dedicated preview process, temporary database and mocked catalog. No production writes.
+import { test, before, after } from "node:test";
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const port = 5189;
+const url = "http://127.0.0.1:" + port;
+let server, browser;
+before(async () => {
+  server = spawn(process.execPath, ["scripts/studio/preview.mjs"], {
+    env: { ...process.env, STUDIO_PORT: String(port) },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  await new Promise((resolve, reject) => {
+    server.once("exit", () => reject(Error("Preview server stopped")));
+    server.stdout.on("data", (chunk) => {
+      if (String(chunk).includes(url + "/admin")) resolve();
+    });
+  });
+  browser = await chromium.launch();
+});
+after(async () => {
+  server?.kill();
+  await browser?.close();
+});
+
+async function phone(t, width = 390) {
+  const page = await browser.newPage({
+    viewport: { width, height: 844 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6500);
+  await page.route("https://**/*", (route) => route.abort());
+  return page;
+}
+
+test("mobile editor imports, previews, publishes, hides and restores a show locally", async (t) => {
+  const page = await phone(t);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const confirm = async (name) => page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
+  await page.route("https://graphql.anilist.co/", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          Page: {
+            media: [
+              {
+                idMal: 99888,
+                title: { english: "Firefly Test" },
+                coverImage: { extraLarge: "/anime/hyouka.jpg" },
+                description: "One summer.",
+              },
+            ],
+          },
+        },
+      },
+    }),
+  );
+  await page.goto(url + "/admin");
+  await page.getByText("Local preview", { exact: true }).first().waitFor();
+  await button("Switch to dark theme").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await page.getByPlaceholder("Start typing an anime title…").fill("Firefly");
+  await page.getByRole("button", { name: /Select Firefly Test/ }).click();
+  await page.getByLabel("Archive note", { exact: true }).fill("I loved the ending.");
+  await page.getByText("Draft saved", { exact: true }).first().waitFor();
+  await button("Artwork").click();
+  await button("Increase vertical position").click();
+  await button("Placement").click();
+  await page.locator("#editor-anime select").selectOption({ index: 4 });
+  await button("Center, available").click();
+  await button("Preview").click();
+  await page.locator(".expanded").getByText("I loved the ending.").waitFor();
+  await button("Publish show").click();
+  await confirm("Publish show");
+  await page.getByText(/Saved locally/).waitFor();
+  await button("Unpublish").click();
+  await confirm("Unpublish");
+  await button("Publish show").waitFor();
+  await button("Move to Trash").click();
+  await confirm("Continue");
+  await button("Drafts").click();
+  await button("Restore unpublished").click();
+  await confirm("Restore");
+  await page.getByText(/Restored as unpublished/).waitFor();
+  await button("Anime").click();
+  await button("Library ▾").click();
+  await page.getByRole("button", { name: /Firefly Test.*Hidden/ }).waitFor();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+});
+
+test("touch flings on text and posters leave show text unchanged until the snap, including wraparound", async (t) => {
+  const page = await phone(t);
+  await page.goto(url + "/anime/hyouka");
+  await page.locator(".rail").waitFor();
+  await page.waitForFunction(() => document.querySelector(".rail").scrollLeft > 0);
+  const client = await page.context().newCDPSession(page);
+  const swipe = async (selector, dir, slug, title) => {
+    const rect = await page.locator(selector).boundingBox();
+    const y = rect.y + Math.min(60, rect.height / 2);
+    await page.evaluate(() => {
+      const rail = document.querySelector(".rail");
+      const title = document.querySelector("article h1").textContent;
+      window.early = false;
+      const run = (window.run = Symbol());
+      function check() {
+        if (window.run !== run) return;
+        if (rail.classList.contains("gliding") && document.querySelector("article h1").textContent !== title)
+          window.early = true;
+        requestAnimationFrame(check);
+      }
+      check();
+    });
+    for (let i = 0; i <= 14; i++) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [{ x: 195 + dir * (90 - i * 13), y }],
+      });
+      await page.waitForTimeout(16);
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForURL(url + "/anime/" + slug);
+    await page.getByRole("heading", { name: title, exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() => {
+        window.run = null;
+        return window.early;
+      }),
+      false,
+    );
+  };
+  await swipe("article", 1, "edgerunner", "Cyberpunk: Edgerunners");
+  await swipe(".rail", -1, "hyouka", "Hyouka");
+  await swipe("article", -1, "86-eighty-six", "86: Eighty-Six");
+});
+
+test("sharing uses full decoded poster pixels on high-density phones", async (t) => {
+  const page = await phone(t);
+  await page.goto(url);
+  await page.waitForSelector("#collection .grid img");
+  await page.evaluate(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    window.crops = [];
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+      window.crops.push([image.src, ...args.slice(0, 4)]);
+      return draw.call(this, image, ...args);
+    };
+  });
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.locator("dialog #preview").waitFor();
+  const crops = await page.evaluate(async () =>
+    Promise.all(
+      window.crops.map(async ([url, x, y, w, h]) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return { w, h, side: Math.min(image.naturalWidth, image.naturalHeight), x, y };
+      }),
+    ),
+  );
+  assert.equal(crops.length, 9);
+  for (const crop of crops) {
+    assert.ok(Math.abs(crop.w - crop.side) < 1 && Math.abs(crop.h - crop.side) < 1);
+  }
+});

@@ -1,5 +1,6 @@
 import { prepareVariants } from './variants.mjs';
 const readJson = async file => JSON.parse(await readFile(file,'utf8'));
+let settings = await readJson('scripts/settings.json');
 let shelves = await readJson('scripts/shelves.json');
 const existing = await readJson('src/lib/posters.json');
 import sharp from 'sharp';
@@ -10,6 +11,14 @@ import { preferredCover } from '../src/lib/covers.ts';
 async function publishedCatalog() {
   const { VITE_SUPABASE_URL: host, VITE_SUPABASE_PUBLISHABLE_KEY: key } = process.env;
   if (!host || !key) throw Error("Supply the project URL and publishable key to refresh the catalog");
+  const settingsUrl = new URL('/rest/v1/site_settings', host);
+  settingsUrl.search = new URLSearchParams({select:'home_title,archive_label,about_title,about_body,footer_text',id:'eq.true'});
+  const site = await fetch(settingsUrl,{headers:{apikey:key},redirect:'error'});
+  if (!site.ok) throw Error('Could not refresh public site settings');
+  const [row] = await site.json();
+  if (!row?.home_title) throw Error('Missing site settings');
+  settings = {homeTitle:row.home_title, archiveLabel:row.archive_label, aboutTitle:row.about_title,
+    aboutBody:row.about_body, footerText:row.footer_text==='© 2023–2026 · Made for the stories worth revisiting.' ? 'Yahallo © 2023–2026' : row.footer_text};
   const shelfUrl = new URL('/rest/v1/collections',host);
   shelfUrl.search = new URLSearchParams({select:'slug,title,description,eyebrow,cover_image_url,sort_order',is_published:'eq.true',deleted_at:'is.null',order:'sort_order.asc'});
   const result = await fetch(shelfUrl,{headers:{apikey:key},redirect:'error'});
@@ -78,6 +87,7 @@ for(let i=0;i<unique.length;i+=4){
   }));
 }
 if (process.exitCode) throw Error("Posters incomplete. The existing manifest was retained.");
+if (refresh) await writeFile('scripts/settings.json', JSON.stringify(settings,null,2)+'\n');
 if (refresh) await writeFile('scripts/shelves.json', JSON.stringify(shelves,null,2)+'\n');
 if (refresh) await writeFile('scripts/published.json', JSON.stringify(entries,null,2)+'\n');
 await writeFile('src/lib/posters.json', JSON.stringify(Object.fromEntries(Object.entries(sources).sort()),null,2)+'\n');

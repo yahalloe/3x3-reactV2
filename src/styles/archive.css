@@ -10,7 +10,7 @@
   font-weight: 600;
   font-display: swap;
 }
-.archive {
+:is(.archive,.studio) {
   color-scheme: light;
   --paper: #fffcf7;
   --ink: #252532;
@@ -22,7 +22,7 @@
   --wash: #f6f1e9;
   --display: Fraunces, Georgia, serif;
 }
-html[data-theme="dark"] .archive {
+html[data-theme="dark"] :is(.archive,.studio) {
   color-scheme: dark;
   --paper: #191a23;
   --ink: #fffaf3;

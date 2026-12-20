@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useState, useLayoutEffect } from "react";
 import { Icon } from "./ArchiveIcon";
 import { useEnhanced } from "../lib/useEnhanced";
-export function SiteNavigation() {
+export function SiteNavigation({studio=false} = {}) {
   const [stored, set] = useState(() => {
     if (import.meta.env.SSR) return false;
     try {
@@ -29,8 +29,8 @@ export function SiteNavigation() {
           Yahallo
         </Link>
         <nav aria-label="Main">
-          <NavLink to="/collections">All collections</NavLink>
-          <NavLink to="/about">About</NavLink>
+          {studio ? <Link to="/">View archive</Link> : <NavLink to="/collections">All collections</NavLink>}
+          {!studio && <NavLink to="/about">About</NavLink>}
           <button
             className="theme"
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}

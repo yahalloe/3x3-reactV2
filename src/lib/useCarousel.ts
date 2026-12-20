@@ -60,7 +60,9 @@ export function useCarousel(
     }
     function paintRail() {
       // Skip passing titles on long dot jumps. Commit the URL only at rest.
-      if (items.length > 1 && !(coarse.matches && target === null)) {
+      // On touch screens, both native scroll and scripted glides update
+      // the article through settle() and the resulting route change.
+      if (items.length > 1 && !coarse.matches) {
         const closest = nearest();
         const next = (closest + items.length) % items.length;
         if (next !== displayed && (target === null || closest === target)) {

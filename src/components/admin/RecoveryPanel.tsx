@@ -19,6 +19,11 @@ export function RecoveryPanel({active,anime,collections,refresh,onDraft}:{active
       if(occupied.has(position))position=Array.from({length:9},(_,i)=>i).find(i=>!occupied.has(i))??-1;
       if(position<0){setMessage('This collection is full. Move a title to another collection or Trash, then restore this one.');return;}
     }
+    else if ((item as Collection).slug !== 'favorites') {
+      const used = new Set(collections.filter(c => !c.deletedAt).map(c => c.sortOrder));
+      if (used.has(position)) position = Array.from({length:9},(_,i)=>i+1).find(i=>!used.has(i)) ?? -1;
+      if (position < 1) { setMessage('All nine collection spots are taken. Free a spot before restoring.'); return; }
+    }
     const result=await supabase.from(entity).update({deleted_at:null,is_published:false,sort_order:position}).eq('id',item.id).eq('revision',item.revision??1).select('id').single();
     if(result.error)throw result.error;
     await refresh();setMessage('Restored as unpublished. Review it in the editor before publishing.');

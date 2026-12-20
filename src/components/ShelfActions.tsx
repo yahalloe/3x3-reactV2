@@ -25,8 +25,13 @@ async function exportImage() {
     images.map(async (img, i) => {
       img.loading = "eager";
       await img.decode();
-      const w = img.naturalWidth,
-        h = img.naturalHeight;
+      // srcset can density-correct naturalWidth. Draw from a standalone
+      // source so the crop and canvas use the same decoded pixel dimensions.
+      const source = new Image();
+      source.src = img.currentSrc || img.src;
+      await source.decode();
+      const w = source.naturalWidth,
+        h = source.naturalHeight;
       const scale = Math.max((width - 8) / w, (height - 8) / h);
       const cw = (width - 8) / scale,
         ch = (height - 8) / scale;
@@ -34,7 +39,7 @@ async function exportImage() {
         .objectPosition.split(" ")
         .map((n) => parseFloat(n) / 100);
       ctx.drawImage(
-        img,
+        source,
         (w - cw) * x,
         (h - ch) * y,
         cw,

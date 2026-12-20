@@ -1,0 +1,54 @@
+import { useState } from "react";
+import { supabase } from "../../lib/supabase";
+
+const messages = {
+  idle: "",
+  waiting: "Saved. Requesting a site rebuild…",
+  queued: "Rebuild queued. Static pages and link previews update after deployment.",
+  local: "Saved locally. This preview never deploys.",
+  setup: "Saved. Automatic rebuilds need a production deploy hook.",
+  failed: "Saved, but a rebuild couldn’t be confirmed. Static pages may be out of date.",
+};
+
+export function usePublicationStatus() {
+  const [status, setStatus] = useState<keyof typeof messages>("idle");
+  async function rebuild() {
+    if (import.meta.env.DEV && import.meta.env.MODE === "studio") {
+      setStatus("local");
+      return;
+    }
+    setStatus("waiting");
+    try {
+      const token = (await supabase?.auth.getSession())?.data.session?.access_token;
+      if (!token) throw Error();
+      const result = await fetch("/api/rebuild", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+        signal: AbortSignal.timeout(14000),
+        redirect: "error",
+        keepalive: true,
+      });
+      if (result.status === 503) setStatus("setup");
+      else if (result.status === 202 && (await result.json()).queued) setStatus("queued");
+      else setStatus("failed");
+    } catch {
+      setStatus("failed");
+    }
+  }
+  const banner = status !== "idle" && (
+    <div className="build-status" role="status">
+      {messages[status]}
+      {(status === "failed" || status === "setup") && (
+        <button type="button" className="editor-text-button" onClick={rebuild}>
+          Retry rebuild
+        </button>
+      )}
+      {status !== "waiting" && (
+        <button type="button" aria-label="Dismiss rebuild status" onClick={() => setStatus("idle")}>
+          ×
+        </button>
+      )}
+    </div>
+  );
+  return { banner, rebuild };
+}

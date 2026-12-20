@@ -1,3 +1,4 @@
+import fallbackSettings from "../../scripts/settings.json";
 import catalog from "../../scripts/published.json";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import original from "../../scripts/original-art.json";
@@ -50,14 +51,6 @@ export interface SiteSettings {
   aboutBody: string;
   footerText: string;
 }
-
-const fallbackSettings: SiteSettings = {
-  homeTitle: "Yahallo’s 3×3",
-  archiveLabel: "A personal anime archive · est. 2023",
-  aboutTitle: "About me",
-  aboutBody: "Hello, I am Yahallo. I am a huge anime fan and I have been watching anime for around 5 years now. I have watched over 400 or so anime series and movies. I created this site to share my top nine favorite anime series of all time. I hope you enjoy my selections and find some new favorites to watch!",
-  footerText: "Yahallo © 2023–2026",
-};
 
 const fallbackCollections: Collection[] = shelves.map(row => ({...row,id:row.slug,isPublished:true}));
 
@@ -124,7 +117,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
     const nextCollections = (collectionsResult.data ?? []).map((row) => mapCollection(row));
     setCollections(nextCollections);
-    let nextSettings = fallbackSettings;
+    let nextSettings: SiteSettings = fallbackSettings;
     if (settingsResult.data) {
       const row = settingsResult.data;
       nextSettings = { revision: Number(row.revision), homeTitle: String(row.home_title), archiveLabel: String(row.archive_label), aboutTitle: String(row.about_title), aboutBody: String(row.about_body), footerText: row.footer_text === "© 2023–2026 · Made for the stories worth revisiting." ? fallbackSettings.footerText : String(row.footer_text) };

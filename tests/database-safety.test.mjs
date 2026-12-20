@@ -1,23 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { PGlite } from '@electric-sql/pglite';
+import {createArchive} from '../scripts/studio/database.mjs';
 
 test('editor migration: authorization, draft CAS, publishing, history and parent visibility', async () => {
-  const db = new PGlite();
+  const db = await createArchive();
   try {
-    await db.exec(`create role anon; create role authenticated; create schema auth; create schema storage;
-      create table auth.users(id uuid primary key);
-      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-      grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
-      create table storage.buckets(id text primary key,name text,public boolean);
-      create table storage.objects(id uuid,bucket_id text); alter table storage.objects enable row level security;`);
-    let base = await readFile(new URL('../supabase/migrations/202609080001_content_cms.sql',import.meta.url),'utf8');
-    base=base.replace('create extension if not exists pgcrypto;','');
-    await db.exec(base);
-    await db.exec(await readFile(new URL('../supabase/migrations/202609100002_artwork_selection.sql',import.meta.url),'utf8'));
-    await db.exec(await readFile(new URL('../supabase/migrations/202609140001_editor_safety.sql',import.meta.url),'utf8'));
-    await db.exec(await readFile(new URL('../supabase/migrations/202612130001_validate_archive.sql',import.meta.url),'utf8'));
     await assert.rejects(db.exec("update public.anime set title=' ' where slug='hyouka'"),/anime_fields/);
     await assert.rejects(db.exec("update public.collections set sort_order=-1 where slug='favorites'"),/collection_fields/);
     await assert.rejects(db.exec("update public.site_settings set home_title=''"),/site_fields/);
@@ -49,7 +36,7 @@ test('editor migration: authorization, draft CAS, publishing, history and parent
     const updated = (await publish('collections',main.id)).rows[0].publish_editor_draft;
     assert.equal(updated.description,description);
     for(const field of ['slug','sort_order','is_published','title','cover_image_url']) assert.equal(updated[field],main[field]);
-    const collectionId=(await db.query("select id from public.collections where slug='drama'")).rows[0].id;
+    const collectionId=(await db.query("select id from public.collections where slug='music'")).rows[0].id;
     const fresh='00000000-0000-0000-0000-000000000010';
     await db.query("select public.save_editor_draft('anime',$1,$2,0,0)",[fresh,{collection_id:collectionId,slug:'test-draft',title:'New draft',card_image_url:'/anime/hyouka.jpg',detail_image_url:'/anime/hyouka.jpg',sort_order:8,revision:999,deleted_at:'2020-01-01'}]);
     await publish('anime',fresh);
@@ -79,10 +66,44 @@ test('editor migration: authorization, draft CAS, publishing, history and parent
     await db.exec("reset role; insert into auth.users values('00000000-0000-0000-0000-000000000002'); select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false); set role authenticated;");
     assert.equal((await db.query('select * from public.editor_drafts')).rows.length,0);
     assert.equal((await db.query('select * from public.content_revisions')).rows.length,0);
+    assert.equal((await db.query("update public.anime set title='Denied' where slug='hyouka' returning id")).rows.length,0);
+    await assert.rejects(db.query('insert into public.content_admins(user_id) values(auth.uid())'), /permission denied/);
+    await assert.rejects(db.query("select public.publish_editor_draft('anime',$1,1)",[id]), /Editor access required/);
     await assert.rejects(db.query("select public.save_editor_draft('anime',$1,$2,1,0)",[id,{title:'Not an editor'}]),/Editor access required/);
     await db.exec("reset role; update public.collections set is_published=false where slug='favorites'; select set_config('request.jwt.claim.sub','',false); set role anon;");
     assert.equal((await db.query("select id from public.anime where slug='hyouka'")).rows.length,0);
     await assert.rejects(db.query('select * from public.editor_drafts'),/permission denied/);
     await assert.rejects(db.query("select public.publish_editor_draft('anime',$1,1)",[id]),/permission denied/);
   } finally { await db.close(); }
+});
+
+test('slot ownership survives stale tabs, unpublishing and Trash restore', async t => {
+  const db = await createArchive();
+  t.after(()=>db.close());
+  const uid = '00000000-0000-0000-0000-000000000003';
+  await db.exec(`insert into auth.users values('${uid}'); insert into content_admins(user_id) values('${uid}');
+    select set_config('request.jwt.claim.sub','${uid}',false); set role authenticated;`);
+  const query = async (sql,params=[]) => (await db.query(sql,params)).rows;
+  const [{id:shelf}] = await query("select id from collections where slug='music'");
+  const ids = ['00000000-0000-0000-0000-000000000021','00000000-0000-0000-0000-000000000022'];
+  const publish = id => query("select publish_editor_draft('anime',$1,revision) from editor_drafts where entity_id=$1",[id]);
+  for (const id of ids) {
+    await query("select save_editor_draft('anime',$1,$2,0,0)", [id,{
+      collection_id:shelf,slug:'draft-'+id.slice(-2),title:'Test',card_image_url:'/anime/hyouka.jpg',
+      detail_image_url:'/anime/hyouka.jpg',sort_order:7,is_published:true
+    }]);
+  }
+  await publish(ids[0]);
+  await assert.rejects(publish(ids[1]),/anime_active_slot_unique/);
+  await query('update anime set is_published=false where id=$1',[ids[0]]);
+  await assert.rejects(publish(ids[1]),/anime_active_slot_unique/);
+  await query('update anime set deleted_at=now() where id=$1',[ids[0]]);
+  assert.equal((await publish(ids[1])).length,1,'failed publish retains draft');
+  await assert.rejects(query('update anime set deleted_at=null where id=$1',[ids[0]]),/anime_active_slot_unique/);
+  await query('update anime set deleted_at=null,sort_order=6 where id=$1',[ids[0]]);
+  await assert.rejects(query('update anime set sort_order=9 where id=$1',[ids[0]]),/anime_fields/);
+  await query("update collections set sort_order=9 where slug='music'");
+  await assert.rejects(query("update collections set sort_order=9 where slug='drama'"),/collection_active_slot_unique/);
+  for (const pos of [0,10]) await assert.rejects(query("update collections set sort_order=$1 where slug='music'",[pos]),/collection_fields/);
+  await assert.rejects(query("update collections set sort_order=5 where slug='favorites'"),/collection_fields/);
 });

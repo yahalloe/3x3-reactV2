@@ -101,8 +101,8 @@ export function DraftBar({entity,id,account,payload,baseRevision,dirty,onRestore
       void (async()=>{setConfirm(false);const result=await supabase?.from('editor_drafts').delete().eq('entity',entity).eq('entity_id',id).eq('revision',version.current).select('revision');if(result?.error){setMessage(errorMessage(result.error));return;} if(version.current>0&&!result?.data?.length){setMessage('Draft changed in another tab. Reload before discarding.');return;}try{localStorage.removeItem(key);}catch{}version.current=0;base.current=baseRevision;setRecovery(null);setReady(true);setMessage("");})();
     }}>{recovery?'This removes your saved draft, not the published record.':show?<div className="publish-review">
         <strong>{String(payload.title)}</strong>
-        {hiding ? <p>This hides the show from visitors. Its details stay in your library. You can publish it again later.</p> :
-          <><p>{place}</p><p>Everyone will see this version in the public archive immediately.</p></>}
+        {hiding ? <p>This keeps the show in your library. Static pages and previews may remain visible until the rebuild finishes.</p> :
+          <><p>{place}</p><p>The archive updates when saved. Static pages and previews follow after the rebuild.</p></>}
       </div>:payload.is_published===false?'This entry will be hidden from the public archive.':'The public site will use this version. The previous published version will remain in history.'}</ConfirmDialog>}
   </div>;
 }

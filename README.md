@@ -48,3 +48,9 @@ The archive uses React, TypeScript, React Router, and Tailwind CSS. Vite builds 
 | Edit collections, notes, or artwork | [Editor guide](docs/editor.md) |
 | Update the résumé or downloadable PDF | [Résumé files](public/resume) |
 | Check navigation, accessibility, or offline behavior | [Public archive QA](docs/public-ux-qa.md) |
+
+## Try the editor locally
+
+Run `npm run studio` and open [the local editor](http://127.0.0.1:5173/admin). This uses a temporary database, with no sign-in or deployment. See [the editor guide](docs/editor.md) for details and production setup.
+
+Run `node --test tests/*.test.mjs` for the unit, database and build checks. Install Chromium with `npx playwright install chromium`, then run `npm run test:studio` for touch gestures, the mobile editor workflow and image export. The browser tests use a separate temporary server on port 5189.
