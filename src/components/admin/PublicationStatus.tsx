@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 const messages = {
@@ -13,12 +13,18 @@ const messages = {
 
 export function usePublicationStatus() {
   const [status, setStatus] = useState<keyof typeof messages>("idle");
+  const latest = useRef(0);
   async function rebuild() {
+    // A newer publication can start before the previous hook responds.
+    const request = ++latest.current;
+    const report = (next: keyof typeof messages) => {
+      if (latest.current === request) setStatus(next);
+    };
     if (import.meta.env.DEV && import.meta.env.MODE === "studio") {
-      setStatus("local");
+      report("local");
       return;
     }
-    setStatus("waiting");
+    report("waiting");
     try {
       const token = (await supabase?.auth.getSession())?.data.session?.access_token;
       if (!token) throw Error();
@@ -30,12 +36,12 @@ export function usePublicationStatus() {
         redirect: "error",
         keepalive: true,
       });
-      if (result.status === 503) setStatus("setup");
-      else if (result.status === 504) setStatus("delayed");
-      else if (result.status === 202 && (await result.json()).queued) setStatus("queued");
-      else setStatus("failed");
+      if (result.status === 503) report("setup");
+      else if (result.status === 504) report("delayed");
+      else if (result.status === 202 && (await result.json()).queued) report("queued");
+      else report("failed");
     } catch (error) {
-      setStatus(error instanceof Error && error.name === "TimeoutError" ? "delayed" : "failed");
+      report(error instanceof Error && error.name === "TimeoutError" ? "delayed" : "failed");
     }
   }
   const banner = status !== "idle" && (

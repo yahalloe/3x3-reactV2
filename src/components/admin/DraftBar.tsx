@@ -1,3 +1,4 @@
+import { editorTick } from "../../lib/editorHaptics";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadDraft, writeDraft, publishDraft, errorMessage, recoveryKey, recoveryCandidate, type Entity, type Payload, type Draft } from '../../lib/editorDrafts';
 import { supabase } from '../../lib/supabase';
@@ -97,7 +98,7 @@ export function DraftBar({entity,id,account,payload,baseRevision,dirty,onRestore
     {loadFailed && <button type="button" className="editor-secondary-button" onClick={()=>{setLoadFailed(false);setMessage("Checking drafts…");setReload(n=>n+1);}}>Retry</button>}
     {recovery ? <div className="flex flex-wrap gap-3"><button type="button" className="admin-button" onClick={()=>{base.current=recovery.base_revision;onRestore(recovery.payload);setRecovery(null);setReady(true);setMessage('Recovered draft. Review before publishing.');}}>Resume editing</button><button type="button" className="editor-secondary-button" onClick={()=>setConfirm(true)}>Discard draft</button></div> : show ? null : <div className="flex flex-wrap gap-3"><button type="button" disabled={!ready||busy} className="editor-secondary-button" onClick={()=>void save()}>Save draft</button><button type="button" disabled={!ready||busy} className="admin-button" onClick={()=>setConfirm(true)}>{payload.is_published===false?"Save as hidden":"Publish changes"}</button></div>}
     {confirm&&<ConfirmDialog title={recovery?'Discard saved draft?':show?(hiding?'Unpublish this show?':action+'?'):payload.is_published===false?"Save and hide this entry?":"Publish these changes?"} confirm={recovery?'Discard draft':show?(hiding?'Unpublish':action):payload.is_published===false?'Save as hidden':'Publish'} onCancel={()=>setConfirm(false)} onConfirm={()=>{
-      if(!recovery){void publish();return;}
+      if(!recovery){editorTick();void publish();return;}
       void (async()=>{setConfirm(false);const result=await supabase?.from('editor_drafts').delete().eq('entity',entity).eq('entity_id',id).eq('revision',version.current).select('revision');if(result?.error){setMessage(errorMessage(result.error));return;} if(version.current>0&&!result?.data?.length){setMessage('Draft changed in another tab. Reload before discarding.');return;}try{localStorage.removeItem(key);}catch{}version.current=0;base.current=baseRevision;setRecovery(null);setReady(true);setMessage("");})();
     }}>{recovery?'This removes your saved draft, not the published record.':show?<div className="publish-review">
         <strong>{String(payload.title)}</strong>

@@ -14,7 +14,9 @@ import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { animeImportFields } from "../lib/jikan";
 import { draftPosition, collectionPositions, firstFreePosition, positionIsAvailable } from "../lib/adminModel";
 import { JikanAnimePicker } from "../components/JikanAnimePicker";
-import { AnimeLibrary, Cover, Field, PositionPicker, SaveToast, SectionTitle, TextArea, type SaveNotice } from "../components/admin/EditorControls";
+import { ShowLibrary } from "../components/admin/ShowLibrary";
+import { editorTick } from "../lib/editorHaptics";
+import { Cover, Field, PositionPicker, SaveToast, SectionTitle, TextArea, type SaveNotice } from "../components/admin/EditorControls";
 import { DraftBar } from "../components/admin/DraftBar";
 import { ConfirmDialog } from "../components/admin/ConfirmDialog";
 import { RecoveryPanel } from "../components/admin/RecoveryPanel";
@@ -123,12 +125,14 @@ function AdminWorkspace({ email }: { email: string }) {
   const home = collections.find(c=>c.slug==="favorites" && c.revision);
   const [intro,setIntro] = useState<{text:string;revision:number}|null>(null);
   const editableCollections = collectionPositions(collections);
+  const [editing, setEditing] = useState(false);
+  const libraryScroll = useRef(0);
   const stepNav = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab>("anime");
   const [step, setStep] = useState<"details" | "artwork" | "placement" | "preview">("details");
   const goToStep = (next: typeof step) => {
     setStep(next);
-    requestAnimationFrame(() => stepNav.current?.parentElement?.scrollIntoView({ block: "start" }));
+    requestAnimationFrame(() => stepNav.current?.closest("form")?.scrollIntoView({ block: "start" }));
   };
   const [form, setForm] = useState<AnimeForm>(() => ({...blankAnime(), ...newPlacement(collections,anime)}));
   const [baseline, setBaseline] = useState(form);
@@ -143,7 +147,8 @@ function AdminWorkspace({ email }: { email: string }) {
   const dismissNotice = useCallback(() => setNotice(null), []);
   const publication = usePublicationStatus();
   const published = async (visible=true) => {
-    await Promise.all([refresh(),publication.rebuild()]);
+    void publication.rebuild();
+    await refresh();
     setNotice({kind:"success",message:visible?"Changes saved to the archive.":"Hidden from the archive."});
     try { localStorage.setItem("archive:published:changed",String(Date.now())); } catch { /* Optional cross-tab signal */ }
   };
@@ -201,9 +206,30 @@ function AdminWorkspace({ email }: { email: string }) {
     finally { working.current = false; setBusy(false); }
   };
   const replaceDraft = (next: AnimeForm) => {
-    const apply=()=>{setForm(next);setBaseline(next);goToStep("details");};
+    libraryScroll.current = window.scrollY;
     if(dirty && !draftSaved){setNotice({kind:"error",message:"Wait for “Draft saved” before switching shows."});return;}
-    apply();
+    editorTick();
+    setEditing(true);
+    if (next.id !== form.id || !dirty) {
+      setForm(next);
+      setBaseline(next);
+    }
+    goToStep("details");
+    requestAnimationFrame(()=>stepNav.current?.closest("form")?.focus({preventScroll:true}));
+  };
+  const backToLibrary = () => {
+    if (dirty && !draftSaved) {
+      setNotice({kind:"error",message:"Wait for “Draft saved” before leaving this show."});
+      return;
+    }
+    editorTick();
+    setEditing(false);
+    requestAnimationFrame(()=>{
+      const target = document.querySelector<HTMLElement>('.library-posters [data-show-id="'+CSS.escape(form.id)+'"]')
+        ?? document.querySelector<HTMLElement>(".library-heading button");
+      target?.focus({preventScroll:true});
+      window.scrollTo({top:libraryScroll.current,behavior:"instant"});
+    });
   };
   const newAnime = () => replaceDraft({...blankAnime(), ...newPlacement(collections,anime,form.collectionId)});
   const deleteAnime = () => {
@@ -213,13 +239,17 @@ function AdminWorkspace({ email }: { email: string }) {
       if (!supabase) throw new Error("The content service is not configured.");
       const result = await supabase.from("anime").update({deleted_at:new Date().toISOString(),is_published:false}).eq("id", form.id).eq("revision",form.revision??1).select("id").single();
       if (result.error) throw result.error;
-      const next = blankAnime(form.collectionId, form.sortOrder); setForm(next); setBaseline(next); setStep("details"); await published(false);
+      const next = blankAnime(form.collectionId, form.sortOrder); setForm(next); setBaseline(next); setStep("details"); setEditing(false); await published(false);
     }); }});
   };
   const chooseCollection = (next: Collection) => {
     const apply=()=>{setCollectionForm(next);setCollectionBaseline(next);};
     if(JSON.stringify(collectionForm)!==JSON.stringify(collectionBaseline)){setConfirmation({title:"Switch collection? Your saved draft will remain available.",action:apply});return;}apply();
   };
+  const catalogPicker = <details key={form.id} open={!existing} className="import-panel">
+    <summary>{existing ? "Replace from catalog" : "Find a show"}</summary>
+    <JikanAnimePicker onSelect={entry=>setForm(current=>({...current,...animeImportFields(entry),artworkLocked:false,focalX:50,focalY:50}))}/>
+  </details>;
   return <AdminShell>
     {publishing&&<p role="status" className="mb-4 text-coral-200">Publishing… Please keep this page open.</p>}
     <div inert={publishing}>
@@ -233,25 +263,38 @@ function AdminWorkspace({ email }: { email: string }) {
           setNotice({kind:"error",message:"Wait for the draft to finish saving before opening Drafts."});
           return;
         }
+        if (item.id==="anime" && tab==="anime" && editing) {backToLibrary();return;}
         setTab(item.id);window.scrollTo({top:0,behavior:"instant"});}} className={`flex min-w-fit items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${tab === item.id ? "bg-coral-300 text-zinc-950" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`}><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d={tabPaths[item.id]}/></svg><span>{item.label}</span></button>)}
     </nav>
     {publication.banner}
     {contentError && <p role="alert" className="mb-4 rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">Content could not be refreshed: {contentError}</p>}
     <fieldset disabled={busy||publishing} className="min-w-0">
       <div id="editor-anime" hidden={tab !== "anime"}>
-        <div className="editor-columns"><AnimeLibrary anime={anime} selectedId={form.id} onSelect={(entry) => replaceDraft(formFromAnime(entry))} onNew={newAnime} />
-          <form onSubmit={event=>event.preventDefault()} className="admin-panel min-w-0 p-0!">
+        <div hidden={editing}>
+          <ShowLibrary anime={anime} collections={collections} draftId={dirty ? form.id : undefined}
+            onSelect={entry=>replaceDraft(formFromAnime(entry))} onNew={newAnime}/>
+        </div>
+        <div hidden={!editing} className="show-workspace">
+          <form tabIndex={-1} aria-label={existing ? "Edit show" : "Add a show"} onSubmit={event=>event.preventDefault()} className="admin-panel min-w-0 p-0!">
+            <div className="show-return">
+              <button type="button" className="editor-text-button" onClick={backToLibrary}>← All shows</button>
+              {existing && destination && form.sortOrder >= 0 && <button type="button" onClick={()=>{editorTick();goToStep("placement");}}>{label(destination)} · Spot {form.sortOrder+1}</button>}
+            </div>
             <div className="entry-title">
-              <h2>{existing ? form.title : "Add a show"}</h2>
+              {existing && <button type="button" className="edit-cover" aria-label="Change cover" onClick={()=>{editorTick();goToStep("artwork");}}>
+                <Cover src={form.cardImageUrl} title=""/>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12H4zM14 6l4 4"/></svg>
+              </button>}
+              <h2>{existing ? form.title || baseline.title : "Add a show"}</h2>
               {!existing && !form.cardImageUrl && <PosterFan library={anime}/>}
               <span className="show-state">{baseline.isPublished ? "Published" : existing ? "Hidden" : "Private draft"}</span>
             </div>
             <div ref={stepNav} className="studio-steps">{(["details", "artwork", "placement", "preview"] as const).map(item =>
-              <button type="button" key={item} aria-pressed={step === item} onClick={() => goToStep(item)}>{item[0].toUpperCase()+item.slice(1)}</button>
+              <button type="button" key={item} aria-pressed={step === item} onClick={() => {editorTick();goToStep(item);}}>{item[0].toUpperCase()+item.slice(1)}</button>
             )}</div>
             <div className="grid gap-5 p-5">
               <div hidden={step !== "details"} className="entry-form"><div className="grid gap-4">
-                <details key={form.id} open={!existing} className="import-panel"><summary>{existing ? "Replace from catalog" : "Find a show"}</summary><JikanAnimePicker key={form.id} onSelect={(entry) => setForm((current) => ({ ...current, ...animeImportFields(entry), artworkLocked: false, focalX: 50, focalY: 50 }))} /></details>
+                {!existing && catalogPicker}
                 <Field label="Title" value={form.title} onChange={(title) => {
                   const slug = (s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
                   setForm({ ...form, title, ...(!existing && form.slug===slug(form.title) ? {slug:slug(title)} : {}) });
@@ -261,7 +304,7 @@ function AdminWorkspace({ email }: { email: string }) {
                 <NoteIdeas slug={form.slug} note={form.editorNote} update={editorNote=>setForm({...form,editorNote})}/>
                 <TextArea label="Synopsis" rows={3} value={form.synopsis} onChange={(synopsis) => setForm({ ...form, synopsis })} />
                 <Field label="URL slug" value={form.slug} onChange={(slug) => setForm({ ...form, slug })} required={false} />
-                <button type="button" className="editor-secondary-button" onClick={() => goToStep("artwork")}>Choose artwork →</button>
+                {existing ? catalogPicker : <button type="button" className="editor-secondary-button" onClick={() => goToStep("artwork")}>Choose artwork →</button>}
               </div><EntryPreview form={form} shelf={destination} library={anime}/></div>
               {step === "artwork" && <div className="artwork-step grid gap-4">
                 <ArtworkPicker key={`${form.id}:${form.slug}`} slug={form.slug} title={form.title} value={form} onChange={(patch) => setForm((current) => ({ ...current, ...patch }))} />
@@ -315,7 +358,7 @@ function AdminWorkspace({ email }: { email: string }) {
           window.scrollTo(0,0);
           return;
         }
-        setDraftSession(s=>({...s,[entity]:s[entity]+1}));window.scrollTo(0,0);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
+        setDraftSession(s=>({...s,[entity]:s[entity]+1}));window.scrollTo(0,0);if(entity === "anime"){const saved=anime.find(a=>a.id===id);const next=saved?formFromAnime(saved):{...blankAnime(),id};setForm(next);setBaseline(next);setStep("details");setEditing(true);setTab("anime");}else if(entity === "collections"){const saved=editableCollections.find(c=>c.id===id);const next=saved??{id,slug:"",title:"",description:"",eyebrow:"",coverImageUrl:"",sortOrder:0,isPublished:false,revision:0};setCollectionForm(next);setCollectionBaseline(next);setTab("collections");}else setTab("site");}} /></div>
       <div id="editor-site" hidden={tab !== "site"}>
         {home && <section className="admin-panel max-w-3xl mb-5 grid gap-4">
           <SectionTitle title="Main 3×3">This introduction appears above the first collection on desktop and mobile.</SectionTitle>

@@ -24,9 +24,15 @@ Use `npm run dev` for the regular authenticated editor. This can write to the Su
 > [!IMPORTANT]
 > Vite exposes `VITE_*` values to the browser. Keep service-role keys and provider secrets out of these variables. Supabase row-level security limits visitors to published content and reserves edits for users in `content_admins`.
 
+## Edit a show
+
+Open **Anime** and tap a poster. Search by title or URL slug, or filter by shelf. Tap the cover to change artwork or the shelf name to move the show. **Preview** shows your draft. **Publish changes** updates the public entry after confirmation.
+
+**← All shows** returns to the same search and scroll position. Wait for **Draft saved** before switching shows. You can continue editing while the rebuild runs. Touch feedback depends on device support and is disabled with Reduce Motion.
+
 ## Add a show
 
-1. In **Anime**, choose **Add anime** and search by title. Check the cover and season before selecting a result.
+1. In **Anime**, choose **+ Add show** and search by title. Check the cover and season before selecting a result.
 2. Review the imported title, synopsis, and image URLs. Fill in any missing fields. Search results only change the draft.
 3. Choose a collection and a free square on the 3×3 grid. The editor checks availability again when you save.
 4. Review the artwork and select **Publish show**.

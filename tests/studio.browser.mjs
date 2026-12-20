@@ -64,6 +64,7 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
   await page.goto(url + "/admin");
   await page.getByText("Local preview", { exact: true }).first().waitFor();
   await button("Switch to dark theme").click();
+  await button("+ Add show").click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   await page.getByPlaceholder("Start typing an anime title…").fill("Firefly");
   await page.getByRole("button", { name: /Select Firefly Test/ }).click();
@@ -72,7 +73,7 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
   await button("Artwork").click();
   await button("Increase vertical position").click();
   await button("Placement").click();
-  await page.locator("#editor-anime select").selectOption({ index: 4 });
+  await page.locator("#editor-anime form select").selectOption({ index: 4 });
   await button("Center, available").click();
   await button("Preview").click();
   await page.locator(".expanded").getByText("I loved the ending.").waitFor();
@@ -89,7 +90,6 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
   await confirm("Restore");
   await page.getByText(/Restored as unpublished/).waitFor();
   await button("Anime").click();
-  await button("Library ▾").click();
   await page.getByRole("button", { name: /Firefly Test.*Hidden/ }).waitFor();
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -170,4 +170,53 @@ test("sharing uses full decoded poster pixels on high-density phones", async (t)
   for (const crop of crops) {
     assert.ok(Math.abs(crop.w - crop.side) < 1 && Math.abs(crop.h - crop.side) < 1);
   }
+});
+
+test("mobile library opens listed shows, preserves filters and publishes a note", async t => {
+  const page = await phone(t, 360);
+  const button = name => page.getByRole("button", {name,exact:true});
+  await page.goto(url+"/admin");
+  const search = page.getByLabel("Search your shows");
+  await search.fill("hyou");
+  const show = button("Edit Hyouka");
+  await show.tap();
+  await button("Change cover").tap();
+  assert.equal(await button("Artwork").getAttribute("aria-pressed"),"true");
+  await button("Details").tap();
+  await page.getByRole("button",{name:"Details",exact:true,pressed:true}).waitFor();
+  const note = page.getByRole("textbox",{name:"Archive note"});
+  await note.fill("A second look at the classics club.");
+  await page.getByText("Draft saved",{exact:true}).first().waitFor();
+  await button("← All shows").tap();
+  assert.equal(await search.inputValue(),"hyou");
+  await button("Edit Hyouka Draft").tap();
+  assert.equal(await note.inputValue(),"A second look at the classics club.");
+  await button("Publish changes").tap();
+  await page.getByRole("dialog").getByRole("button",{name:"Publish changes"}).tap();
+  await page.getByText(/Saved locally/).waitFor();
+  await button("← All shows").tap();
+  await show.tap();
+  assert.equal(await note.inputValue(),"A second look at the classics club.");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+});
+
+test("touch feedback activates a switch only on interaction and respects reduced motion", async t => {
+  const page = await phone(t);
+  await page.addInitScript(() => {
+    Object.defineProperty(window.HTMLInputElement.prototype, "switch", {value:false, configurable:true});
+    window.ticks = 0;
+    document.addEventListener("click", event => {
+      if (event.target.matches("input[switch]")) window.ticks++;
+    }, true);
+  });
+  await page.goto(url+"/admin");
+  const show = page.getByRole("button", {name:"Edit Hyouka",exact:true});
+  await show.waitFor();
+  assert.equal(await page.evaluate(()=>window.ticks),0);
+  await show.tap();
+  assert.equal(await page.evaluate(()=>window.ticks),1);
+  assert.equal(await page.locator("input[switch]").count(),0);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.getByRole("button",{name:"Preview",exact:true}).tap();
+  assert.equal(await page.evaluate(()=>window.ticks),1);
 });
