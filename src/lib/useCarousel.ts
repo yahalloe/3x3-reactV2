@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect, type RefObject } from "react";
+import { useState, useRef, useLayoutEffect, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
 
@@ -7,10 +7,13 @@ export function useCarousel(
   list: Anime[],
   index: number,
 ) {
+  const [visibleIndex, setVisibleIndex] = useState(index);
   const navigate = useNavigate();
   const move = useRef<(i: number) => void>(() => {});
   const keys = JSON.stringify(list.map((item) => item.slug));
   useLayoutEffect(() => {
+    setVisibleIndex(index);
+    let displayed = index;
     if (!root.current || index < 0) return;
     const items: string[] = JSON.parse(keys);
     const rail = root.current.querySelector<HTMLElement>(".rail")!;
@@ -23,11 +26,14 @@ export function useCarousel(
     let drag: { x: number; left: number } | null = null;
     let target: number | null = null;
     let settleTimer = 0;
+    let raf = 0;
+    let velocity = 0;
+    let gliding = false;
+    let geometry: { center: number; width: number }[] = [];
     // Two extra posters at either end keep both neighbors in view across the seam.
     const edge = 2;
     function railPosition(i: number) {
-      const item = frames[i + edge];
-      return item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2;
+      return geometry[i + edge].center - centeredWidth / 2;
     }
     function nearest() {
       const step = railPosition(1) - railPosition(0);
@@ -41,32 +47,44 @@ export function useCarousel(
     }
     let centeredWidth = 0;
     function centerPoster() {
-      if (items.length < 2) return;
+      stopGlide();
       centeredWidth = rail.clientWidth;
+      geometry = frames.map((frame) => {
+        const width = frame.offsetWidth;
+        return { center: frame.offsetLeft + width / 2, width };
+      });
+      if (items.length < 2) return;
       target = null;
       rail.scrollTo({ left: railPosition(index), behavior: "instant" });
     }
     function paintRail() {
-      const center = rail.scrollLeft + rail.clientWidth / 2;
-      for (const item of frames) {
-        const dx = item.offsetLeft + item.offsetWidth / 2 - center;
-        const distance = Math.abs(dx) / item.offsetWidth;
+      // Skip passing titles on long dot jumps. Commit the URL only at rest.
+      if (items.length > 1) {
+        const closest = nearest();
+        const next = (closest + items.length) % items.length;
+        if (next !== displayed && (target === null || closest === target)) {
+          displayed = next;
+          setVisibleIndex(next);
+        }
+      }
+      const center = rail.scrollLeft + centeredWidth / 2;
+      frames.forEach((item, n) => {
+        const { center: midpoint, width } = geometry[n];
+        const dx = midpoint - center;
+        const distance = Math.abs(dx) / width;
         const d = distance < 0.01 ? 0 : Math.min(1, distance);
         item.style.setProperty("--distance", String(d));
         // Pan toward the center of each neighboring poster, away from empty margins.
-        const crop = Math.max(
-          0,
-          Math.abs(dx) + item.offsetWidth / 2 - rail.clientWidth / 2,
-        );
-        const shift = Math.min(item.offsetWidth * 0.37, crop * 0.48);
+        const crop = Math.max(0, Math.abs(dx) + width / 2 - centeredWidth / 2);
+        const shift = Math.min(width * 0.37, crop * 0.48);
         item.style.setProperty("--pan", -Math.sign(dx) * shift + "px");
-        const inset = Math.min(item.offsetWidth, crop) + "px";
+        const inset = Math.min(width, crop) + "px";
         item.style.setProperty("--left", dx < 0 ? inset : "0px");
         item.style.setProperty("--right", dx > 0 ? inset : "0px");
-      }
+      });
     }
     function settle() {
-      if (drag || items.length < 2) return;
+      if (drag || gliding || items.length < 2) return;
       clearTimeout(settleTimer);
       // Rotation can fire scrollend for an old snap point before ResizeObserver runs.
       if (rail.clientWidth !== centeredWidth) {
@@ -85,17 +103,56 @@ export function useCarousel(
       }
       target = null;
       const next = (i + items.length) % items.length;
-      if (index !== next) navigate("/anime/" + items[next], { replace: true });
+      if (index !== next) {
+        navigate("/anime/" + items[next], {
+          replace: true,
+        });
+      }
       paintRail();
     }
-    function moveTo(i: number) {
-      if (items.length < 2) return;
+    function stopGlide() {
+      if (!gliding) return;
+      cancelAnimationFrame(raf);
+      gliding = false;
+      velocity = 0;
+      target = null;
+      rail.classList.remove("gliding");
+    }
+    function moveTo(i: number, initialVelocity = velocity) {
+      if (items.length < 2 || drag) return;
       target = Math.min(items.length, Math.max(-1, i));
-      rail.scrollTo({
-        left: railPosition(target),
-        behavior: reduced.matches ? "instant" : "smooth",
-      });
-      if (reduced.matches) settle();
+      const to = railPosition(target);
+      if (reduced.matches) {
+        stopGlide();
+        rail.scrollTo({ left: to, behavior: "instant" });
+        settle();
+        return;
+      }
+
+      cancelAnimationFrame(raf);
+      gliding = true;
+      rail.classList.add("gliding");
+      velocity = initialVelocity;
+      const stiffness = 190;
+      const damping = 2 * Math.sqrt(stiffness) * 0.96;
+      // Keep subpixel motion even when the browser rounds scrollLeft.
+      let x = rail.scrollLeft;
+      let last = performance.now();
+      function tick(now: number) {
+        const dt = Math.max(0, Math.min(0.032, (now - last) / 1000));
+        last = now;
+        velocity += (stiffness * (to - x) - damping * velocity) * dt;
+        x += velocity * dt;
+        if (Math.abs(to - x) < 0.5 && Math.abs(velocity) < 10) {
+          rail.scrollLeft = to;
+          stopGlide();
+          settle();
+          return;
+        }
+        rail.scrollLeft = x;
+        raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
     }
     function step(delta: number) {
       moveTo((target ?? index) + delta);
@@ -146,6 +203,7 @@ export function useCarousel(
       "scroll",
       () => {
         paintRail();
+        if (gliding || drag) return;
         clearTimeout(settleTimer);
         settleTimer = window.setTimeout(settle, 120);
       },
@@ -210,7 +268,23 @@ export function useCarousel(
     );
 
     // Mouse drag complements native touch and trackpad scrolling.
+    rail.addEventListener("touchstart", stopGlide, { signal, passive: true });
+    rail.addEventListener(
+      "wheel",
+      (event) => {
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stopGlide();
+      },
+      { signal, passive: true },
+    );
+
+    const samples: { t: number; x: number }[] = [];
+    function sample(event: PointerEvent) {
+      const t = event.timeStamp;
+      samples.push({ t, x: event.clientX });
+      while (samples.length > 1 && t - samples[0].t > 100) samples.shift();
+    }
     rail.onpointerdown = (event) => {
+      stopGlide();
       if (
         event.pointerType !== "mouse" ||
         event.button !== 0 ||
@@ -219,21 +293,36 @@ export function useCarousel(
         return;
       rail.setPointerCapture(event.pointerId);
       drag = { x: event.clientX, left: rail.scrollLeft };
+      samples.length = 0;
+      sample(event);
       rail.classList.add("dragging");
     };
     rail.onpointermove = (event) => {
-      if (drag) rail.scrollLeft = drag.left + drag.x - event.clientX;
+      if (!drag) return;
+      sample(event);
+      rail.scrollLeft = drag.left + drag.x - event.clientX;
     };
     rail.addEventListener(
       "lostpointercapture",
       (event) => {
         if (!drag) return;
+        sample(event);
+        const first = samples[0];
+        const elapsed = event.timeStamp - first.t;
+        const speed = elapsed > 0 ? (first.x - event.clientX) / elapsed : 0;
         const delta = drag.x - event.clientX;
-        const destination =
-          Math.abs(delta) > 32 ? index + Math.sign(delta) : index;
+        const direction =
+          Math.abs(speed) > 0.4
+            ? Math.sign(speed)
+            : Math.abs(delta) > 32
+              ? Math.sign(delta)
+              : 0;
         drag = null;
+        moveTo(
+          index + direction,
+          Math.max(-3000, Math.min(3000, speed * 1000)),
+        );
         rail.classList.remove("dragging");
-        moveTo(destination);
       },
       { signal },
     );
@@ -241,11 +330,12 @@ export function useCarousel(
     paintRail();
     return () => {
       controller.abort();
+      stopGlide();
       observer.disconnect();
       clearTimeout(settleTimer);
       rail.onpointerdown = rail.onpointermove = null;
       rail.classList.remove("dragging");
     };
   }, [index, keys, navigate, root]);
-  return move;
+  return { move, visibleIndex };
 }

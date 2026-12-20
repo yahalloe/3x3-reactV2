@@ -24,7 +24,7 @@ export function AnimePage() {
   const index = list.findIndex((a) => a.id === anime?.id);
   const count = list.length;
   const root = useRef<HTMLElement>(null);
-  const move = useCarousel(root, list, index);
+  const { move, visibleIndex } = useCarousel(root, list, index);
   useEffect(() => {
     if (anime && !loading)
       rememberPosition(anime.collectionSlug, {
@@ -34,7 +34,8 @@ export function AnimePage() {
   }, [anime, loading]);
   if (!anime || index < 0) return loading ? <PageSkeleton /> : <NotFound />;
   const shelf = getCollection(anime.collectionSlug);
-  const mal = knownMalId(anime.slug);
+  const visible = list[visibleIndex] ?? anime;
+  const mal = knownMalId(visible.slug);
   const single = count === 1;
   const sequence = single
     ? list
@@ -42,7 +43,7 @@ export function AnimePage() {
         { length: count + 4 },
         (_, i) => list[(i + count - 2) % count],
       );
-  const note = anime.editorNote || notes[anime.slug];
+  const note = visible.editorNote || notes[visible.slug];
   return (
     <>
       <main ref={root} id="show" className="wrap">
@@ -52,7 +53,7 @@ export function AnimePage() {
             {shelf ? label(shelf) : "Archive"} 3×3
           </Link>
           <span className="position">
-            {index + 1} / {count}
+            {visibleIndex + 1} / {count}
           </span>
         </nav>
         <div className="show-layout">
@@ -68,7 +69,7 @@ export function AnimePage() {
                 aria-label="Show artwork"
               >
                 {sequence.map((item, i) => {
-                  const selected = single || i === index + 2;
+                  const selected = single || i === visibleIndex + 2;
                   return (
                     <div
                       key={i + "-" + item.slug}
@@ -76,7 +77,7 @@ export function AnimePage() {
                       aria-hidden={!selected}
                     >
                       <SavedArtwork className="entry-image"
-                        title={selected ? anime.title : ""}
+                        title={selected ? item.title : ""}
                         priority={selected}
                         lazy={!selected}
                         sizes="(max-width:640px) 55vw, 360px"
@@ -118,7 +119,7 @@ export function AnimePage() {
                 {list.map((a, i) => (
                   <button
                     key={a.slug}
-                    aria-current={i === index ? true : undefined}
+                    aria-current={i === visibleIndex ? true : undefined}
                     title={a.title}
                     aria-label={"Show " + a.title}
                     onClick={() => move.current(i)}
@@ -127,18 +128,18 @@ export function AnimePage() {
               </div>
             )}
           </section>
-          <article key={anime.slug} className="show-text" aria-live="polite">
-            <h1>{anime.title}</h1>
+          <article key={visible.slug} className="show-text" aria-live="polite">
+            <h1>{visible.title}</h1>
             {note && (
               <div className="reflection">
                 <h2>Archive note</h2>
                 {typeof note === "string" ? <OpinionText text={note} /> : note}
               </div>
             )}
-            {anime.synopsis && (
+            {visible.synopsis && (
               <>
                 <h2>Synopsis</h2>
-                <Synopsis text={anime.synopsis} />
+                <Synopsis text={visible.synopsis} />
               </>
             )}
             <div className="services actions">
@@ -152,7 +153,7 @@ export function AnimePage() {
                   <Icon name="arrow-up-right" />
                 </a>
               )}
-              {anime.streamingProviders.map((provider) => {
+              {visible.streamingProviders.map((provider) => {
                 const netflix = provider === "netflix";
                 return (
                   <a
@@ -163,7 +164,7 @@ export function AnimePage() {
                       (netflix
                         ? "https://www.netflix.com/search?q="
                         : "https://www.crunchyroll.com/search?q=") +
-                      encodeURIComponent(anime.title)
+                      encodeURIComponent(visible.title)
                     }
                   >
                     {netflix ? "Netflix" : "Crunchyroll"}

@@ -376,7 +376,7 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   gap: clamp(32px, 5vw, 80px);
   align-items: start;
 }
-.carousel { min-width: 0; --peek: 26.5%; --gap: clamp(8px, .72vw, 12px) }
+.carousel { min-width: 0; --peek: 17%; --gap: clamp(8px, .72vw, 12px) }
 @media (min-width: 821px) {
   .show-layout:has(.next:not([hidden])) {
     grid-template-columns: 51% minmax(0,1fr);
@@ -407,6 +407,8 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 }
 .rail::-webkit-scrollbar { display: none }
 .rail:focus-visible { outline-offset: -3px }
+.rail.gliding { scroll-snap-type: none }
+.rail:is(.dragging,.gliding) .frame { will-change: transform }
 .rail.dragging { cursor: grabbing; scroll-snap-type: none }
 .rail.solo { justify-content: center; cursor: auto }
 .frame {
@@ -462,7 +464,10 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 }
 .dots button:is([aria-current],:hover)::before { background: var(--paint); opacity: 1 }
 .dots [aria-current]::before { width: 21px }
-.show-text { align-self: center; padding-bottom: 48px }
+.show-text { align-self: start; padding-block: clamp(12px, 3vw, 48px) 48px }
+@media (prefers-reduced-motion: no-preference) {
+  .show-text { animation: show-details 160ms ease-out }
+}
 .show-text h1 {
   font-size: clamp(36px, 4.15vw, 62px);
   line-height: 1.04;
@@ -517,7 +522,7 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   #show { padding-top: 6px; max-width: 580px }
   .show-layout { display: block }
   .show-top { margin: 4px 0 12px }
-  .carousel { max-width: min(100%, 54svh); margin-inline: auto; --peek: 25.5%; --gap: 7px }
+  .carousel { max-width: min(100%, 54svh); margin-inline: auto; --peek: 16%; --gap: 7px }
   .poster-window { border-radius: 12px }
   .rail:not(.solo) .frame { aspect-ratio: 5/7.6 }
   .dots { padding-block: 0 }
@@ -569,3 +574,5 @@ body:has(.archive dialog[open]){overflow:hidden}
 .archive .history-grid [data-changed=true] { outline:2px solid var(--paint) }
 .archive .show-text .reading-copy {color:var(--muted)}
 .archive dialog form button {padding:0}
+
+@keyframes show-details { from { opacity: 0 } to { opacity: 1 } }
