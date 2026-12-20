@@ -200,8 +200,7 @@ test("mobile library opens listed shows, preserves filters and publishes a note"
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
 });
 
-test("touch feedback activates a switch only on interaction and respects reduced motion", async t => {
-  const page = await phone(t);
+async function observeSwitchTicks(page) {
   await page.addInitScript(() => {
     Object.defineProperty(window.HTMLInputElement.prototype, "switch", {value:false, configurable:true});
     window.ticks = 0;
@@ -209,6 +208,35 @@ test("touch feedback activates a switch only on interaction and respects reduced
       if (event.target.matches("input[switch]")) window.ticks++;
     }, true);
   });
+}
+
+test("switching collection icons gives one tick per change on touch devices", async t => {
+  const page = await phone(t);
+  await observeSwitchTicks(page);
+  await page.goto(url+"/romcom");
+  const nav = page.getByRole("navigation", {name:"Select a collection"});
+  const shelf = name => nav.getByRole("link", {name, exact:true});
+  const ticks = () => page.evaluate(() => window.ticks);
+  await shelf("Romcom").tap();
+  assert.equal(await ticks(), 0);
+  await shelf("Drama").tap();
+  await page.waitForURL("**/drama");
+  assert.equal(await ticks(), 1);
+  await shelf("Drama").tap();
+  assert.equal(await ticks(), 1);
+  await shelf("Favorites").tap();
+  await page.waitForURL(url + "/");
+  assert.equal(await ticks(), 2);
+  assert.equal(await page.locator("input[switch]").count(), 0);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await shelf("Music").tap();
+  await page.waitForURL("**/music");
+  assert.equal(await ticks(), 2);
+});
+
+test("touch feedback activates a switch only on interaction and respects reduced motion", async t => {
+  const page = await phone(t);
+  await observeSwitchTicks(page);
   await page.goto(url+"/admin");
   const show = page.getByRole("button", {name:"Edit Hyouka",exact:true});
   await show.waitFor();
@@ -275,4 +303,25 @@ test("only the final visible word fades when a desktop note exceeds two lines", 
   await short.hover();
   await short.locator(".card-teaser").waitFor();
   assert.equal(await short.locator(".teaser-end").count(),0);
+});
+
+test("collection icons fit without desktop scrollbars and stay accessible on phones", async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("https://**/*", route => route.abort());
+  await page.goto(url + "/");
+  const nav = page.getByRole("navigation", { name: "Select a collection" });
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const sizes = await nav.evaluate(el => ({
+      extraHeight: el.scrollHeight - el.clientHeight,
+      extraWidth: el.scrollWidth - el.clientWidth,
+      pageWidth: document.documentElement.scrollWidth,
+    }));
+    assert.equal(sizes.extraHeight, 0, "vertical overflow at " + width);
+    assert.equal(sizes.pageWidth, width);
+    if (width > 640) assert.equal(sizes.extraWidth, 0);
+  }
+  await nav.getByRole("link", {name:"Music"}).click();
+  await page.waitForURL("**/music");
 });

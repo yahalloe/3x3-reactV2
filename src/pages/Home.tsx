@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useContent } from "../content/ContentProvider";
+import { hapticTick } from "../lib/haptics";
 import { collectionPath } from "../lib/publicNavigation";
 import { cardExcerpt, label, notes } from "../lib/archiveLabels";
 import { rememberPosition, savedPosition } from "../lib/archivePosition";
@@ -114,6 +115,7 @@ export function Home() {
                 <Link
                   key={c.slug}
                   data-shelf={c.slug}
+                  onClick={active === c.slug ? undefined : hapticTick}
                   aria-label={label(c)}
                   title={label(c)}
                   aria-current={active === c.slug ? "page" : undefined}

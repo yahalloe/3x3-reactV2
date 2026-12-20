@@ -15,7 +15,7 @@ import { animeImportFields } from "../lib/jikan";
 import { draftPosition, collectionPositions, firstFreePosition, positionIsAvailable } from "../lib/adminModel";
 import { JikanAnimePicker } from "../components/JikanAnimePicker";
 import { ShowLibrary } from "../components/admin/ShowLibrary";
-import { editorTick } from "../lib/editorHaptics";
+import { hapticTick } from "../lib/haptics";
 import { Cover, Field, PositionPicker, SaveToast, SectionTitle, TextArea, type SaveNotice } from "../components/admin/EditorControls";
 import { DraftBar } from "../components/admin/DraftBar";
 import { ConfirmDialog } from "../components/admin/ConfirmDialog";
@@ -208,7 +208,7 @@ function AdminWorkspace({ email }: { email: string }) {
   const replaceDraft = (next: AnimeForm) => {
     libraryScroll.current = window.scrollY;
     if(dirty && !draftSaved){setNotice({kind:"error",message:"Wait for “Draft saved” before switching shows."});return;}
-    editorTick();
+    hapticTick();
     setEditing(true);
     if (next.id !== form.id || !dirty) {
       setForm(next);
@@ -222,7 +222,7 @@ function AdminWorkspace({ email }: { email: string }) {
       setNotice({kind:"error",message:"Wait for “Draft saved” before leaving this show."});
       return;
     }
-    editorTick();
+    hapticTick();
     setEditing(false);
     requestAnimationFrame(()=>{
       const target = document.querySelector<HTMLElement>('.library-posters [data-show-id="'+CSS.escape(form.id)+'"]')
@@ -278,10 +278,10 @@ function AdminWorkspace({ email }: { email: string }) {
           <form tabIndex={-1} aria-label={existing ? "Edit show" : "Add a show"} onSubmit={event=>event.preventDefault()} className="admin-panel min-w-0 p-0!">
             <div className="show-return">
               <button type="button" className="editor-text-button" onClick={backToLibrary}>← All shows</button>
-              {existing && destination && form.sortOrder >= 0 && <button type="button" onClick={()=>{editorTick();goToStep("placement");}}>{label(destination)} · Spot {form.sortOrder+1}</button>}
+              {existing && destination && form.sortOrder >= 0 && <button type="button" onClick={()=>{hapticTick();goToStep("placement");}}>{label(destination)} · Spot {form.sortOrder+1}</button>}
             </div>
             <div className="entry-title">
-              {existing && <button type="button" className="edit-cover" aria-label="Change cover" onClick={()=>{editorTick();goToStep("artwork");}}>
+              {existing && <button type="button" className="edit-cover" aria-label="Change cover" onClick={()=>{hapticTick();goToStep("artwork");}}>
                 <Cover src={form.cardImageUrl} title=""/>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12H4zM14 6l4 4"/></svg>
               </button>}
@@ -290,7 +290,7 @@ function AdminWorkspace({ email }: { email: string }) {
               <span className="show-state">{baseline.isPublished ? "Published" : existing ? "Hidden" : "Private draft"}</span>
             </div>
             <div ref={stepNav} className="studio-steps">{(["details", "artwork", "placement", "preview"] as const).map(item =>
-              <button type="button" key={item} aria-pressed={step === item} onClick={() => {editorTick();goToStep(item);}}>{item[0].toUpperCase()+item.slice(1)}</button>
+              <button type="button" key={item} aria-pressed={step === item} onClick={() => {hapticTick();goToStep(item);}}>{item[0].toUpperCase()+item.slice(1)}</button>
             )}</div>
             <div className="grid gap-5 p-5">
               <div hidden={step !== "details"} className="entry-form"><div className="grid gap-4">

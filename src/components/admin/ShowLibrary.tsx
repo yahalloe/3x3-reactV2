@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Anime, Collection } from "../../content/ContentProvider";
 import { label } from "../../lib/archiveLabels";
 import { preferredCover } from "../../lib/covers";
-import { editorTick } from "../../lib/editorHaptics";
+import { hapticTick } from "../../lib/haptics";
 import { Cover } from "./EditorControls";
 
 type LibraryProps = {
@@ -36,7 +36,7 @@ export function ShowLibrary({ anime, collections, onSelect, onNew, draftId }: Li
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         <input type="search" className="admin-input" aria-label="Search your shows" placeholder="Find a show" value={query} onChange={e=>setQuery(e.target.value)}/>
       </label>
-      <select className="admin-input" aria-label="Filter by shelf" value={filter} onChange={e=>{editorTick();setFilter(e.target.value);}}>
+      <select className="admin-input" aria-label="Filter by shelf" value={filter} onChange={e=>{hapticTick();setFilter(e.target.value);}}>
         <option value="">All shelves</option>
         {collections.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}
       </select>

@@ -1,6 +1,6 @@
 // Keep feedback inside the tap gesture. WebKit supplies its own tactile tick
 // for switch activation. Other touch browsers may support a short vibration.
-export function editorTick() {
+export function hapticTick() {
   if (!navigator.maxTouchPoints || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try {
     const control = document.createElement("input");

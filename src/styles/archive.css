@@ -104,8 +104,10 @@ h1 svg { position: absolute; width: 105%; height: .17em; bottom: -.04em; left: -
 
 /* Collection switcher */
 .toolbar { border-bottom: 1px solid var(--line); margin: 8px 0 24px; min-height: 74px }
-.toolbar nav { align-items: stretch; align-self: stretch; gap: clamp(4px, 1.6vw, 22px) }
+.toolbar nav { align-items: stretch; align-self: stretch; min-width: 0; flex-wrap: wrap; gap: 0 clamp(4px, 1.6vw, 22px) }
 .toolbar nav a {
+  flex: none;
+  min-height: 44px;
   display: grid;
   place-items: center;
   position: relative;
@@ -116,7 +118,7 @@ h1 svg { position: absolute; width: 105%; height: .17em; bottom: -.04em; left: -
 .toolbar [aria-current]::after {
   content: "";
   position: absolute;
-  inset: auto 0 -1px;
+  inset: auto 0 0;
   height: 3px;
   border-radius: 5px;
   background: var(--paint);
@@ -300,7 +302,7 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .intro { padding: 30px 0 12px }
   h1 { font-size: clamp(42px, 11.7vw, 58px); margin-bottom: 16px }
   .description { width: min(100%, 28em); font-size: 15px; line-height: 1.48 }
-  .toolbar nav { gap: clamp(0px, 6vw - 19px, 12px) }
+  .toolbar nav { flex-wrap: nowrap; overflow-x: auto; gap: clamp(0px, 6vw - 19px, 12px) }
   .toolbar nav a { width: 44px }
   .toolbar nav .icon { width: 21px; height: 21px }
   .toolbar [aria-current]::after { height: 2px }
@@ -573,8 +575,6 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 .history-grid .past-art {aspect-ratio:1;border-radius:12px;margin-bottom:6px}
 dialog {margin:auto}
 #main-content {min-height:calc(100svh - 240px)}
-.toolbar nav {min-width:0;overflow-x:auto}
-.toolbar nav a {flex:none}
 }
 html:has(.archive) {background:#fffcf7;scroll-behavior:auto}
 html[data-theme=dark]:has(.archive) {background:#191a23}

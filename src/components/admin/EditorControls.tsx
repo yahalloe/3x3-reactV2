@@ -1,4 +1,4 @@
-import { editorTick } from "../../lib/editorHaptics";
+import { hapticTick } from "../../lib/haptics";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { preferredCover } from "../../lib/covers";
 import { responsivePoster } from "../../lib/responsive";
@@ -73,7 +73,7 @@ export function PositionPicker({ items, currentId, value, onChange, cover }: {
         const occupant = items.find((item) => item.sortOrder === index && item.id !== currentId);
         const available = positionIsAvailable(items, index, currentId);
         return <button type="button" key={location} disabled={!available} aria-pressed={value === index} aria-label={`${location}${occupant ? `, occupied by ${occupant.title}` : value === index ? ", selected" : ", available"}`}
-          title={occupant ? `Occupied: ${occupant.title}` : location} onClick={() => {editorTick();onChange(index);}}
+          title={occupant ? `Occupied: ${occupant.title}` : location} onClick={() => {hapticTick();onChange(index);}}
           className={`relative aspect-square overflow-hidden rounded-xl border-2 transition ${value === index && available ? "border-coral-300 bg-coral-300/15 ring-2 ring-coral-300/20" : "border-white/10 bg-zinc-900 enabled:hover:border-coral-300/70"}`}>
           {occupant ? <><Cover src={occupant.image} title="" className="absolute inset-0 h-full w-full opacity-35" /><span className="absolute inset-x-1 bottom-1 line-clamp-2 text-[10px] leading-3 text-zinc-200">{occupant.title}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute top-2 left-2 h-4 w-4"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></>
             : <>{value===index && cover && <Cover src={cover} title="" className="absolute inset-0 h-full w-full opacity-65"/>}<span className={value === index ? "text-2xl text-coral-300" : "text-xl text-zinc-600"} aria-hidden="true">{value === index ? "✓" : "+"}</span></>}
