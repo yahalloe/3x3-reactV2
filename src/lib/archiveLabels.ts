@@ -53,3 +53,13 @@ export const notes: Record<string, string> = {
   "mal-17729": "The guilty pleasure I end up bingeing every couple of years.",
   "re-creators": "A love letter to anime and the people who make it.",
 };
+
+// Cards are links. Exclude spoiler disclosures, embedded players and profile fields.
+export function cardExcerpt(note: unknown) {
+  if (typeof note !== "string") return "";
+  return note.split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => !/^(spoiler|spotify|favorite character|first watched|favorite soundtrack)\s*:/i.test(line))
+    .map(line => line.replace(/^[>-]\s+/, "").replace(/(\*\*|\*|~~|`)(.+?)\1/g, "$2"))
+    .join(" ").replace(/\s+/g, " ").trim().slice(0, 300);
+}

@@ -1,8 +1,8 @@
-import { useLayoutEffect, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useContent } from "../content/ContentProvider";
 import { collectionPath } from "../lib/publicNavigation";
-import { label, notes } from "../lib/archiveLabels";
+import { cardExcerpt, label, notes } from "../lib/archiveLabels";
 import { rememberPosition, savedPosition } from "../lib/archivePosition";
 import { useEnhanced } from "../lib/useEnhanced";
 import { Mark, ShelfIcon } from "../components/ArchiveIcon";
@@ -10,6 +10,39 @@ import { FeedCover } from "../components/FeedCover";
 import { ShelfActions } from "../components/ShelfActions";
 import { Footer } from "../components/Footer";
 import { NotFound } from "./NotFound";
+
+function CardTeaser({ text }: { text: string }) {
+  const copy = useRef<HTMLSpanElement>(null);
+  const [lastWord, setLastWord] = useState(-1);
+
+  useLayoutEffect(() => {
+    const block = copy.current;
+    if (!block) return;
+    // Measure the uncut copy so resizing and font loading can change the break
+    // without the hover animation itself triggering a new measurement.
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(block).lineHeight);
+      const overflow = Array.from(block.children).findIndex(
+        word => Math.round((word as HTMLElement).offsetTop / lineHeight) >= 2
+      );
+      setLastWord(overflow > 0 ? overflow - 1 : -1);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(block);
+    void document.fonts.ready.then(() => { if (block.isConnected) measure(); });
+    return () => observer.disconnect();
+  }, [text]);
+
+  return <span className="note card-teaser">
+    <span className="teaser-copy" ref={copy}>
+      {text.split(/\s+/).map((word, index) => (
+        <Fragment key={index}>
+          {index > 0 && " "}<span className={index === lastWord ? "teaser-end" : undefined}>{word}</span>
+        </Fragment>
+      ))}
+    </span>
+  </span>;
+}
 
 export function Home() {
   const { settings, collections, getAnimeForCollection, loading } =
@@ -139,7 +172,8 @@ export function Home() {
                     index={i}
                   />
                   <span className="name">{a.title}</span>
-                  <span className="note">
+                  <CardTeaser text={cardExcerpt(a.editorNote) || notes[a.slug] || a.synopsis.slice(0, 100)} />
+                  <span className="note card-caption">
                     {notes[a.slug] || a.synopsis.slice(0, 100)}
                   </span>
                 </Link>

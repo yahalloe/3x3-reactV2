@@ -220,3 +220,59 @@ test("touch feedback activates a switch only on interaction and respects reduced
   await page.getByRole("button",{name:"Preview",exact:true}).tap();
   assert.equal(await page.evaluate(()=>window.ticks),1);
 });
+
+test("desktop cards reveal a faded archive note on hover and keyboard focus", async t => {
+  const page = await browser.newPage({viewport:{width:1280,height:900}, reducedMotion:"reduce"});
+  t.after(()=>page.close());
+  await page.route("https://**/*", route=>route.abort());
+  await page.goto(url+"/");
+  const card = page.locator('[data-show="frieren"]');
+  const note = card.locator(".card-teaser");
+  await card.waitFor();
+  const before = await card.boundingBox();
+  assert.equal(await note.isVisible(),false);
+  await card.hover();
+  await note.waitFor();
+  assert.match(await note.innerText(), /pout queen/);
+  assert.equal(await card.locator(".card-caption").isVisible(),false);
+  assert.equal(await note.evaluate(el=>window.getComputedStyle(el).maskImage),"none");
+  assert.deepEqual(await card.boundingBox(),before);
+  await page.mouse.move(0,0);
+  await page.keyboard.press("Tab");
+  await card.focus();
+  await note.waitFor();
+  await page.setViewportSize({width:390,height:800});
+  assert.equal(await note.isVisible(),false);
+});
+
+
+test("only the final visible word fades when a desktop note exceeds two lines", async t => {
+  const page = await browser.newPage({ reducedMotion:"reduce" });
+  t.after(()=>page.close());
+  await page.route("https://**/*", route=>route.abort());
+  await page.goto(url+"/");
+  const card = page.locator('[data-show="86-eighty-six"]');
+  const note = card.locator(".card-teaser");
+  for (const width of [1280, 850]) {
+    await page.setViewportSize({width,height:900});
+    await card.hover();
+    await note.locator(".teaser-end").waitFor({timeout:3000});
+    const result = await note.evaluate(el=>{
+      const bottom = el.getBoundingClientRect().bottom;
+      const words = [...el.querySelectorAll(".teaser-copy > span")];
+      const visible = words.filter(word=>word.getBoundingClientRect().top < bottom);
+      const faded = words.filter(word=>window.getComputedStyle(word).maskImage !== "none");
+      return {
+        lines: new Set(visible.map(word=>word.offsetTop)).size,
+        cut: visible.length < words.length,
+        lastOnly: faded.length===1 && faded[0]===visible.at(-1),
+      };
+    });
+    assert.deepEqual(result,{lines:2,cut:true,lastOnly:true});
+  }
+  await page.setViewportSize({width:1440,height:900});
+  const short = page.locator('[data-show="edgerunner"]');
+  await short.hover();
+  await short.locator(".card-teaser").waitFor();
+  assert.equal(await short.locator(".teaser-end").count(),0);
+});

@@ -195,13 +195,26 @@ h1 svg { position: absolute; width: 105%; height: .17em; bottom: -.04em; left: -
   text-shadow: 0 1px 4px #0009;
   transition: max-height .23s ease, opacity .2s, margin .23s;
 }
-.grid a:is(:hover, :focus-visible) .note {
-  max-height: 9em;
-  opacity: 1;
-  margin-top: 6px;
-}
-.grid a:is(:hover, :focus-visible)::after {
-  background: linear-gradient(to top, #080816f5, #101027ad 36%, transparent 85%);
+.card-teaser { display: none }
+@media (min-width: 641px) {
+  .card-caption { display: none }
+  .card-teaser {
+    display: block;
+    overflow-wrap: anywhere;
+    width: 100%;
+  }
+  .teaser-copy { display: block; position: relative }
+  .teaser-end {
+    mask-image: linear-gradient(to right, #000 5%, transparent 100%);
+  }
+  .grid a:is(:hover, :focus-visible) .card-teaser {
+    max-height: 2lh;
+    opacity: 1;
+    margin-top: 6px;
+  }
+  .grid a:is(:hover, :focus-visible)::after {
+    background: linear-gradient(to top, #080816fa, #101027bf 40%, transparent 92%);
+  }
 }
 @media (hover:hover) {
   .grid a:hover img { transform: scale(1.055) }
