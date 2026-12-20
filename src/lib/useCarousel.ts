@@ -106,6 +106,7 @@ export function useCarousel(
       if (index !== next) {
         navigate("/anime/" + items[next], {
           replace: true,
+          state: { carousel: true },
         });
       }
       paintRail();

@@ -1,15 +1,22 @@
 import { useLayoutEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 export function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const navigation = useNavigationType();
   const previous = useRef(pathname);
+  const carouselChange = navigation === "REPLACE" && state?.carousel === true;
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    if (previous.current !== pathname) document.getElementById("main-content")?.focus({ preventScroll: true });
+    const changed = previous.current !== pathname;
     previous.current = pathname;
-  }, [pathname]); // runs every time the route changes
+    if (carouselChange) return;
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (changed) {
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    }
+  }, [pathname, carouselChange]);
 
   return null;
 }
