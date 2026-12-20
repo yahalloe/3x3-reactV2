@@ -9,6 +9,13 @@ const shelves = JSON.parse(readFileSync("scripts/shelves.json","utf8"));
 assert.equal(new Set(urls).size, catalog.length + shelves.length + 4);
 assert.match(read("admin.html"),/name="robots" content="noindex"/);
 assert.ok(!urls.includes(origin+"/admin"));
+// Vercel clean URLs also apply to rewrite destinations for legacy and newly published slugs.
+const { cleanUrls, rewrites } = JSON.parse(readFileSync("vercel.json", "utf8"));
+for (const source of ["/anime/:slug", "/collection/:slug"]) {
+  const fallback = rewrites.find(rule => rule.source === source)?.destination;
+  assert.equal(fallback, cleanUrls ? "/shell" : "/shell.html", source);
+}
+assert.match(read("shell.html"), /name="robots" content="noindex"/);
 for (const url of urls) {
   const path = new URL(url).pathname;
   const html = read(path === "/" ? "index.html" : path === "/resume" ? "resume/index.html" : path.slice(1)+".html");

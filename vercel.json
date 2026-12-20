@@ -29,7 +29,7 @@
   ],
   "rewrites": [
     { "source": "/resume", "destination": "/resume/index.html" },
-    { "source": "/anime/:slug", "destination": "/shell.html" },
-    { "source": "/collection/:slug", "destination": "/shell.html" }
+    { "source": "/anime/:slug", "destination": "/shell" },
+    { "source": "/collection/:slug", "destination": "/shell" }
   ]
 }
