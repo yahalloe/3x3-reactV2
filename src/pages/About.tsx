@@ -1,18 +1,41 @@
-import "../styles/globals.css";
-import { Header } from "../components/Header";
-import { AboutmeBody } from "../components/AboutmeBody";
-import { AboutmeFooter } from "../components/AboutmeFooter";
+import { Link } from "react-router-dom";
+import { Footer } from "../components/Footer";
+import { Icon, Mark } from "../components/ArchiveIcon";
 import { useContent } from "../content/ContentProvider";
-
 export function About() {
   const { settings } = useContent();
   return (
-    <div>
-      <Header title={settings.aboutTitle}/>
-      <div className="black-333">
-        <AboutmeBody />
-        <AboutmeFooter />
-      </div>
-    </div>
+    <>
+      <main className="wrap" id="about">
+        <div className="intro">
+          <h1>
+            {settings.aboutTitle === "About me" ? (
+              <>
+                About <Mark>me</Mark>
+              </>
+            ) : (
+              settings.aboutTitle
+            )}
+          </h1>
+        </div>
+        <div className="bio">
+          <p>{settings.aboutBody}</p>
+          <p>I was such a weeb that I even studied Japanese.</p>
+          <p>
+            I also built <a href="https://picker.yahallo.me">Anime Picker</a>,
+            an open-source tool for choosing what to rewatch from your own list.
+          </p>
+          <p>
+            You can find me on <a href="https://github.com/yahalloe">GitHub</a>{" "}
+            and{" "}
+            <a href="https://myanimelist.net/profile/yahalloe">MyAnimeList</a>.
+          </p>
+          <Link className="history-link" to="/">
+            Browse my 3×3 <Icon name="chevron-right" />
+          </Link>
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }

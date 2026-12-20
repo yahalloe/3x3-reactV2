@@ -2,75 +2,140 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
 import { collectionPath } from "../lib/publicNavigation";
-import { preferredCover } from "../lib/covers";
-import { responsivePoster } from "../lib/responsive";
+import { Icon } from "./ArchiveIcon";
 
-async function renderBoard(slots: (Anime | undefined)[]) {
+async function exportImage() {
+  const images = Array.from(
+    document.querySelectorAll<HTMLImageElement>("#collection .grid img"),
+  );
+  if (!images.length) throw Error("Missing artwork");
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 1200;
+  const count = images.length;
+  const cols = count === 8 ? 4 : Math.ceil(Math.sqrt(count));
+  const width = 1200 / cols,
+    height = count === 8 ? 450 : count === 1 ? 1500 : width;
+  canvas.width = 1200;
+  canvas.height = Math.ceil(count / cols) * height;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#131313";
-  ctx.fillRect(0, 0, 1200, 1200);
-  await Promise.all(slots.map(async (item, i) => {
-    const x = (i % 3) * 400 + 4, y = Math.floor(i / 3) * 400 + 4;
-    if (!item) {
-      ctx.fillStyle = "#282626";
-      ctx.fillRect(x,y,392,392);
-      ctx.fillStyle = "#ffd0c2";
-      ctx.font = "24px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("Coming soon",x+196,y+196);
-      return;
-    }
-    const source = preferredCover(item.slug,item.cardImageUrl,item.artworkLocked) || item.cardImageUrl;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = responsivePoster(source)?.src ?? source;
-    await img.decode();
-    const size = Math.min(img.naturalWidth,img.naturalHeight);
-    ctx.drawImage(img,(img.naturalWidth-size)*(item.focalX??50)/100,
-      (img.naturalHeight-size)*(item.focalY??50)/100,size,size,x,y,392,392);
-  }));
-  return new Promise<Blob>((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(), "image/jpeg", .92));
+  ctx.fillStyle = getComputedStyle(
+    document.querySelector(".archive")!,
+  ).backgroundColor;
+  ctx.fillRect(0, 0, 1200, canvas.height);
+  await Promise.all(
+    images.map(async (img, i) => {
+      img.loading = "eager";
+      await img.decode();
+      const w = img.naturalWidth,
+        h = img.naturalHeight;
+      const scale = Math.max((width - 8) / w, (height - 8) / h);
+      const cw = (width - 8) / scale,
+        ch = (height - 8) / scale;
+      const [x, y] = getComputedStyle(img)
+        .objectPosition.split(" ")
+        .map((n) => parseFloat(n) / 100);
+      ctx.drawImage(
+        img,
+        (w - cw) * x,
+        (h - ch) * y,
+        cw,
+        ch,
+        (i % cols) * width + 4,
+        Math.floor(i / cols) * height + 4,
+        width - 8,
+        height - 8,
+      );
+    }),
+  );
+  return canvas.toDataURL("image/jpeg", 0.93);
 }
-
-export function ShelfActions({slug, slots}: {slug:string; slots:(Anime|undefined)[]}) {
+export function ShelfActions({
+  slug,
+  slots,
+  title,
+}: {
+  slug: string;
+  slots: Anime[];
+  title: string;
+}) {
   const navigate = useNavigate();
-  const [message,setMessage] = useState("");
-  const [busy,setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const items = slots.filter((a): a is Anime => !!a);
-  const path = slug === "favorites" ? "/?shelf=favorites" : collectionPath(slug);
-  const url = new URL(path,"https://yahallo.me").href;
-  async function download() {
-    setBusy(true);
-    setMessage("");
-    try {
-      const blob = await renderBoard(slots);
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "yahallo-"+slug+".jpg";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href),30000);
-    } catch {
-      setMessage("Some artwork could not be exported. You can still share the link.");
-    } finally { setBusy(false); }
-  }
-  if (!items.length) return null;
-  return <div className="shelf-actions">
-    <button type="button" onClick={() => navigate("/anime/"+items[Math.floor(Math.random()*items.length)].slug)}>Shuffle</button>
-    <button type="button" onClick={() => {setMessage("");dialog.current?.showModal();}}>Share</button>
-    <dialog ref={dialog} aria-label="Share collection" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between gap-4"><h2>Share this 3×3</h2>
-        <button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
-      <p>Numbers show positions, not rankings.</p>
-      <input aria-label="Collection URL" readOnly value={url} onFocus={e=>e.target.select()}/>
-      <button type="button" onClick={async()=>{
-        try { await navigator.clipboard.writeText(url); setMessage("Link copied."); }
-        catch { setMessage("Select the link above to copy it."); }
-      }}>Copy link</button>
-      <button type="button" disabled={busy} onClick={download}>{busy?"Preparing…":"Download image"}</button>
-      <p role="status">{message}</p>
-    </dialog>
-  </div>;
+  const input = useRef<HTMLInputElement>(null);
+  const [image, setImage] = useState("");
+  const [message, setMessage] = useState("");
+  const url =
+    "https://yahallo.me" +
+    (slug === "favorites" ? "/?shelf=favorites" : collectionPath(slug));
+  if (!slots.length) return null;
+  return (
+    <>
+      {slots.length > 1 && (
+        <button
+          id="random"
+          aria-label="Shuffle"
+          onClick={() =>
+            navigate(
+              "/anime/" + slots[Math.floor(Math.random() * slots.length)].slug,
+            )
+          }
+        >
+          <Icon name="shuffle" />
+          <span>Shuffle</span>
+        </button>
+      )}
+      <button
+        id="open-share"
+        aria-label="Share"
+        onClick={async () => {
+          dialog.current?.showModal();
+          setMessage("");
+          setImage("");
+          try {
+            setImage(await exportImage());
+          } catch {
+            setMessage("Image unavailable. You can still share the link.");
+          }
+        }}
+      >
+        <Icon name="share" />
+        <span>Share</span>
+      </button>
+      <dialog ref={dialog} aria-labelledby="share-heading">
+        <form method="dialog">
+          <button aria-label="Close">
+            <Icon name="close" />
+          </button>
+        </form>
+        <h2 id="share-heading">Share {title}</h2>
+        {image && <img id="preview" alt={title} src={image} />}
+        <input
+          ref={input}
+          aria-label="Collection URL"
+          readOnly
+          value={url}
+          onFocus={(e) => e.target.select()}
+        />
+        <div className="actions">
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(url);
+                setMessage("Link copied.");
+              } catch {
+                input.current?.select();
+                setMessage("Copy the selected link.");
+              }
+            }}
+          >
+            Copy link
+          </button>
+          {image && (
+            <a id="download" href={image} download={"yahallo-" + slug + ".jpg"}>
+              Download image
+            </a>
+          )}
+        </div>
+        <p role="status">{message}</p>
+      </dialog>
+    </>
+  );
 }

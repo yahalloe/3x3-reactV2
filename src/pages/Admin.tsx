@@ -1,6 +1,6 @@
 import { NoteIdeas } from "../components/admin/NoteIdeas";
 import { PasskeySettings, supportsPasskeys, passkeyError } from "../components/admin/PasskeySettings";
-import {Detail} from "../components/AnimePage";
+import {Detail} from "../components/EditorDetail";
 import "../styles/studio.css";
 import {preferredCover} from "../lib/covers";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";

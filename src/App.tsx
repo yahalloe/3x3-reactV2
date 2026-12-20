@@ -1,3 +1,4 @@
+import "./styles/archive.css";
 import {usePageMetadata} from "./lib/usePageMetadata";
 import { History } from "./pages/History";
 import {configured, needsEditor} from "./lib/archiveData";
@@ -35,9 +36,9 @@ function App() {
     return () => { disposed=true; stop?.(); window.removeEventListener("storage",start); };
   }, [admin]);
   return (
-    <>
+    <div className={admin?undefined:"archive"}>
       <ScrollToTop />
-      <SiteNavigation />
+      {!admin && <SiteNavigation />}
       <ContentNotice />
       <div id="main-content" tabIndex={-1}>
       <Routes>
@@ -53,7 +54,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </div>
-    </>
+    </div>
   );
 }
 
