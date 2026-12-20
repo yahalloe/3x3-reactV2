@@ -1,6 +1,9 @@
+import catalog from "../../scripts/published.json";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { animeList, dramaList, musicList, romcomList } from "../components/animeData";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import original from "../../scripts/original-art.json";
+import local from "../lib/local-art.json";
+import { configured as isSupabaseConfigured, readArchive } from "../lib/archiveData";
+import shelves from "../../scripts/shelves.json";
 import { readSnapshot, saveSnapshot } from "../lib/contentCache";
 import { canonicalSlug } from "../lib/publicNavigation";
 
@@ -49,31 +52,24 @@ export interface SiteSettings {
 }
 
 const fallbackSettings: SiteSettings = {
-  homeTitle: "YAHALLO'S 3X3",
+  homeTitle: "Yahallo’s 3×3",
   archiveLabel: "A personal anime archive · est. 2023",
   aboutTitle: "About me",
   aboutBody: "Hello, I am Yahallo. I am a huge anime fan and I have been watching anime for around 5 years now. I have watched over 400 or so anime series and movies. I created this site to share my top nine favorite anime series of all time. I hope you enjoy my selections and find some new favorites to watch!",
-  footerText: "yahalloe © 2023–2027",
+  footerText: "Yahallo © 2023–2026",
 };
 
-const fallbackCollections: Collection[] = [
-  { id: "favorites", slug: "favorites", title: "All-time favorites", eyebrow: "The essential nine", description: "Nine shows I keep returning to—for their stories, their worlds, and the feelings they leave behind.", coverImageUrl: "/anime/hyouka.jpg", sortOrder: 0, isPublished: true },
-  { id: "romcom", slug: "romcom", title: "The romcom shelf", eyebrow: "Genre collection", description: "Peak shows from a peak watching era—funny, tender, and worth another episode.", coverImageUrl: "/anime/oregairu.jpg", sortOrder: 1, isPublished: true },
-  { id: "drama", slug: "drama", title: "The drama shelf", eyebrow: "Genre collection", description: "Stories with the emotional range to stay with you long after the credits roll.", coverImageUrl: "/anime/kayo.jpg", sortOrder: 2, isPublished: true },
-  { id: "music", slug: "music", title: "The music shelf", eyebrow: "Genre collection", description: "Shows where the soundtrack, performance, and feeling are all part of the story.", coverImageUrl: "/anime/rere.jpg", sortOrder: 3, isPublished: true },
-];
+const fallbackCollections: Collection[] = shelves.map(row => ({...row,id:row.slug,isPublished:true}));
 
-const sourceLists = [["favorites", animeList], ["romcom", romcomList], ["drama", dramaList], ["music", musicList]] as const;
+const localAnime = new Map([...Object.entries(local), ...original.map(({slug,image})=>[slug,image] as const)]);
 
-const fallbackAnime: Anime[] = sourceLists.flatMap(([collectionSlug, list]) =>
-  list.map((item, sortOrder) => ({
-    id: item.id, collectionId: collectionSlug, collectionSlug, slug: canonicalSlug(item.id), title: item.title,
-    cardImageUrl: item.image, detailImageUrl: item.image1, synopsis: item.description, editorNote: item.reason,
-    streamingProviders: "streaming" in item ? item.streaming ?? [] : [], sortOrder, isPublished: item.id !== "dunno",
-  })),
-);
+// The public snapshot keeps the offline catalog in sync with the generated posters.
+const fallbackAnime: Anime[] = catalog.map(row => ({
+  ...row, collectionId:row.collectionSlug, isPublished:true,
+  streamingProviders:row.streamingProviders.filter((name): name is StreamingProvider => name==="netflix" || name==="crunchyroll"),
+}));
 
-export const getLocalArtwork = (slug: string) => fallbackAnime.find((entry) => entry.slug === canonicalSlug(slug))?.cardImageUrl;
+export const getLocalArtwork = (slug: string) => localAnime.get(canonicalSlug(slug));
 
 type ContentContextValue = {
   settings: SiteSettings;
@@ -105,28 +101,23 @@ const mapAnime = (row: Record<string, unknown>, collectionSlug: string): Anime =
 });
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [snapshot] = useState(readSnapshot);
+  const [snapshot] = useState(() => import.meta.env.SSR ? null : readSnapshot());
   const requestId = useRef(0);
   const hasRemote = useRef(false);
-  const [settings, setSettings] = useState(snapshot?.settings ?? fallbackSettings);
-  const [collections, setCollections] = useState(snapshot?.collections ?? fallbackCollections);
-  // Do not flash the old bundled artwork before the saved catalog arrives.
-  const [anime, setAnime] = useState<Anime[]>(isSupabaseConfigured ? snapshot?.anime ?? [] : fallbackAnime);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [settings, setSettings] = useState(fallbackSettings);
+  const [collections, setCollections] = useState(fallbackCollections);
+  const [anime, setAnime] = useState<Anime[]>(fallbackAnime);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!supabase) { setLoading(false); return; }
+    if (!isSupabaseConfigured) { setLoading(false); return; }
     setLoading(true);
     const current = ++requestId.current;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-    const [settingsResult, collectionsResult, animeResult] = await Promise.all([
-      supabase.from("site_settings").select("*").eq("id", true).abortSignal(controller.signal).maybeSingle(),
-      supabase.from("collections").select("*").order("sort_order").abortSignal(controller.signal),
-      supabase.from("anime").select("*").order("sort_order").abortSignal(controller.signal),
-    ]);
+    const [settingsResult, collectionsResult, animeResult] = await readArchive(controller.signal);
     if (current !== requestId.current) return;
     const firstError = settingsResult.error ?? collectionsResult.error ?? animeResult.error;
     if (firstError) throw new Error(firstError.message);
@@ -136,7 +127,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     let nextSettings = fallbackSettings;
     if (settingsResult.data) {
       const row = settingsResult.data;
-      nextSettings = { revision: row.revision, homeTitle: row.home_title, archiveLabel: row.archive_label, aboutTitle: row.about_title, aboutBody: row.about_body, footerText: row.footer_text === "© 2023–2026 · Made for the stories worth revisiting." ? fallbackSettings.footerText : row.footer_text };
+      nextSettings = { revision: Number(row.revision), homeTitle: String(row.home_title), archiveLabel: String(row.archive_label), aboutTitle: String(row.about_title), aboutBody: String(row.about_body), footerText: row.footer_text === "© 2023–2026 · Made for the stories worth revisiting." ? fallbackSettings.footerText : String(row.footer_text) };
     }
     setSettings(nextSettings);
       const slugsByCollectionId = new Map(nextCollections.map((collection) => [collection.id, collection.slug]));
@@ -176,11 +167,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   },[refresh]);
 
+  const visible = (entry: Anime) => entry.isPublished && !entry.deletedAt &&
+    !(entry.slug === "dunno" && entry.title === "Dunno" && entry.cardImageUrl === "/anime/question.webp");
   const value = useMemo<ContentContextValue>(() => ({
     settings, collections, anime, loading, error, refresh,
     getCollection: (slug) => collections.find((collection) => collection.slug === slug && collection.isPublished && !collection.deletedAt),
-    getAnime: (slug) => anime.find((entry) => entry.slug === canonicalSlug(slug) && entry.isPublished && !entry.deletedAt && collections.some((collection) => collection.id === entry.collectionId && collection.isPublished && !collection.deletedAt)),
-    getAnimeForCollection: (slug) => anime.filter((entry) => entry.collectionSlug === slug && entry.isPublished && !entry.deletedAt && collections.some(c => c.id === entry.collectionId && c.isPublished && !c.deletedAt)).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
+    getAnime: (slug) => anime.find((entry) => entry.slug === canonicalSlug(slug) && visible(entry) && collections.some((collection) => collection.id === entry.collectionId && collection.isPublished && !collection.deletedAt)),
+    getAnimeForCollection: (slug) => anime.filter((entry) => entry.collectionSlug === slug && visible(entry) && collections.some(c => c.id === entry.collectionId && c.isPublished && !c.deletedAt)).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
   }), [settings, collections, anime, loading, error, refresh]);
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

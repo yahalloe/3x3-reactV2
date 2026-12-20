@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect } from "react";
 
 export function NotFound() {
-  useEffect(() => { document.title = "Page not found · Yahalloe’s Anime Archive"; }, []);
+  useEffect(() => { document.title = "Page not found · Yahallo’s Anime Archive"; }, []);
   return (
     <main className="page-surface flex min-h-screen flex-col items-center justify-center px-5 text-center">
       <p className="section-label mb-4">Page not found · 404</p>

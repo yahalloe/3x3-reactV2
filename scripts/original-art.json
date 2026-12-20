@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "hyouka",
+    "title": "Hyouka",
+    "image": "/anime/hyouka.jpg"
+  },
+  {
+    "slug": "edgerunner",
+    "title": "Cyberpunk: Edgerunners",
+    "image": "/anime/edgerunner.gif"
+  },
+  {
+    "slug": "frieren",
+    "title": "Frieren: Beyond Journey's End",
+    "image": "/anime/frierenTrio.jpg"
+  },
+  {
+    "slug": "monogatari",
+    "title": "Monogatari Series",
+    "image": "/anime/monogatari.jpg"
+  },
+  {
+    "slug": "suzumiya",
+    "title": "The Melancholy of Haruhi Suzumiya",
+    "image": "/anime/suzumiya.jpg"
+  },
+  {
+    "slug": "made-in-abyss",
+    "title": "Made in Abyss",
+    "image": "/anime/madeInAbyss1.jpg"
+  },
+  {
+    "slug": "hunter-x-hunter",
+    "title": "Hunter x Hunter",
+    "image": "/anime/hunterhunter.avif"
+  },
+  {
+    "slug": "bunny-girl-senpai",
+    "title": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "image": "/anime/bunnyGirl.jpg"
+  },
+  {
+    "slug": "86-eighty-six",
+    "title": "86: Eighty-Six",
+    "image": "/anime/86-eighty-six-lena-shin-4k--78.0_d.jpg"
+  }
+]

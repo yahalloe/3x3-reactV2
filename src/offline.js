@@ -2,7 +2,7 @@ const files = /*FILES*/[];
 const shell = 'yahalloe-shell-'+files.join('-');
 const images = 'yahalloe-images-v1';
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(shell).then(cache=>cache.addAll(['/index.html',...files])));
+  event.waitUntil(caches.open(shell).then(cache=>cache.addAll(['/',...files])));
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('yahalloe-shell-')&&k!==shell).map(k=>caches.delete(k)))));
@@ -10,9 +10,11 @@ self.addEventListener('activate',event=>{
 async function artwork(request){
   const cache=await caches.open(images);
   const hit=await cache.match(request);
+  const immutable = /^\/(anime\/responsive|assets)\//.test(new URL(request.url).pathname);
+  if (hit && immutable) return hit;
   let response;
   try {
-    response=await fetch(request,{cache:'no-cache'});
+    response=await fetch(request,{cache:immutable?'default':'no-cache'});
   } catch(error) {
     if(hit)return hit;
     throw error;
@@ -36,8 +38,8 @@ self.addEventListener('fetch',event=>{
     }
     return;
   }
-  if(r.mode==='navigate' && /^\/(?:$|anime\/|collection\/|collections$|music$|romcom$|drama$|about$)/.test(url.pathname)){
-    event.respondWith(fetch(r).catch(()=>caches.open(shell).then(c=>c.match('/index.html'))));
+  if(r.mode==='navigate' && /^\/(?:$|anime\/|collection\/|collections$|history$|music$|romcom$|drama$|about$)/.test(url.pathname)){
+    event.respondWith(fetch(r).catch(()=>caches.open(shell).then(c=>c.match('/'))));
   }else if(files.includes(url.pathname.slice(1))){
     event.respondWith(caches.open(shell).then(async c=>(await c.match(r))||fetch(r)));
   }else if(r.destination==='image' && /^\/(anime|assets)\//.test(url.pathname)){

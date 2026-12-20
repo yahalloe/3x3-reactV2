@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "favorites",
+    "title": "All-time favorites",
+    "description": "Nine shows I keep returning to—for their stories, their worlds, and the feelings they leave behind.",
+    "eyebrow": "The essential nine",
+    "coverImageUrl": "/anime/hyouka.jpg",
+    "sortOrder": 0
+  },
+  {
+    "slug": "romcom",
+    "title": "The romcom shelf",
+    "description": "Peak shows from a peak watching era—funny, tender, and worth another episode.",
+    "eyebrow": "Genre collection",
+    "coverImageUrl": "/anime/oregairu.jpg",
+    "sortOrder": 1
+  },
+  {
+    "slug": "drama",
+    "title": "The drama shelf",
+    "description": "Stories with the emotional range to stay with you long after the credits roll.",
+    "eyebrow": "Genre collection",
+    "coverImageUrl": "/anime/kayo.jpg",
+    "sortOrder": 2
+  },
+  {
+    "slug": "music",
+    "title": "The music shelf",
+    "description": "Shows where the soundtrack, performance, and feeling are all part of the story.",
+    "eyebrow": "Genre collection",
+    "coverImageUrl": "/anime/rere.jpg",
+    "sortOrder": 3
+  }
+]

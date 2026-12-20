@@ -1,3 +1,4 @@
+import { NoteIdeas } from "../components/admin/NoteIdeas";
 import { PasskeySettings, supportsPasskeys, passkeyError } from "../components/admin/PasskeySettings";
 import {Detail} from "../components/AnimePage";
 import "../styles/studio.css";
@@ -35,7 +36,7 @@ const blankAnime = (collectionId = "", sortOrder = -1): AnimeForm => ({ id: cryp
 const formFromAnime = (entry: Anime): AnimeForm => ({ editorNote: typeof entry.editorNote === "string" ? entry.editorNote : "", revision: entry.revision, id: entry.id, collectionId: entry.collectionId, slug: entry.slug, title: entry.title, cardImageUrl: preferredCover(entry.slug,entry.cardImageUrl,entry.artworkLocked)??entry.cardImageUrl, detailImageUrl: preferredCover(entry.slug,entry.detailImageUrl,entry.artworkLocked)??entry.detailImageUrl, synopsis: entry.synopsis, streamingProviders: entry.streamingProviders, sortOrder: entry.sortOrder, isPublished: entry.isPublished, artworkLocked: entry.artworkLocked ?? false, focalX: entry.focalX ?? 50, focalY: entry.focalY ?? 50 });
 
 export function Admin() {
-  useEffect(() => { document.title = "Studio · yahalloe"; }, []);
+  useEffect(() => { document.title = "Studio · Yahallo"; }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [account, setAccount] = useState<string | null>(null);
@@ -87,7 +88,7 @@ export function Admin() {
 
   if (account !== null) return <AdminWorkspace email={account} />;
   return <AdminShell><Link to="/" className="editor-text-button">← View archive</Link><section className="admin-panel studio-login mx-auto max-w-md">
-    <p className="studio-brand">yahalloe</p><h1>Studio</h1><p className="studio-caption">Sign in to manage your shows and collections.</p>
+    <p className="studio-brand">Yahallo</p><h1>Studio</h1><p className="studio-caption">Sign in to manage your shows and collections.</p>
     {!isSupabaseConfigured ? <p className="text-sm text-zinc-400">Configure Supabase in .env.local and restart the dev server.</p> : checking ? <p role="status">Checking editor access…</p> : <form onSubmit={signIn} className="grid gap-5">
       {supportsPasskeys && <>
         <button type="button" disabled={signingIn} className="admin-button" onClick={()=>void signIn()}>Sign in with passkey</button>
@@ -208,7 +209,7 @@ function AdminWorkspace({ email }: { email: string }) {
   return <AdminShell>
     {publishing&&<p role="status" className="mb-4 text-coral-200">Publishing… Please keep this page open.</p>}
     <div inert={publishing}>
-    <header className="studio-header"><div><Link to="/" className="studio-brand">yahalloe</Link><h1>Studio</h1></div><button type="button" className="editor-secondary-button" disabled={busy||publishing} onClick={() => setSignOutOpen(true)}>Sign out</button></header>
+    <header className="studio-header"><div><Link to="/" className="studio-brand">Yahallo</Link><h1>Studio</h1></div><button type="button" className="editor-secondary-button" disabled={busy||publishing} onClick={() => setSignOutOpen(true)}>Sign out</button></header>
     <nav aria-label="Editor sections" className="studio-tabs">
       {tabs.map((item) => <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} aria-controls={`editor-${item.id}`} disabled={busy} onClick={() => {
         if(item.id==="recovery" && dirty && !draftSaved && tab==="anime"){
@@ -232,6 +233,7 @@ function AdminWorkspace({ email }: { email: string }) {
                 <Field label="Title" value={form.title} onChange={(title) => setForm({ ...form, title })} required={false} />
                 <TextArea label="Synopsis" rows={5} value={form.synopsis} onChange={(synopsis) => setForm({ ...form, synopsis })} />
                 <TextArea label="Your take" rows={4} value={form.editorNote} onChange={(editorNote)=>setForm({...form,editorNote})} />
+                <NoteIdeas slug={form.slug} note={form.editorNote} update={editorNote=>setForm({...form,editorNote})}/>
                 <Field label="URL slug" value={form.slug} onChange={(slug) => setForm({ ...form, slug })} required={false} />
                 <button type="button" className="editor-secondary-button" onClick={() => goToStep("artwork")}>Customize artwork</button>
               </div></div>

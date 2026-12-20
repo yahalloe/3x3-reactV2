@@ -101,7 +101,7 @@ export const animeList: AnimeItem[] = [
     image1: suzumiya,
     description:
       "A high school student unknowingly befriends a godlike girl who can alter reality, leading to endless strange events.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "madeInAbyss1",
@@ -110,7 +110,7 @@ export const animeList: AnimeItem[] = [
     image1: madeInAbyss,
     description:
       "A young girl descends into the mysterious Abyss in search of her mother, uncovering both beauty and horror.",
-    reason: <></>,
+    reason: "",
     streaming: ["netflix"],
   },
   {
@@ -120,7 +120,7 @@ export const animeList: AnimeItem[] = [
     image1: hunter,
     description:
       "A boy embarks on a dangerous journey to become a Hunter and find his missing father.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "bunnyGirl",
@@ -129,7 +129,7 @@ export const animeList: AnimeItem[] = [
     image1: bunnyGirl,
     description:
       "A high schooler encounters strange 'adolescent syndrome' phenomena tied to emotional struggles.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "86",
@@ -138,7 +138,7 @@ export const animeList: AnimeItem[] = [
     image1: eightySix,
     description:
       "A sci-fi war drama exploring discrimination and loss through the eyes of unmanned drone pilots.",
-    reason: <></>,
+    reason: "",
     streaming: ["netflix"],
   },
 ];
@@ -160,7 +160,7 @@ export const others: OtherAnime[] = [
     image1: oregairuOthers,
     description:
       "A collection of the best romantic comedy anime series, each with its own unique take on love and humor.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "drama",
@@ -169,7 +169,7 @@ export const others: OtherAnime[] = [
     image1: kayo,
     description:
       "A collection of the best drama anime series, each with its own unique take on emotional storytelling.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "music",
@@ -178,7 +178,7 @@ export const others: OtherAnime[] = [
     image1: dunno,
     description:
       "A collection of the best music-themed anime series, each with its own unique take on the power of music.",
-    reason: <></>,
+    reason: "",
   },
 ];
 
@@ -190,7 +190,7 @@ export const romcomList: AnimeItem[] = [
     image: oregairu,
     image1: oregairu,
     description: "A high school student navigates the complexities of friendship and romance while forming a service club.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "chuunibyou",
@@ -198,7 +198,7 @@ export const romcomList: AnimeItem[] = [
     image: chuunibyou,
     image1: chuunibyou,
     description: "A high school student with a vivid imagination struggles to cope with reality while navigating love and friendship.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "bokuyaba",
@@ -206,7 +206,7 @@ export const romcomList: AnimeItem[] = [
     image: bokuyaba,
     image1: bokuyaba,
     description: "A high school student with a dark secret navigates the challenges of adolescence and romance.",
-    reason: <></>,
+    reason: "",
     streaming: ["netflix"],
   },
   {
@@ -215,7 +215,7 @@ export const romcomList: AnimeItem[] = [
     image: saekano,
     image1: saekano,
     description: "A high school student forms a doujin circle to create a visual novel, leading to unexpected romantic entanglements.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "tamako",
@@ -223,7 +223,7 @@ export const romcomList: AnimeItem[] = [
     image: tamako,
     image1: tamako,
     description: "A heartwarming story about a girl and her childhood friend navigating love and friendship.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "nisekoi",
@@ -231,7 +231,7 @@ export const romcomList: AnimeItem[] = [
     image: nisekoi,
     image1: nisekoi,
     description: "A romantic comedy about a high school student who becomes entangled in a love triangle with two girls.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "kaguyasama",
@@ -239,7 +239,7 @@ export const romcomList: AnimeItem[] = [
     image: kaguyasama,
     image1: kaguyasama,
     description: "Two high school geniuses engage in a battle of wits to make the other confess their love first.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "goldenTime",
@@ -247,7 +247,7 @@ export const romcomList: AnimeItem[] = [
     image: goldenTime,
     image1: goldenTime,
     description: "A college student with amnesia navigates new relationships and personal growth in Tokyo.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "makeine",
@@ -295,7 +295,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -303,7 +303,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -311,7 +311,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -319,7 +319,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -327,7 +327,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -335,7 +335,7 @@ export const dramaList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
 ];
 
@@ -354,7 +354,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -362,7 +362,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -370,7 +370,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -378,7 +378,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -386,7 +386,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -394,7 +394,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -402,7 +402,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
   {
     id: "dunno",
@@ -410,7 +410,7 @@ export const musicList: AnimeItem[] = [
     image: dunno,
     image1: dunno,
     description: "A small placeholder for future music-focused picks in the collection.",
-    reason: <></>,
+    reason: "",
   },
 ];
 

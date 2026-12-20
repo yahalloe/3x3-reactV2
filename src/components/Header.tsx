@@ -4,7 +4,7 @@ export function Header({ title, description }: { title: string; description?: st
   const { pathname } = useLocation();
   const home = pathname === "/";
   const detail = pathname.startsWith("/anime/");
-  useEffect(() => { document.title = `${title} · Yahalloe’s Anime Archive`; }, [title]);
+  useEffect(() => { document.title = `${title} · Yahallo’s Anime Archive`; }, [title]);
   return <header className={`page-heading ${home ? "page-heading-home" : ""}`}><div className="page-shell">
     <p className="section-label">{home ? "A personal anime archive" : detail ? "Anime · notes & recommendations" : pathname === "/about" ? "Behind the archive" : "Explore the archive"}</p>
     <h1 className={detail ? "detail-title" : ""}>{title}</h1>

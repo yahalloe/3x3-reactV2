@@ -21,7 +21,7 @@ export function Others({ standalone = false }: { standalone?: boolean }) {
             className="group"
           >
             <Link to={collectionPath(collection.slug)} className="collection-card">
-              <SavedArtwork sources={[collection.coverImageUrl]} title={`Cover artwork for ${collection.title}`} lazy className="aspect-[4/3]" />
+              <SavedArtwork sizes="(max-width:700px) 92vw, 350px" sources={[collection.coverImageUrl]} title={`Cover artwork for ${collection.title}`} lazy className="aspect-[4/3]" />
               <div className="p-4"><p className="section-label mb-2">{collection.eyebrow}</p><h2 className="text-xl font-bold text-white">{collection.title}</h2><p className="mt-2 text-sm leading-6 text-zinc-300">{collection.description}</p><span className="mt-4 inline-block text-sm font-semibold text-coral-200">Explore collection <span aria-hidden="true">→</span></span></div>
             </Link>
           </div>

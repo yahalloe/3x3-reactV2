@@ -1,17 +1,20 @@
+import { shelfTitle } from "../lib/shelfTitle";
+import { useEnhanced } from "../lib/useEnhanced";
+import { collectionPath } from "../lib/publicNavigation";
+import { NotFound } from "./NotFound";
 import { Footer } from "../components/Footer";
 import {rememberPosition, savedPosition} from "../lib/archivePosition";
 import {attachFeed, feedPositions} from "../lib/attachFeed";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
-import {Link,useSearchParams} from "react-router-dom";
-import {getLocalArtwork,useContent} from "../content/ContentProvider";
+import {Link,useLocation,useNavigate} from "react-router-dom";
+import {useContent} from "../content/ContentProvider";
 import {boardPositions} from "../lib/adminModel";
-import {SavedArtwork} from "../components/SavedArtwork";
+import {FeedCover} from "../components/FeedCover";
+import {ShelfActions} from "../components/ShelfActions";
 import "../styles/folio.css";
 
-import {preferredCover} from "../lib/covers";
-
 const originalTabs:Record<string,string>={
-  "All-time favorites":"Main", "The romcom shelf":"Romcom",
+  "All-time favorites":"Favorites", "The romcom shelf":"Romcom",
   "The drama shelf":"Drama", "The music shelf":"Music"
 };
 
@@ -30,18 +33,33 @@ function SwipeHint() {
 
 export function Home(){
  const {settings,collections,getAnimeForCollection,loading}=useContent();
- const [params,setParams]=useSearchParams();
+ const homeTitle = /^yahalloe?['’]s 3[x×]3$/i.test(settings.homeTitle) ? "Yahallo’s 3×3" : settings.homeTitle;
+ const {pathname,search}=useLocation();
+ const navigate=useNavigate();
+ const enhanced=useEnhanced();
+ const requested = pathname === "/" ? new URLSearchParams(search).get("shelf") || "favorites" : pathname.split("/").pop();
+
  const shelves=collections.filter(c=>c.isPublished&&!c.deletedAt).sort((a,b)=>a.sortOrder-b.sortOrder);
- const current=shelves.find(c=>c.slug===(params.get("shelf")||"favorites"))||shelves[0];
- // Retain the actual image nodes, including each cover's loaded and fallback state.
- const [visited,setVisited]=useState<Set<string>>(()=>new Set());
+ const current=shelves.find(c=>c.slug===requested) ?? (pathname==="/"?shelves[0]:undefined);
  const active=current?.slug;
  const tabs=useRef<HTMLElement>(null);
  const rail=useRef<HTMLDivElement>(null);
- const [mobile,setMobile]=useState(()=>matchMedia("(max-width:700px)").matches);
- const selectedIndex=shelves.indexOf(current);
+ const [narrow,setMobile]=useState(()=>typeof window!=="undefined" && matchMedia("(max-width:700px)").matches);
+ const mobile=enhanced && narrow;
+ const [compact,setCompact]=useState(()=>{
+   if (import.meta.env.SSR) return false;
+   try { return localStorage.getItem("archive.layout")==="grid"; } catch { return false; }
+ });
+ const grid=mobile && compact;
+ const immersive=mobile && !grid;
+ function switchLayout(){
+   setCompact(!compact);
+   try { localStorage.setItem("archive.layout", compact?"feed":"grid"); } catch { /* Optional preference. */ }
+   window.scrollTo({top:0,behavior:"instant"});
+ }
+ const selectedIndex=current ? shelves.indexOf(current) : -1;
  useLayoutEffect(() => {
-   if (!active || loading) return;
+   if (!enhanced || !active || loading) return;
    const saved = savedPosition();
    const sameShelf = saved?.shelf === active;
    const cover = feedPositions.get(active);
@@ -74,7 +92,7 @@ export function Home(){
      window.removeEventListener("scroll", onScroll);
      window.removeEventListener("pagehide", save);
    };
- }, [active, loading, mobile]);
+ }, [active, loading, mobile, enhanced]);
  useLayoutEffect(()=>{
    const query=matchMedia("(max-width:700px)");
    const update=()=>setMobile(query.matches);
@@ -83,7 +101,11 @@ export function Home(){
  },[]);
  useLayoutEffect(()=>{
    const el=rail.current;
-   if(!mobile || !el || selectedIndex<0)return;
+   if (!immersive) {
+     tabs.current?.querySelectorAll("a").forEach(button => button.style.removeProperty("--strength"));
+     return;
+   }
+   if(!el || selectedIndex<0)return;
    const align=()=>{el.scrollLeft=selectedIndex*el.clientWidth};
    align();
    let width=el.clientWidth;
@@ -92,7 +114,7 @@ export function Home(){
    });
    observer.observe(el);
    const nav=tabs.current!;
-   const buttons=Array.from(nav.querySelectorAll("button"));
+   const buttons=Array.from(nav.querySelectorAll("a"));
    let centers:number[]=[];
    const follow=()=>{
      if(!el.clientWidth || !centers.length)return;
@@ -120,68 +142,82 @@ export function Home(){
      sizes.disconnect();
      el.removeEventListener("scroll",follow);
    };
- },[mobile,selectedIndex,collections]);
+ },[immersive,selectedIndex,collections]);
  useEffect(()=>{
    const el=rail.current;
-   if(!mobile || !el)return;
+   if(!immersive || !el)return;
    let timer=0;
    function sync(){
      if(!el?.clientWidth)return;
      const page=el.scrollLeft/el.clientWidth;
      const shelf=shelves[Math.round(page)];
      if(!shelf || shelf.slug===active || Math.abs(page-Math.round(page))>.01)return;
-     setParams(shelf.slug==="favorites"?{}:{shelf:shelf.slug},{replace:true,preventScrollReset:true});
+     navigate(collectionPath(shelf.slug),{replace:true,preventScrollReset:true});
    }
    const delay=()=>{clearTimeout(timer);timer=window.setTimeout(sync,130)};
    const event="onscrollend" in el?"scrollend":"scroll";
    const handler=event==="scrollend"?sync:delay;
    el.addEventListener(event,handler);
    return ()=>{clearTimeout(timer);el.removeEventListener(event,handler)};
- },[mobile,shelves,active,setParams]);
+ },[immersive,shelves,active,navigate]);
  useEffect(()=>{
-   if(active) setVisited(previous=>previous.has(active)?previous:new Set(previous).add(active));
- },[active]);
- useEffect(()=>{
-   const name = current && current.slug !== "favorites" ? current.title : settings.homeTitle;
-   document.title=name+" · Anime archive";
- },[current,settings.homeTitle]);
+   const name = current && current.slug !== "favorites" ? current.title : homeTitle;
+   if (current) document.title=shelfTitle(current.slug,name);
+ },[current,homeTitle]);
 
- return <><main className="folio">
+ if (!current && !loading && pathname!=="/") return <NotFound/>;
+ if (!current) return <main className="page-shell py-12"><h1>{homeTitle}</h1>
+   <p role="status">{loading?"Loading collections…":"No collections are published yet."}</p>
+ </main>;
+ return <><main className={grid?"folio grid-mode":"folio"}>
+   {mobile && <button type="button" className="layout-toggle" onClick={switchLayout}
+     aria-label={grid?"Switch to immersive view":"Switch to grid view"} title={grid?"Immersive view":"Grid view"}>
+     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+       {grid?<rect x="5" y="2" width="14" height="20" rx="3"/>:
+         Array.from({length:9},(_,i)=><rect key={i} x={2+i%3*7} y={2+Math.floor(i/3)*7} width="5" height="5" rx="1"/>)}
+     </svg>
+   </button>}
    <nav ref={tabs} aria-label="Switch collection">{shelves.map(c=>
-     <button key={c.id} aria-pressed={current===c} onClick={()=>{setParams(c.slug==="favorites"?{}:{shelf:c.slug})}}>
-       <span className="shelf-full">{c.title}</span>
-       <span className="shelf-short">{originalTabs[c.title] ?? c.title}</span>
-     </button>
+     <Link key={c.slug} aria-current={current===c?"page":undefined} to={collectionPath(c.slug)}>
+       {originalTabs[c.title] ?? c.title}
+     </Link>
    )}</nav>
    <div className="gallery">
    <div className="shelf-rail" ref={rail}>
    {shelves.map(shelf=>{
      const selected=shelf.slug===active;
-     if(!mobile && !selected && !visited.has(shelf.slug)) return null;
+     if(!immersive && !selected) return null;
      const {slots,overflow}=boardPositions(getAnimeForCollection(shelf.slug));
      const cards=[...slots,...overflow];
      const count=cards.filter(Boolean).length;
-     return <section ref={attachFeed} key={shelf.slug} data-shelf={shelf.slug} hidden={!mobile && !selected} aria-hidden={!selected} aria-label={shelf.title} className="tiles">
-     <header className="shelf-intro">
-       <div>
-         <h1>{shelf.slug==="favorites" ? settings.homeTitle : shelf.title}</h1>
-         {shelf.description && <p>{shelf.description}</p>}
-         {mobile && selected && !loading && count > 0 && <SwipeHint/>}
-       </div>
-     </header>
-     {cards.map((a,i)=>a?
-       <Link key={a.id} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} aria-label={a.title} data-show={a.slug} viewTransition>
-         <SavedArtwork className="cover" sources={[preferredCover(a.slug,a.cardImageUrl,a.artworkLocked),a.cardImageUrl,a.detailImageUrl,getLocalArtwork(a.slug)]} title={a.title} focalX={a.focalX} focalY={a.focalY} priority={selected && i===0} lazy={!selected || i > 2} transitionName={selected?"art-"+a.slug:undefined}/>
-         <small>{String(i+1).padStart(2,"0")}</small>
-         <span className="feed-position">{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
+     const first=cards.findIndex(Boolean);
+     const tiles = cards.map((a,i)=>a?
+       <Link key={a.slug} tabIndex={selected?undefined:-1} to={"/anime/"+a.slug} data-first={first===i || undefined} data-show={a.slug} viewTransition>
+         {selected && <FeedCover item={a} immersive={immersive} grid={grid} index={i-first}/>}
+         <small title="Grid position, not a ranking"><span className="sr-only">Position </span>{String(i+1).padStart(2,"0")}</small>
+         <span className="feed-position"><span className="sr-only">Position </span>{cards.slice(0,i+1).filter(Boolean).length} / {count}</span>
          <strong>{a.title}</strong>
        </Link> : (
          <div key={i} className={count ? "empty vacant" : "empty"}>
            {loading ? "Loading…" : count
-             ? <span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+             ? <span><span aria-hidden="true">✦</span> Coming soon</span>
              : "To be discovered"}
          </div>
-       ))}
+       ));
+     return <section ref={immersive?attachFeed:undefined} key={shelf.slug} data-shelf={shelf.slug} aria-hidden={!selected} aria-label={shelf.title} className="tiles">
+     <div className="first-screen">
+     <header className="shelf-intro">
+       <div>
+         <h1>{shelf.slug==="favorites" ? homeTitle : shelf.title}</h1>
+         {shelf.description && <p>{shelf.description}</p>}
+         {count<9 && <p className="progress-copy">{count} of 9 selected · Still discovering favorites.</p>}
+         {immersive && selected && !loading && count > 0 && <SwipeHint/>}
+         {selected && <ShelfActions slug={shelf.slug} slots={slots}/>}
+       </div>
+     </header>
+     {tiles.slice(0,first+1)}
+     </div>
+     {tiles.slice(first+1)}
    </section>
    })}
    </div>

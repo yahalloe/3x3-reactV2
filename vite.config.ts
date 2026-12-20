@@ -1,5 +1,7 @@
+import {pathToFileURL} from "node:url";
+import { socialPages } from "./scripts/social";
 import {readFileSync} from "node:fs";
-import { defineConfig, type Connect } from 'vite'
+import { build, defineConfig, type Connect } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -14,6 +16,17 @@ function serveResume(server: { middlewares: Connect.Server }) {
 export default defineConfig({
   plugins: [{ name: "resume", configureServer: serveResume, configurePreviewServer: serveResume }, react(),tailwindcss(),{
     name:"archive-offline",apply:"build",enforce:"post",
+    async writeBundle(options) {
+      if (!options.dir) return;
+      await build({
+        configFile:false, publicDir:false, esbuild:{jsx:"automatic"},
+        build:{ssr:"scripts/render.tsx",outDir:"node_modules/.cache/archive-render",emptyOutDir:true,
+          rollupOptions:{output:{entryFileNames:"render.mjs"}}}
+      });
+      const modulePath = "node_modules/.cache/archive-render/render.mjs";
+      const {render} = await import(pathToFileURL(modulePath).href);
+      await socialPages(options.dir,render);
+    },
     generateBundle(_,bundle){
       const files=Object.keys(bundle).filter(path=>/^assets\/index-.*\.(js|css)$/.test(path));
       const source=readFileSync("src/offline.js","utf8").replace("/*FILES*/[]",JSON.stringify(files));

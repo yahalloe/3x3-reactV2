@@ -1,0 +1,83 @@
+import { prepareVariants } from './variants.mjs';
+const readJson = async file => JSON.parse(await readFile(file,'utf8'));
+let shelves = await readJson('scripts/shelves.json');
+const existing = await readJson('src/lib/posters.json');
+import sharp from 'sharp';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { preferredCover } from '../src/lib/covers.ts';
+
+async function publishedCatalog() {
+  const { VITE_SUPABASE_URL: host, VITE_SUPABASE_PUBLISHABLE_KEY: key } = process.env;
+  if (!host || !key) throw Error("Supply the project URL and publishable key to refresh the catalog");
+  const shelfUrl = new URL('/rest/v1/collections',host);
+  shelfUrl.search = new URLSearchParams({select:'slug,title,description,eyebrow,cover_image_url,sort_order',is_published:'eq.true',deleted_at:'is.null',order:'sort_order.asc'});
+  const result = await fetch(shelfUrl,{headers:{apikey:key},redirect:'error'});
+  if (!result.ok) throw Error("Could not refresh public shelves");
+  shelves = (await result.json()).map(row=>({slug:row.slug,title:row.title,description:row.description??'',eyebrow:row.eyebrow??'',coverImageUrl:row.cover_image_url??'',sortOrder:row.sort_order}));
+  const url = new URL('/rest/v1/anime',host);
+  url.searchParams.set('select','id,slug,title,card_image_url,detail_image_url,editor_note,streaming_providers,synopsis,sort_order,artwork_locked,focal_x,focal_y,collections!inner(slug)');
+  url.searchParams.set('is_published','eq.true');
+  url.searchParams.set('deleted_at','is.null');
+  url.searchParams.set('order','sort_order.asc,slug.asc');
+  const response = await fetch(url, { headers: {apikey:key}, redirect:'error' });
+  if (!response.ok) throw Error('Could not read the public catalog: ' + response.status);
+  const data = await response.json();
+  return data.filter(a=>shelves.some(s=>s.slug===a.collections.slug) && !(a.slug==='dunno' && a.title==='Dunno' && a.card_image_url==='/anime/question.webp'))
+    .map(a=>({id:a.id,slug:a.slug, title:a.title, collectionSlug:a.collections.slug, cardImageUrl:a.card_image_url,
+      synopsis:a.synopsis??'',editorNote:a.editor_note??'',streamingProviders:a.streaming_providers??[],detailImageUrl:a.detail_image_url??'', sortOrder:a.sort_order,
+      artworkLocked:a.artwork_locked, focalX:a.focal_x??50, focalY:a.focal_y??50}));
+}
+const refresh = process.argv.includes('--refresh') || (process.env.VERCEL && process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+if (process.argv.includes('--build') && !refresh) process.exit(0);
+const entries = refresh ? await publishedCatalog() : JSON.parse(await readFile('scripts/published.json','utf8'));
+if (!entries.length) throw Error("Refusing to replace the catalog with an empty list");
+const output = 'public/anime/responsive';
+await mkdir(output, { recursive: true });
+const sources = {};
+async function prepare(item) {
+  if (!/^[a-z0-9-]+$/.test(item.slug)) throw Error("Invalid slug");
+  const url = preferredCover(item.slug,item.cardImageUrl,item.artworkLocked) || item.cardImageUrl;
+  if (existing[url]?.avif && !process.argv.includes('--force')) {
+    sources[url]=existing[url];
+    return;
+  }
+  let data;
+  if (/^\/anime\/[a-zA-Z0-9_ .-]+\.(jpe?g|png|webp|avif|gif)$/.test(url)) {
+    data = await readFile('public' + url);
+  } else {
+    if (!['https://media.kitsu.app','https://cdn.myanimelist.net','https://s4.anilist.co'].includes(new URL(url).origin)) throw Error('Unsupported poster origin');
+    const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(45000)});
+    if (!response.ok) throw Error(url + ' ' + response.status);
+    data = Buffer.from(await response.arrayBuffer());
+  }
+  const base = '/anime/responsive/' + item.slug + '-' + createHash('sha256').update(data).digest('hex').slice(0,8);
+  const widths = [];
+  for (const width of [240,480,800]) {
+    const {data: image,info} = await sharp(data).rotate().resize({width,withoutEnlargement:true})
+      .webp({ quality: 76, effort: 5 }).toBuffer({resolveWithObject:true});
+    if (widths.includes(info.width)) break;
+    widths.push(info.width);
+    await writeFile('public'+base+'-'+info.width+'.webp',image);
+  }
+  const variant = {base,widths};
+  await prepareVariants({variant});
+  sources[url] = variant;
+}
+const originals = await readJson('scripts/original-art.json');
+const artwork = [
+  ...entries,
+  ...originals.filter(({image})=>!image.endsWith('.gif')).map(({slug,image:cardImageUrl})=>({slug:'original-'+slug,cardImageUrl})),
+  ...shelves.filter(s=>s.coverImageUrl).map(s=>({slug:'shelf-'+s.slug,cardImageUrl:s.coverImageUrl})),
+  ...entries.filter(a=>a.detailImageUrl && a.detailImageUrl!==a.cardImageUrl).map(a=>({...a,cardImageUrl:a.detailImageUrl}))
+];
+const unique = [...new Map(artwork.map(item=>[preferredCover(item.slug,item.cardImageUrl,item.artworkLocked)||item.cardImageUrl,item])).values()];
+for(let i=0;i<unique.length;i+=4){
+  await Promise.all(unique.slice(i,i+4).map(async item=>{
+    try { await prepare(item); } catch(error) { console.error(item.slug,error.message);process.exitCode=1; }
+  }));
+}
+if (process.exitCode) throw Error("Posters incomplete. The existing manifest was retained.");
+if (refresh) await writeFile('scripts/shelves.json', JSON.stringify(shelves,null,2)+'\n');
+if (refresh) await writeFile('scripts/published.json', JSON.stringify(entries,null,2)+'\n');
+await writeFile('src/lib/posters.json', JSON.stringify(Object.fromEntries(Object.entries(sources).sort()),null,2)+'\n');

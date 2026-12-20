@@ -48,3 +48,21 @@ Search falls back to Kitsu when Jikan encounters network errors, rate limits, or
 For ambiguous titles or specific seasons, check the slug mappings in [jikan.ts](../src/lib/jikan.ts). Jikan requests are paced 1.1 seconds apart, with bounded retries and a 24-hour browser cache for successful responses.
 
 [prepare-api-artwork.mjs](../scripts/prepare-api-artwork.mjs) matches local covers to Kitsu originals by MyAnimeList ID and prints conditional SQL for review. It never writes to Supabase. The [artwork migration](../supabase/migrations/202609100002_artwork_selection.sql) adds the lock and focal coordinates used by the [poster refresh](../supabase/migrations/202609110001_api_posters.sql).
+
+## Personal notes
+
+Under **Anime → Details → Your take**, expand **Personal notes and soundtrack**. Draft suggestions are optional. Review and personalize them before publishing. A line beginning with `Spoiler: ` creates a disclosure. A line beginning with `Spotify: ` followed by a public Spotify track URL offers a player that loads only on request.
+
+## Responsive artwork and social cards
+
+The live catalog still reads from Supabase. The public fallback, optimized images, and static previews use a checked-in snapshot. After publishing new shows or replacing covers, refresh them from the project root with Node 24 and the public project settings in `.env.local`.
+
+```sh
+node --env-file=.env.local scripts/prepare-posters.mjs --refresh
+npm run build
+node --test tests/*.test.mjs
+```
+
+Review and commit `scripts/published.json`, `src/lib/posters.json`, and `public/anime/responsive/` together. Review obsolete image files when removing a title. The script accepts local posters and Kitsu, MyAnimeList, and AniList artwork. An unknown source keeps using its original URL until optimized. Browser downloads require same-origin or CORS-enabled artwork.
+
+The build writes per-show HTML and social JPEGs to `dist/`. Check a direct anime URL with `npm run preview`. The history comparison uses the September 2026 list in `animeData.tsx` as a fixed baseline.

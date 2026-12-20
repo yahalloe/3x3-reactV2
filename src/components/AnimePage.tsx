@@ -1,3 +1,5 @@
+import {collectionPath} from "../lib/publicNavigation";
+import {knownMalId} from "../lib/jikan";
 import {rememberPosition} from "../lib/archivePosition";
 import {feedPositions} from "../lib/attachFeed";
 import {useDetailSwipe} from "../lib/useDetailSwipe";
@@ -24,7 +26,7 @@ export function AnimePage(){
   const anime=getAnime(id??"");
   useEffect(()=>{
     if(anime){
-      document.title=anime.title+" · yahalloe";
+      document.title=anime.title+" · Yahallo";
       feedPositions.set(anime.collectionSlug, anime.slug);
       if (!loading) rememberPosition(anime.collectionSlug, { lastAnime: anime.slug, cover: anime.slug });
     }
@@ -34,7 +36,7 @@ export function AnimePage(){
   const swipe=useDetailSwipe(list[index-1]?.slug,list[index+1]?.slug);
   if(!anime) return loading?<PageSkeleton/>:<NotFound/>;
   const collection=getCollection(anime.collectionSlug);
-  const parent=anime.collectionSlug==="favorites"?"/":"/?shelf="+encodeURIComponent(anime.collectionSlug);
+  const parent=collectionPath(anime.collectionSlug);
   return <>
     <main className="entry">
       <div className="detail-track" {...swipe}>
@@ -51,7 +53,7 @@ export function AnimePage(){
         if (!item) return null;
         const next = step === 1;
         return <Link key={item.id} replace to={"/anime/" + item.slug} rel={next ? "next" : "prev"}>
-          <SavedArtwork className="pager-cover" title="" lazy
+          <SavedArtwork className="pager-cover" sizes="54px" title="" lazy
             sources={detailSources(item)}
             focalX={item.focalX} focalY={item.focalY}/>
           <span>
@@ -75,6 +77,7 @@ export function Detail({anime,offset,parent,title,position,count}:{
     top: "var(--preview-top,0px)",
     width: "100%",
   } : undefined;
+  const mal = knownMalId(anime.slug);
   return <article aria-hidden={offset!==0} inert={offset!==0} style={previewStyle}>
         <div className="entry-art" onLoadCapture={event => {
           // Tint the background only after the actual cover (including a fallback) loads.
@@ -82,7 +85,7 @@ export function Detail({anime,offset,parent,title,position,count}:{
             event.currentTarget.style.setProperty("--art", "url(" + JSON.stringify(event.target.currentSrc) + ")");
           }
         }}>
-          <SavedArtwork className="entry-image" priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
+          <SavedArtwork className="entry-image" sizes="(max-width:700px) 100vw, 400px" lazy={offset!==0} priority={offset===0} transitionName={offset===0?"art-"+anime.slug:undefined} title={anime.title}
             sources={detailSources(anime)}
             focalX={anime.focalX} focalY={anime.focalY}/>
           <Link viewTransition to={parent} className="entry-back" aria-label="Back to collection">
@@ -113,6 +116,7 @@ export function Detail({anime,offset,parent,title,position,count}:{
               </a>
             })}
           </div></section>}
+          {mal && <a className="text-link mt-6" href={"https://myanimelist.net/anime/"+mal} target="_blank" rel="noreferrer">MyAnimeList ↗</a>}
         </div>
       </article>;
 }

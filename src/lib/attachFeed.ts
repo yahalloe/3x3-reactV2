@@ -22,7 +22,8 @@ export const attachFeed: RefCallback<HTMLElement> = el => {
     if (!slug) return;
     const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-show]"));
     const card = cards.find(item => item.dataset.show === slug);
-    if (card) el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    if (card?.dataset.first) el.scrollTop = 0;
+    else if (card) el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top;
   }
 
   function remember() {

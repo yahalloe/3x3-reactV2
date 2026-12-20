@@ -12,6 +12,7 @@ function slug(value: unknown) {
 }
 
 function read(): Position | undefined {
+  if (import.meta.env?.SSR) return;
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null");
     const shelf = slug(data?.shelf);
