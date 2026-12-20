@@ -7,6 +7,7 @@ const messages = {
   queued: "Rebuild queued. Static pages and link previews update after deployment.",
   local: "Saved locally. This preview never deploys.",
   setup: "Saved. Automatic rebuilds need a production deploy hook.",
+  delayed: "Saved. Vercel may already be rebuilding. Check Deployments before retrying.",
   failed: "Saved, but a rebuild couldn’t be confirmed. Static pages may be out of date.",
 };
 
@@ -24,21 +25,23 @@ export function usePublicationStatus() {
       const result = await fetch("/api/rebuild", {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
-        signal: AbortSignal.timeout(14000),
+        // Allow for both upstream calls (8s + 40s) and network latency.
+        signal: AbortSignal.timeout(55_000),
         redirect: "error",
         keepalive: true,
       });
       if (result.status === 503) setStatus("setup");
+      else if (result.status === 504) setStatus("delayed");
       else if (result.status === 202 && (await result.json()).queued) setStatus("queued");
       else setStatus("failed");
-    } catch {
-      setStatus("failed");
+    } catch (error) {
+      setStatus(error instanceof Error && error.name === "TimeoutError" ? "delayed" : "failed");
     }
   }
   const banner = status !== "idle" && (
     <div className="build-status" role="status">
       {messages[status]}
-      {(status === "failed" || status === "setup") && (
+      {(status === "failed" || status === "setup" || status === "delayed") && (
         <button type="button" className="editor-text-button" onClick={rebuild}>
           Retry rebuild
         </button>

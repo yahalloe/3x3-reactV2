@@ -66,3 +66,42 @@ test("only a verified editor on production may enqueue a rebuild", async (t) => 
   fail = false;
   assert.equal(await status(), 202, "retrying the rebuild does not require a new publication");
 });
+
+test("a slow Vercel confirmation queues once and a real timeout stays unconfirmed", async (t) => {
+  const hook = "https://example.invalid/slow";
+  const original = process.env;
+  t.after(() => { process.env = original; });
+  process.env = {
+    ...process.env, VERCEL_ENV: "production", VITE_SUPABASE_URL: "https://db.invalid",
+    VITE_SUPABASE_PUBLISHABLE_KEY: "public", ARCHIVE_DEPLOY_HOOK: hook,
+  };
+  let latency = 7_200;
+  let posts = 0;
+  const deadlines = new Map();
+  t.mock.method(AbortSignal, "timeout", ms => {
+    const controller = new AbortController();
+    deadlines.set(controller.signal, { ms, controller });
+    return controller.signal;
+  });
+  t.mock.method(globalThis, "fetch", async (url, { signal }) => {
+    if (String(url) !== hook) return Response.json(true);
+    posts++;
+    const { ms, controller } = deadlines.get(signal);
+    if (latency >= ms) controller.abort(new DOMException("Timed out", "TimeoutError"));
+    signal.throwIfAborted();
+    return Response.json({ job: { id: "slow", state: "PENDING" } });
+  });
+  const request = {method:"POST", headers:{authorization:"Bearer editor"}};
+  const response = {
+    setHeader() {}, status(code) { this.code = code; return this; },
+    end() {}, json(body) { this.body = body; }
+  };
+  await rebuild(request, response);
+  assert.equal(response.code, 202);
+  assert.deepEqual(response.body, { queued:true });
+  assert.equal(posts, 1);
+  latency = 60_000;
+  await rebuild(request, response);
+  assert.equal(response.code, 504);
+  assert.equal(posts, 2, "no automatic retry on uncertain delivery");
+});

@@ -20,19 +20,27 @@ export default async function rebuild(req, res) {
       method: "POST",
       headers: { authorization, apikey: key, "Content-Type": "application/json" },
       body: "{}",
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(8_000),
       redirect: "error",
     });
     if (!check.ok || (await check.json()) !== true) return res.status(403).end();
+  } catch {
+    return res.status(502).end();
+  }
+  // Hook acceptance can take longer than six seconds. Never auto-retry a
+  // timed-out POST, as Vercel may already have scheduled the deployment.
+  const signal = AbortSignal.timeout(40_000);
+  try {
     const job = await fetch(hook, {
       method: "POST",
-      signal: AbortSignal.timeout(6000),
+      signal,
       redirect: "error",
     });
     if (!job.ok || !(await job.json()).job?.id) return res.status(502).end();
     return res.status(202).json({ queued: true });
-  } catch {
+  } catch (error) {
     // Fetch errors may contain the secret URL.
+    if (signal.aborted || error?.name === "TimeoutError") return res.status(504).end();
     return res.status(502).end();
   }
 }
