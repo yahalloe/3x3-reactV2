@@ -11,6 +11,7 @@ export function Footer() {
         {archiveLinks.filter(({ url }) => url !== "/resume").map(({ url, label }) => (
           <a key={url} href={url} target="_blank" rel="noreferrer">{label}</a>
         ))}
+        <a href="/admin">Editor</a>
       </nav>
     </footer>
   );
