@@ -28,8 +28,20 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "resume.yahallo.me" }],
+      "destination": "/resume/Lexuzh_Herrera_Resume.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/resume",
+      "destination": "/resume/Lexuzh_Herrera_Resume.pdf",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/resume", "destination": "/resume/index.html" },
     { "source": "/anime/:slug", "destination": "/shell" },
     { "source": "/collection/:slug", "destination": "/shell" }
   ]
