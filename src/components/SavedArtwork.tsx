@@ -5,7 +5,7 @@ import { ArtworkPlaceholder } from "./ArtworkPlaceholder";
 type Props = {
   sizes?: string; transitionName?: string; sources: (string | null | undefined)[];
   title: string; fit?: "cover" | "contain"; focalX?: number; focalY?: number;
-  priority?: boolean; lazy?: boolean; className?: string; deferMobile?: boolean;
+  priority?: boolean; lazy?: boolean; className?: string;
 };
 
 export function SavedArtwork(props: Props) {
@@ -14,7 +14,7 @@ export function SavedArtwork(props: Props) {
 }
 
 function ArtworkImage({ sizes, transitionName, sources, title, fit = "cover", focalX = 50, focalY = 50,
-  priority = false, lazy = false, className = "aspect-square", deferMobile }: Props) {
+  priority = false, lazy = false, className = "aspect-square" }: Props) {
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState<string>();
   const [failedVariant, setFailedVariant] = useState<string>();
@@ -51,9 +51,8 @@ function ArtworkImage({ sizes, transitionName, sources, title, fit = "cover", fo
     style={poster?.blur && loaded !== source ? {backgroundImage:'url('+poster.blur+')',backgroundSize:'cover'} : undefined}>
     {!source && <ArtworkPlaceholder loading={false} className="h-full w-full" />}
     {source && <picture>
-      {deferMobile && <source media="(max-width:700px) and (scripting: enabled)" srcSet={poster?.blur || "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}/>}
       {avif && skipAvif !== source && <source type="image/avif" srcSet={avif} sizes={sizes}/>}
-      <img ref={image} srcSet={poster?.srcSet} sizes={poster ? sizes : undefined} src={webp ?? source}
+      <img ref={image} width={poster?.width} height={poster?.height} srcSet={poster?.srcSet} sizes={poster ? sizes : undefined} src={webp ?? source}
         alt={title} decoding="async" loading={lazy ? "lazy" : "eager"} fetchPriority={priority ? "high" : "auto"}
         style={{viewTransitionName:transitionName, objectPosition: `${focalX}% ${focalY}%`}}
         className={`absolute inset-0 h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"} opacity-100`}/>

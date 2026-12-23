@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,8 +7,6 @@ test('public grid has no provider lookup or image-comparison dependency', () => 
   const grid = readFileSync(new URL("../src/components/FeedCover.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(grid, /useJikanAnime|useArtworkSource|getJikan|artworkGallery/);
   assert.match(grid, /SavedArtwork/);
-  assert.match(grid, /priority=\{index === 0\}/);
-  assert.match(grid, /lazy=\{!immersive && index >= 2\}/);
 });
 
 test('detail images do not wait for optional synopsis requests', () => {
@@ -31,6 +30,9 @@ test('responsive posters cover every published show and keep the image budget', 
       const bytes = read('public' + poster.base + '-' + width + '.webp');
       assert.equal(bytes.toString('ascii',8,12), 'WEBP');
       if (width === poster.widths.at(-1)) {
+        const metadata = await sharp(bytes).metadata();
+        assert.equal(metadata.height, poster.height);
+        assert.equal(metadata.width, width);
         totals[show.collectionSlug] = (totals[show.collectionSlug] || 0) + bytes.length;
       }
     }

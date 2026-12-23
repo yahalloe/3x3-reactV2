@@ -169,8 +169,8 @@ export function Home() {
                 <Link to={"/anime/" + a.slug} data-show={a.slug}>
                   <FeedCover
                     item={a}
-                    immersive={false}
-                    grid={false}
+                    count={items.length}
+                    compact={compact}
                     index={i}
                   />
                   <span className="name">{a.title}</span>

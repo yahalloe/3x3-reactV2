@@ -3,7 +3,8 @@ import catalog from "../../scripts/published.json";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import original from "../../scripts/original-art.json";
 import local from "../lib/local-art.json";
-import { configured as isSupabaseConfigured, readArchive } from "../lib/archiveData";
+import { afterFirstLoad } from "../lib/initialRefresh";
+import { needsEditor, configured as isSupabaseConfigured, readArchive } from "../lib/archiveData";
 import shelves from "../../scripts/shelves.json";
 import { readSnapshot, saveSnapshot } from "../lib/contentCache";
 import { canonicalSlug } from "../lib/publicNavigation";
@@ -140,7 +141,17 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     } finally { clearTimeout(timeout); if (current === requestId.current) setLoading(false); }
   }, [snapshot]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    if (location.pathname !== "/" || needsEditor()) {
+      void refresh();
+      return;
+    }
+    return afterFirstLoad(() => {
+      // A publish notification or manual refresh may already have won the race.
+      if (requestId.current === 0) void refresh();
+    });
+  }, [refresh]);
 
   useEffect(() => {
     // Re-read published rows instead of accepting content from another tab.

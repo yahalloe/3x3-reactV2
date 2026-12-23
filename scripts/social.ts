@@ -15,6 +15,13 @@ import { collectionPath } from "../src/lib/publicNavigation";
 // Social crawlers need static HTML. Keep the same SPA entry for human visitors.
 export async function socialPages(dir: string, render:(path:string)=>string) {
   const template = await readFile(join(dir,"index.html"), "utf8");
+  // Keep the first board self-contained. Other routes share the cacheable stylesheet.
+  const sheet = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
+  if (!sheet) throw Error("Missing public stylesheet");
+  const css = await readFile(join(dir, sheet[1]), "utf8");
+  const home = template.replace(sheet[0], () => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dm-sans.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces.woff2">
+    <style>${css}</style>`);
   const social = join(dir,"social");
   await mkdir(social, {recursive:true});
   const paths = new Set<string>();
@@ -24,7 +31,7 @@ export async function socialPages(dir: string, render:(path:string)=>string) {
     if (paths.has(path)) throw Error("Duplicate path "+path);
     paths.add(path);
     const resume = path==="/resume";
-    const source = resume ? await readFile(join(dir,"resume/index.html"),"utf8") : template;
+    const source = resume ? await readFile(join(dir,"resume/index.html"),"utf8") : path === "/" ? home : template;
     const schema = pageMetadata(path);
     if (!schema) throw Error("Missing metadata for "+path);
     const url = schema.url;

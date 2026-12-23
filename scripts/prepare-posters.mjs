@@ -90,4 +90,7 @@ if (process.exitCode) throw Error("Posters incomplete. The existing manifest was
 if (refresh) await writeFile('scripts/settings.json', JSON.stringify(settings,null,2)+'\n');
 if (refresh) await writeFile('scripts/shelves.json', JSON.stringify(shelves,null,2)+'\n');
 if (refresh) await writeFile('scripts/published.json', JSON.stringify(entries,null,2)+'\n');
+for (const poster of Object.values(sources)) {
+  poster.height ??= (await sharp('public' + poster.base + '-' + poster.widths.at(-1) + '.webp').metadata()).height;
+}
 await writeFile('src/lib/posters.json', JSON.stringify(Object.fromEntries(Object.entries(sources).sort()),null,2)+'\n');

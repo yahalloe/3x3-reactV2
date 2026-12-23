@@ -28,8 +28,16 @@ export default defineConfig({
       await socialPages(options.dir,render);
     },
     generateBundle(_,bundle){
-      const files=Object.keys(bundle).filter(path=>/^assets\/index-.*\.(js|css)$/.test(path));
-      const source=readFileSync("src/offline.js","utf8").replace("/*FILES*/[]",JSON.stringify(files));
+      const files = new Set<string>();
+      function include(path: string) {
+        const asset = bundle[path];
+        if (!asset || files.has(path)) return;
+        files.add(path);
+        if (asset.type === "chunk") asset.imports.forEach(include);
+      }
+      // Preserve offline navigation and sharing after splitting public chunks.
+      Object.keys(bundle).filter(path=>/^assets\/(index|AnimePage|exportImage)-.*\.(js|css)$/.test(path)).forEach(include);
+      const source=readFileSync("src/offline.js","utf8").replace("/*FILES*/[]",JSON.stringify([...files]));
       this.emitFile({type:"asset",fileName:"sw.js",source});
     }
   }],

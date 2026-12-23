@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { lazy, Suspense } from "react";
 import { useLocation, Route, Routes } from "react-router-dom";
 import { Home } from "./pages/Home";
-import { AnimePage } from "./components/AnimePage";
+const Detail = lazy(() => import("./components/AnimePage").then(({ AnimePage }) => ({ default: AnimePage })));
 import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
 
@@ -18,7 +18,7 @@ import { Collections } from "./pages/Collections";
 
 const Admin = lazy(() => import("./pages/Admin").then((module) => ({ default: module.Admin })));
 
-function App() {
+function App({ AnimePage = Detail }: { AnimePage?: React.ComponentType } = {}) {
   usePageMetadata();
   const admin = useLocation().pathname.startsWith("/admin");
   useEffect(() => {
@@ -44,7 +44,7 @@ function App() {
       <Routes>
         {["/", "/romcom", "/drama", "/music", "/collection/:slug"].map(path =>
           <Route key={path} path={path} element={<Home />} />)}
-        <Route path="/anime/:id" element={<AnimePage />} />
+        <Route path="/anime/:id" element={<Suspense fallback={<PageSkeleton />}><AnimePage /></Suspense>} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/admin" element={<Suspense fallback={<PageSkeleton />}><Admin /></Suspense>} />
 

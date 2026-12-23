@@ -19,7 +19,7 @@ export function Collections() {
           {collections
             .filter((c) => c.isPublished && !c.deletedAt)
             .sort((a, b) => a.sortOrder - b.sortOrder)
-            .map((c) => {
+            .map((c, shelfIndex) => {
               const items = getAnimeForCollection(c.slug);
               return (
                 <Link key={c.slug} to={collectionPath(c.slug)}>
@@ -28,9 +28,8 @@ export function Collections() {
                       <FeedCover
                         key={item.slug}
                         item={item}
-                        index={index}
-                        grid={false}
-                        immersive={false}
+                        index={3 * shelfIndex + index}
+                        count={Math.min(items.length, 3)}
                       />
                     ))}
                   </div>

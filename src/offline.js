@@ -41,7 +41,7 @@ self.addEventListener('fetch',event=>{
   if(r.mode==='navigate' && /^\/(?:$|anime\/|collection\/|collections$|history$|music$|romcom$|drama$|about$)/.test(url.pathname)){
     event.respondWith(fetch(r).catch(()=>caches.open(shell).then(c=>c.match('/'))));
   }else if(files.includes(url.pathname.slice(1))){
-    event.respondWith(caches.open(shell).then(async c=>(await c.match(r))||fetch(r)));
+    event.respondWith(caches.open(shell).then(async c=>(await c.match(url.pathname))||fetch(r)));
   }else if(r.destination==='image' && /^\/(anime|assets)\//.test(url.pathname)){
     event.respondWith(artwork(r));
   }
