@@ -203,6 +203,8 @@ Supabase’s access rules let visitors read only published content. Only people 
 
 The two browser tests need Chromium. Install it once with `npx playwright install chromium`. No test touches the real site or its content.
 
+GitHub runs lint, the build and all of these tests on every pull request and every change to `main`. The steps are in [`checks.yml`](.github/workflows/checks.yml).
+
 ## Put it online
 
 The live site updates by itself each time a change is merged into `main`. Pull requests get their own preview address on Vercel.

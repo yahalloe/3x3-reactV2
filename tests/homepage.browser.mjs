@@ -1,4 +1,4 @@
-/* global window, document, getComputedStyle, requestAnimationFrame, MutationObserver */
+/* global window, document, getComputedStyle, requestAnimationFrame, MutationObserver, localStorage */
 // Run after npm run build. Exercise the prerender and production chunk boundaries.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

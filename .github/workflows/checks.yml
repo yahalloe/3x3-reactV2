@@ -1,0 +1,59 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run in progress. Runs on main always finish.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            run: npm run lint
+          - name: Unit and database tests
+            run: node --test tests/*.test.mjs
+          - name: Build and public site
+            run: npm run build && node --test tests/homepage.browser.mjs
+            browser: true
+          - name: Editor and touch gestures
+            run: npm run test:studio
+            browser: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # Vercel also installs from bun.lock, so the tests use the versions that ship.
+      - run: bun install --frozen-lockfile
+      - name: Install Chromium
+        if: matrix.browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - run: ${{ matrix.run }}
+
+  # One stable name to require in GitHub or Vercel.
+  passed:
+    name: All checks passed
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success
