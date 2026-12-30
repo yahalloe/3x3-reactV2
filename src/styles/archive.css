@@ -208,11 +208,11 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 .grid img[style*="50% 50%"] { object-position: 50% var(--y, 50%) !important }
 .grid [href$="/hyouka"] { --y: 60% }
 .grid [href$="/edgerunner"] { --y: 42% }
-.grid [href$="/frieren"] { --y: 44% }
+.grid [href$="/frieren"] { --y: 50% }
 .grid [href$="/monogatari"] { --y: 8% }
 .grid [href$="/suzumiya"] { --y: 17% }
 .grid [href$="/made-in-abyss"] { --y: 41% }
-.grid [href$="/hunter-x-hunter"] { --y: 27% }
+.grid [href$="/hunter-x-hunter"] { --y: 22% }
 .grid [href$="/86-eighty-six"] { --y: 28% }
 .grid [href$="/oregairu"] { --y: 0% }
 .grid [href$="/chuunibyou"] { --y: 6% }
