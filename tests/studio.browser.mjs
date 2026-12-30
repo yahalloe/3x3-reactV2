@@ -97,45 +97,42 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
   }
 });
 
-test("touch flings on text and posters leave show text unchanged until the snap, including wraparound", async (t) => {
+test("the text and counter change with the dots while a finger is still down, including wraparound", async (t) => {
   const page = await phone(t);
   await page.goto(url + "/anime/hyouka");
-  await page.locator(".rail").waitFor();
-  await page.waitForFunction(() => document.querySelector(".rail").scrollLeft > 0);
+  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
   const client = await page.context().newCDPSession(page);
+  const read = () => page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const widths = [...document.querySelectorAll(".dots button")]
+        .map(dot => parseFloat(window.getComputedStyle(dot, "::before").width));
+      const widest = widths.indexOf(Math.max(...widths));
+      resolve({
+        title: document.querySelector("article h1").textContent,
+        dot: document.querySelectorAll(".dots button")[widest].title,
+        position: document.querySelector(".position").textContent.trim(),
+        expected: widest + 1 + " / " + widths.length,
+      });
+    }));
+  }));
   const swipe = async (selector, dir, slug, title) => {
     const rect = await page.locator(selector).boundingBox();
     const y = rect.y + Math.min(60, rect.height / 2);
-    await page.evaluate(() => {
-      const rail = document.querySelector(".rail");
-      const title = document.querySelector("article h1").textContent;
-      window.early = false;
-      const run = (window.run = Symbol());
-      function check() {
-        if (window.run !== run) return;
-        if (rail.classList.contains("gliding") && document.querySelector("article h1").textContent !== title)
-          window.early = true;
-        requestAnimationFrame(check);
-      }
-      check();
-    });
+    const from = page.url();
     for (let i = 0; i <= 14; i++) {
       await client.send("Input.dispatchTouchEvent", {
         type: i ? "touchMove" : "touchStart",
         touchPoints: [{ x: 195 + dir * (90 - i * 13), y }],
       });
-      await page.waitForTimeout(16);
+      const now = await read();
+      assert.equal(now.title, now.dot, "the title matches the widest dot");
+      assert.equal(now.position, now.expected, "the counter matches the widest dot");
     }
+    assert.equal((await read()).title, title, "the text changed before release");
+    assert.equal(page.url(), from, "the address waits for the swipe to settle");
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.waitForURL(url + "/anime/" + slug);
     await page.getByRole("heading", { name: title, exact: true }).waitFor();
-    assert.equal(
-      await page.evaluate(() => {
-        window.run = null;
-        return window.early;
-      }),
-      false,
-    );
   };
   await swipe("article", 1, "edgerunner", "Cyberpunk: Edgerunners");
   await swipe(".rail", -1, "hyouka", "Hyouka");
@@ -385,12 +382,12 @@ test("the dot follows the finger during a swipe, before it is released", async t
     type,
     touchPoints: type === "touchEnd" ? [] : [{x: box.x + box.width / 2 + dx, y: box.y + box.height / 2}],
   });
-  const read = () => page.evaluate(() => new Promise(resolve => {
+  const current = () => page.locator(".dots button").evaluateAll(dots => dots.findIndex(dot => dot.hasAttribute("aria-current")));
+  const read = home => page.evaluate(home => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const el = document.querySelector(".rail");
       const [first, second] = el.querySelectorAll(".frame");
       const buttons = [...document.querySelectorAll(".dots button")];
-      const home = buttons.findIndex(dot => dot.hasAttribute("aria-current"));
       const widths = buttons.map(dot => parseFloat(window.getComputedStyle(dot, "::before").width));
       resolve({
         moved: el.scrollLeft / (second.offsetLeft - first.offsetLeft),
@@ -399,14 +396,15 @@ test("the dot follows the finger during a swipe, before it is released", async t
         before: widths.at(home - 1),
       });
     }));
-  }));
-  const start = await read();
+  }), home);
+  const home = await current();
+  const start = await read(home);
   assert.deepEqual([start.from, start.to, start.before], [21, 7, 7]);
   await touch("touchStart", 0);
   await touch("touchMove", -20);
   for (const dx of [-80, -160]) {
     await touch("touchMove", dx);
-    const now = await read();
+    const now = await read(home);
     const share = now.moved - start.moved;
     assert.ok(share > 0.1, "the poster moves with the finger");
     assert.ok(Math.abs(now.to - 7 - 14 * share) < 0.2, "the next dot grows with the poster");
@@ -416,7 +414,7 @@ test("the dot follows the finger during a swipe, before it is released", async t
   await touch("touchEnd");
   await page.waitForURL(url + "/anime/hyouka");
   await page.waitForTimeout(180);
-  const end = await read();
+  const end = await read(await current());
   assert.deepEqual([end.from, end.to, end.before], [21, 7, 7]);
 });
 

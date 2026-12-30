@@ -81,8 +81,8 @@ export function useCarousel(
     function paintRail() {
       paintDots();
       // Skip passing titles on long dot jumps. Commit the URL only at rest.
-      // Touch updates the article only through settle() and the route change.
-      if (items.length > 1 && !coarse.matches && !touch?.locked) {
+      // The article switches with the dots, as the next poster passes halfway.
+      if (items.length > 1) {
         const closest = nearest();
         const next = (closest + items.length) % items.length;
         if (next !== displayed && (target === null || closest === target)) {
@@ -281,17 +281,18 @@ export function useCarousel(
     // Let the browser own vertical movement and zoom. Horizontal gestures on
     // both the poster and the article share one destination and animation.
     function finishTouch(dx: number) {
-      const gesture = touch;
+      const ended = touch;
       touch = null;
-      if (!gesture) return;
-      if (!gesture.locked) {
+      if (!ended) return;
+      if (!ended.locked) {
         if (!gliding && target !== null) settle();
         return;
       }
       const direction = Math.abs(dx) >= 36 ? Math.sign(dx) : 0;
-      moveTo(gesture.start + direction, 0);
+      moveTo(ended.start + direction, 0);
       rail.classList.remove("dragging");
     }
+    let gesture = new AbortController();
     detail.addEventListener("touchstart", event => {
       if (event.touches.length !== 1) {
         finishTouch(0);
@@ -301,9 +302,17 @@ export function useCarousel(
           event.target.closest("a, .dots, #read-more, summary, button:not(.previous,.next)")) return;
       const finger = event.touches[0];
       touch = { x: finger.clientX, y: finger.clientY, start: index, left: 0, locked: false };
+      // Changing shows replaces the article, and touch events on a removed
+      // element no longer bubble here. Listen on the touched element itself.
+      gesture.abort();
+      gesture = new AbortController();
+      const options = { signal: gesture.signal, passive: true };
+      event.target.addEventListener("touchmove", onTouchMove as EventListener, options);
+      event.target.addEventListener("touchcancel", () => finishTouch(0), options);
+      event.target.addEventListener("touchend", onTouchEnd as EventListener, { ...options, passive: false });
     }, { signal, passive: true });
 
-    detail.addEventListener("touchmove", event => {
+    function onTouchMove(event: TouchEvent) {
       if (!touch || event.touches.length !== 1) return;
       const dx = touch.x - event.touches[0].clientX;
       const dy = touch.y - event.touches[0].clientY;
@@ -328,10 +337,9 @@ export function useCarousel(
       const min = railPosition(touch.start - 1);
       const max = railPosition(touch.start + 1);
       rail.scrollLeft = Math.max(min, Math.min(max, touch.left + dx));
-    }, { signal, passive: true });
+    }
 
-    detail.addEventListener("touchcancel", () => finishTouch(0), { signal });
-    detail.addEventListener("touchend", event => {
+    function onTouchEnd(event: TouchEvent) {
       if (!touch) return;
       // Browsers can suppress the second synthetic click of a double tap.
       const arrow = event.target instanceof Element && event.target.closest(".previous,.next");
@@ -344,7 +352,7 @@ export function useCarousel(
       // A swipe beginning on an arrow must not also produce a button click.
       if (touch.locked && event.cancelable) event.preventDefault();
       finishTouch(touch.x - event.changedTouches[0].clientX);
-    }, { signal, passive: false });
+    }
 
     // Mouse and trackpad scrolling stay independent of touch gestures.
     rail.addEventListener(
@@ -408,6 +416,7 @@ export function useCarousel(
     paintRail();
     return () => {
       controller.abort();
+      gesture.abort();
       stopGlide();
       observer.disconnect();
       clearTimeout(settleTimer);
