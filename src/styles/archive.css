@@ -364,7 +364,8 @@ dialog .actions > .main-action:is(*, :hover) { color: var(--paper); background: 
 }
 .dots button:hover::before { background: var(--paint); opacity: 1 }
 .show-text { --title: clamp(34px, 3.7vw, 54px); --leading: 1.04; container-type: inline-size; align-self: start; padding-block: clamp(12px, 3vw, 48px) 48px }
-/* Shuffle hides the text until the carousel slows down onto a show. */
+/* Shuffle fades in a moving carousel, and hides the text until it slows down onto a show. */
+#show.spinning .carousel { animation: show-details .15s ease-out }
 #show.spinning :is(.show-text, .position) { opacity: 0; pointer-events: none; animation: none }
 @media (prefers-reduced-motion: no-preference) {
   .show-text { animation: show-details 160ms ease-out }

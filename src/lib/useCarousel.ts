@@ -1,26 +1,12 @@
 import { useState, useRef, useLayoutEffect, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
-import { posterMoved } from "./posterTransition";
+import { SPIN_POSTERS, SPIN_SECONDS, spun } from "./spin";
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 const STIFFNESS = 14;
-
-// Shuffle runs through at least this many posters, over this many seconds.
-const SPIN_POSTERS = 12;
-const SPIN_SECONDS = 2.6;
-
-// How far a spin has come: a quick start, then a long slowdown onto the show.
-function spun(time: number) {
-  const start = 0.12;
-  const total = start / 2 + (1 - start) / 3;
-  if (time >= 1) return 1;
-  if (time < start) return (time * time) / (2 * start) / total;
-  const left = (1 - time) / (1 - start);
-  return 1 - ((1 - start) / 3) * left ** 3 / total;
-}
 
 // Both neighbors and the posters beyond them need their own element, so short
 // collections repeat.
@@ -188,25 +174,18 @@ export function useCarousel(
       schedule();
     }
 
-    // Shuffle opens one show and spins on to another.
+    // Shuffle opens the page with the carousel already spinning.
     let spinning = false;
     function startSpin(to: number) {
       const distance = mod(to - position, count);
-      const laps = Math.ceil((SPIN_POSTERS - distance) / count);
-      target = position + distance + Math.max(0, laps) * count;
+      target = position + distance + Math.ceil((SPIN_POSTERS - distance) / count) * count;
       glide = { from: position, to: target, velocity: 0, startedAt: performance.now(), spin: true };
-      rail.classList.add("gliding");
-      schedule();
-    }
-    async function prepareSpin(to: number) {
       spinning = true;
       show!.classList.add("spinning");
+      rail.classList.add("gliding");
       // Lay out every poster so that their artwork loads before they pass by.
       frames.forEach((frame) => { frame.style.display = "block"; });
-      const artwork = Promise.allSettled(Array.from(rail.querySelectorAll("img"), (image) => image.decode()));
-      await posterMoved();
-      await Promise.race([artwork, new Promise((resolve) => setTimeout(resolve, 500))]);
-      if (spinning && !signal.aborted) startSpin(to);
+      schedule();
     }
     // Any other movement takes over from a spin.
     function endSpin() {
@@ -494,7 +473,7 @@ export function useCarousel(
     measure();
     paint();
     const landing = spin.current ? items.indexOf(spin.current) : -1;
-    if (landing >= 0 && landing !== first && !reduced.matches) void prepareSpin(landing);
+    if (landing >= 0 && !reduced.matches) startSpin(landing);
     return () => {
       controller.abort();
       gesture.abort();

@@ -250,16 +250,18 @@ test("opening a show moves its poster without a skeleton, and back again", async
   assert.equal(await page.evaluate(() => window.moves), 2);
 });
 
-test("shuffle spins the carousel, slows down and lands on a show", async t => {
+test("shuffle opens a carousel that is already spinning, slows down and lands on a show", async t => {
   const page = await visit(t, { hasTouch:true });
   await page.waitForLoadState("networkidle");
   const shuffle = async () => {
     await page.evaluate(() => {
       window.passed = [];
+      window.opening = [];
       (function watch() {
         const show = document.querySelector("#show");
         if (show) {
           const dots = [...show.querySelectorAll(".dots button")].map(dot => Number(dot.style.getPropertyValue("--active")));
+          if (window.opening.length < 6) window.opening.push(dots.join());
           const widest = dots.indexOf(Math.max(...dots));
           if (window.passed.at(-1) !== widest) window.passed.push(widest);
         }
@@ -272,6 +274,7 @@ test("shuffle spins the carousel, slows down and lands on a show", async t => {
   await shuffle();
   const opened = new URL(page.url()).pathname;
   await page.waitForFunction(from => location.pathname !== from, opened);
+  assert.ok(await page.evaluate(() => new Set(window.opening).size >= 5), "it moves from the first frame, without resting on a show");
   assert.ok(await page.evaluate(() => window.passed.length > 12), "at least a dozen posters pass by");
   const landed = await page.evaluate(() => ({
     title: document.querySelector("#show h1").textContent,
