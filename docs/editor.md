@@ -87,4 +87,4 @@ node --test tests/*.test.mjs
 
 Review changes to `scripts/settings.json`, `scripts/shelves.json`, `scripts/published.json`, `src/lib/posters.json`, and `public/anime/responsive/` together. Review obsolete image files when removing a title. The script accepts local posters and Kitsu, MyAnimeList, and AniList artwork. Unsupported artwork origins fail the build. Choose a supported source or a local poster before publishing. Browser downloads require same-origin or CORS-enabled artwork.
 
-The build writes per-show HTML and social JPEGs to `dist/`. Check a direct anime URL with `npm run preview`. The history comparison uses the September 2026 list in `animeData.tsx` as a fixed baseline.
+The build writes per-show HTML and social JPEGs to `dist/`. Check a direct anime URL with `npm run preview`. The history comparison uses the September 2026 list in `scripts/original-art.json` as a fixed baseline.
