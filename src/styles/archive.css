@@ -48,7 +48,7 @@ button { cursor: pointer }
 button { border: none; background: none; padding: 0 }
 :focus-visible { outline: 3px solid var(--paint); outline-offset: 4px }
 ::selection { background: #ffd4c7; color: #222 }
-.wrap { width: min(86%, 1136px); margin-inline: auto }
+.wrap { width: min(86%, 1240px); margin-inline: auto }
 .symbols { position: absolute; width: 0; height: 0 }
 .icon {
   height: 20px;
@@ -79,148 +79,102 @@ header { border-bottom: 1px solid var(--line); position: relative; z-index: 2 }
 .theme .icon { width: 21px; height: 21px }
 nav a:hover, .theme:hover, [aria-current] { color: var(--accent) }
 
-/* Archive heading */
-.intro {
-  padding: clamp(32px, 3.3vw, 52px) 0 18px;
-  text-align: center;
-}
+/* Page heading */
+.intro { padding: clamp(24px, 2.6vw, 40px) 0 22px }
+.home-intro { display: flex; justify-content: space-between; align-items: end; gap: 20px 48px }
 h1 {
-  font: 600 clamp(56px, 5.8vw, 84px)/1.09 var(--display);
-  letter-spacing: -.05em;
-  word-spacing: .06em;
-  margin: 0 0 20px;
-}
-h1 span { position: relative; white-space: nowrap }
-h1 svg { position: absolute; width: 105%; height: .17em; bottom: -.04em; left: -2%; color: var(--paint) }
-.description {
-  font-size: clamp(16px, 1.28vw, 18px);
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 29em;
-  margin-inline: auto;
-  font-weight: 450;
+  font: 600 clamp(42px, 4.2vw, 62px)/1.05 var(--display);
+  letter-spacing: -.045em;
+  word-spacing: .04em;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
+h1 svg { display: none }
+.description { font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 26em }
+.home-intro .description { flex: 0 1 26em; text-wrap: pretty }
 
 /* Collection switcher */
-.toolbar { border-bottom: 1px solid var(--line); margin: 8px 0 24px; min-height: 74px }
-.toolbar nav { align-items: stretch; align-self: stretch; min-width: 0; flex-wrap: wrap; gap: 0 clamp(4px, 1.6vw, 22px) }
+.toolbar { border-bottom: 1px solid var(--line); margin-bottom: 22px; gap: 24px }
+.toolbar nav { flex-wrap: wrap; gap: 0 28px; min-width: 0; margin-bottom: -1px }
 .toolbar nav a {
   flex: none;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  width: 48px;
-}
-.toolbar nav .icon { width: 24px; height: 24px }
-.toolbar nav a:not([aria-current], :hover) { color: var(--muted) }
-.toolbar [aria-current]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  border-radius: 5px;
-  background: var(--paint);
-}
-[data-shelf="favorites"] .icon { fill: currentColor }
-.actions { gap: 10px }
-.actions > :is(button, a) {
   display: flex;
   align-items: center;
-  font-weight: 650;
-  font-size: 14px;
-  border: 1px solid var(--line);
+  min-height: 46px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.toolbar nav a:hover { color: var(--ink) }
+.toolbar nav a[aria-current] { color: var(--accent); border-color: var(--paint) }
+.toolbar .actions { gap: 22px }
+.toolbar .actions > button { min-height: 44px; gap: 7px; font-size: 15px; font-weight: 600; color: var(--muted) }
+.toolbar .actions > button:hover { color: var(--ink) }
+.toolbar .actions .icon { width: 18px; height: 18px }
+#layout { display: none }
+:is(dialog .actions, .services) > :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 0 16px;
-  height: 40px;
   gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--button);
-  justify-content: center;
   transition: background .15s, border-color .15s;
 }
-.actions > :is(button, a):hover { background: var(--wash); border-color: var(--muted) }
-.actions .icon { width: 17px; height: 17px; stroke-width: 2 }
+:is(dialog .actions, .services) > :is(button, a):hover { background: var(--wash); border-color: var(--muted) }
+.actions { gap: 10px }
 
-/* Board */
-.grid { list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; gap: 20px }
-.grid a {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  align-items: start;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  aspect-ratio: 1.36;
-  border-radius: 16px;
-  background: #454553;
-  color: #fff;
-  padding: clamp(14px, 1.55vw, 22px);
-}
-.grid img, .grid a::after { position: absolute; inset: 0; width: 100%; height: 100% }
-.grid img {
-  object-fit: cover;
-  z-index: -2;
-  transition: transform .5s cubic-bezier(.23,.75,.25,1);
-}
-.grid a::after {
-  content: "";
-  background: linear-gradient(to top, #080816e8, #10102788 23%, transparent 59%);
-  z-index: -1;
-}
-.grid [href$="/mal-49233"] img[style*="50% 50%"] { object-position: 50% 16% }
-.grid [href$="/mal-61316"] img { object-position: 50% 84% }
-.grid [href$="/mal-32281"] img { object-position: 50% 66% }
-.grid [href$="/hyouka"] img { object-position: 50% 60% }
-.grid [href$="/frieren"] img { object-position: 50% 44% }
-.grid [href$="/suzumiya"] img { object-position: 50% 17% }
-.grid [href$="/86-eighty-six"] img { object-position: 50% 28% }
-.name {
-  text-wrap: balance !important;
-  font-weight: 750;
-  font-size: clamp(17px, 1.55vw, 22px);
-  line-height: 1.18;
-  letter-spacing: -.025em;
-  text-shadow: 0 1px 5px #10101966;
-}
-.grid[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
-.grid[data-count="8"] a { aspect-ratio: .84 }
-.grid[data-count="1"] { display: block; max-width: 504px; margin-inline: auto }
-.grid[data-count="1"] a { aspect-ratio: 1.2 }
-.note {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  font-size: clamp(14px, 1vw, 16px);
-  line-height: 1.4;
-  text-shadow: 0 1px 4px #0009;
-  transition: max-height .23s ease, opacity .2s, margin .23s;
-}
+/* Board. Keep widths in step with src/lib/posterSizes.ts. */
+.grid { --ratio: 16/9; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; gap: 22px 18px }
+.grid a { display: grid; border-radius: 12px }
+.grid :is(.cover, .card-teaser) { grid-area: 1 / 1 }
+.grid .cover { aspect-ratio: var(--ratio); border-radius: 12px; background: var(--wash) }
+.grid img { transition: transform .5s cubic-bezier(.23,.75,.25,1) }
+.name { font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance }
+.grid .name { padding-top: 8px }
+.grid[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); --ratio: 4/5 }
+.grid[data-count="1"] { display: block; max-width: 640px; --ratio: 4/3 }
+.card-caption { color: var(--muted); font-size: 15px; line-height: 1.45; margin-top: 3px }
 .card-teaser { display: none }
 @media (min-width: 641px) {
   .card-caption { display: none }
+  /* The note rises over the poster, so the board never shifts */
   .card-teaser {
     display: block;
+    align-self: end;
+    position: relative;
+    max-height: 0;
+    overflow: hidden;
+    margin: 0 16px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
     overflow-wrap: anywhere;
-    width: 100%;
+  }
+  .grid .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #11111ce6, #11111c99 32%, transparent 72%);
+    opacity: 0;
+    transition: opacity .2s;
   }
   .teaser-copy { display: block; position: relative }
-  .teaser-end {
-    mask-image: linear-gradient(to right, #000 5%, transparent 100%);
-  }
-  .grid a:is(:hover, :focus-visible) .card-teaser {
-    max-height: 2lh;
-    opacity: 1;
-    margin-top: 6px;
-  }
-  .grid a:is(:hover, :focus-visible)::after {
-    background: linear-gradient(to top, #080816fa, #101027bf 40%, transparent 92%);
-  }
+  .teaser-end { mask-image: linear-gradient(to right, #000 5%, transparent 100%) }
+  .grid a:is(:hover, :focus-visible) .card-teaser { max-height: 2lh; margin-bottom: 14px }
+  .grid a:is(:hover, :focus-visible) .cover::after { opacity: 1 }
 }
-@media (hover:hover) {
-  .grid a:hover img { transform: scale(1.055) }
+@media (hover: hover) {
+  .grid a:hover img { transform: scale(1.03) }
+  .grid a:hover .name { color: var(--accent) }
 }
+
 footer.wrap {
   margin-top: 48px;
   padding: 28px 0 36px;
@@ -250,120 +204,77 @@ dialog .actions { flex-wrap: wrap }
 dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 10px }
 #download { color: var(--paper); background: var(--ink) }
 
-.grid [href$="/hunter-x-hunter"] img[style*="50% 50%"] { object-position: 50% 27% }
-.grid [href$="/made-in-abyss"] img { object-position: 50% 41% }
-.grid [href$="/edgerunner"] img { object-position: 50% 44% }
-.grid [href$="/monogatari"] img { object-position: 50% 8% }
-#layout { display: none }
-#layout[data-view="grid"] .to-grid, #layout[data-view="cards"] .to-cards { display: none }
-@media (max-width: 1050px) {
-  .grid[data-count="8"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .grid[data-count="8"] a { aspect-ratio: 1.26 }
-}
+/* Frame faces in posters that still use the default crop. A crop saved in Studio wins. */
+.grid img[style*="50% 50%"] { object-position: 50% var(--y, 50%) !important }
+.grid [href$="/hyouka"] { --y: 60% }
+.grid [href$="/edgerunner"] { --y: 42% }
+.grid [href$="/frieren"] { --y: 44% }
+.grid [href$="/monogatari"] { --y: 8% }
+.grid [href$="/suzumiya"] { --y: 17% }
+.grid [href$="/made-in-abyss"] { --y: 41% }
+.grid [href$="/hunter-x-hunter"] { --y: 27% }
+.grid [href$="/86-eighty-six"] { --y: 28% }
+.grid [href$="/oregairu"] { --y: 0% }
+.grid [href$="/chuunibyou"] { --y: 6% }
+.grid [href$="/saekano"] { --y: 12% }
+.grid [href$="/tamako-love-story"] { --y: 20% }
+.grid [href$="/nisekoi"] { --y: 12% }
+.grid [href$="/golden-time"] { --y: 0% }
+.grid [href$="/mal-49233"] { --y: 16% }
+.grid [href$="/mal-61316"] { --y: 84% }
+.grid [href$="/mal-32281"] { --y: 66% }
+
 @media (max-width: 1100px) {
   .wrap { width: 91% }
-  .description { font-size: 16px !important; line-height: 1.45 }
-  .grid { gap: 15px }
-  .grid a { aspect-ratio: 1.2 }
 }
 @media (max-width: 900px) {
-  .grid a { aspect-ratio: .97; border-radius: 13px }
-  .actions { gap: 7px }
-  .toolbar > .actions > button { padding: 0 12px }
-  .name { font-size: 16px }
   .masthead { height: 66px }
-  .intro { padding: 32px 0 14px }
-  h1 { font-size: 6.5vw; margin-bottom: 18px }
+  .grid { --ratio: 1.25; gap: 18px 14px }
+  .grid[data-count="8"] { --ratio: 3/4 }
 }
 @media (max-width: 760px) {
-  .actions button span { display: none }
-  .masthead nav a { display: flex; align-items: center; min-height: 44px }
-  .masthead .theme {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    justify-content: center;
-    margin-right: -8px;
-  }
-  .toolbar > .actions > button { height: 44px; width: 44px; padding: 0 }
-  .masthead nav a { min-width: 44px; justify-content: center }
-  .theme .icon { width: 19px }
-  .toolbar { min-height: 62px; margin: 4px 0 17px }
-  .grid a { aspect-ratio: .84; padding: 12px }
-  .grid { gap: 10px }
-  .masthead nav { gap: 21px }
+  .masthead nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px }
+  .masthead .theme { width: 44px; height: 44px; padding: 0; border: 0; justify-content: center; margin-right: -12px }
+  .masthead nav { gap: 20px }
+  .home-intro { display: block }
+  .home-intro h1 { margin-bottom: 12px }
 }
 @media (max-width: 640px) {
   .masthead { height: 60px }
-  .masthead nav { font-size: 13px; gap: 15px }
+  .masthead nav { font-size: 13px; gap: 14px }
   .brand { font-size: 22px; gap: 6px }
   .brand img { width: 33px; height: auto }
-  .intro { padding: 30px 0 12px }
-  h1 { font-size: clamp(42px, 11.7vw, 58px); margin-bottom: 16px }
-  .description { width: min(100%, 28em); font-size: 15px; line-height: 1.48 }
-  .toolbar nav { flex-wrap: nowrap; overflow-x: auto; gap: clamp(0px, 6vw - 19px, 12px) }
-  .toolbar nav a { width: 44px }
-  .toolbar nav .icon { width: 21px; height: 21px }
-  .toolbar [aria-current]::after { height: 2px }
+  .intro { padding: 20px 0 10px }
+  h1 { font-size: clamp(36px, 10.6vw, 50px) }
+  .description { font-size: 15px; max-width: none }
+  .toolbar { margin-bottom: 14px; gap: 8px }
+  .toolbar nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 12px; margin-bottom: 0 }
+  .toolbar nav a { font-size: 13.5px }
   #layout { display: flex }
-  .actions { gap: 5px }
-  .grid, .grid[data-count="8"]:not(.compact) { grid-template-columns: 1fr; gap: 16px }
-  .grid a, .grid[data-count="8"]:not(.compact) a { aspect-ratio: 1.42; padding: 18px; border-radius: 15px }
-  .name { font-size: 20px }
-  .grid.compact { gap: 6px }
-  .grid.compact[data-count="9"] { grid-template-columns: repeat(3,minmax(0,1fr)) }
-  .grid.compact[data-count="8"] a { aspect-ratio: 1.4 }
-  .grid.compact[data-count="9"] a { width: 100%; max-height: max(31vw, calc((100svh - 330px) / 3)) }
-  .compact:not([data-count="1"]) .note { display: none }
-  .grid:not(.compact) .note, .grid[data-count="1"] .note { max-height: none; opacity: 1; margin-top: 6px }
-  .grid:not(.compact) a::after, .grid[data-count="1"] a::after {
-    background: linear-gradient(to top, #080816f5, #101027ad 36%, transparent 85%);
-  }
-  .compact:not([data-count="1"]) a { aspect-ratio: .72; border-radius: 9px; padding: 7px }
-  .compact:not([data-count="1"]) .name { font-size: clamp(11px, 3vw, 15px); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
-  .compact:not([data-count="1"]) a::after { background: linear-gradient(#10102700 36%, #080816f4) }
-  .compact[data-count="8"] .name { font-size: clamp(11px, 3.35vw, 14px) }
-  footer.wrap { margin-top: 24px; flex-direction: column; gap: 10px; font-size: 13px }
-}
-@media (max-width: 419px) {
-  .toolbar > .actions > button { border: none; background: transparent }
-  .toolbar .actions .icon { width: 19px; height: 19px }
-  .actions { gap: 2px }
-  .description { font-size: 14px; text-wrap: pretty }
+  .toolbar .actions { gap: 0 }
+  .toolbar .actions > button { width: 34px; justify-content: center }
+  .toolbar .actions > :last-of-type { margin-right: -9px }
+  .toolbar .actions span { display: none }
+  .grid, .grid[data-count="8"]:not(.compact) { grid-template-columns: minmax(0, 1fr); --ratio: 1.42; gap: 24px }
+  .grid .name { font-size: 18px }
+  .grid.compact[data-count="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; --ratio: 3/4 }
+  .grid.compact[data-count="8"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; --ratio: 1.3 }
+  .compact:not([data-count="1"]) .card-caption { display: none }
+  .compact:not([data-count="1"]) .name { font-size: 12px; line-height: 1.3; padding-top: 5px }
+  .compact .cover { border-radius: 9px }
+  footer.wrap { margin-top: 28px; padding-top: 16px; flex-direction: column; gap: 4px; font-size: 13px }
 }
 @media (max-width: 369px) {
-  .masthead nav { font-size: 12px }
-  .toolbar { margin-inline: -4px; gap: 0 }
-  .toolbar .actions, .toolbar nav { gap: 0 }
-  .masthead nav { gap: 6px }
-  .brand { font-size: 20px }
-}
-@media (max-width: 345px) {
-  .toolbar { width: calc(100vw - 12px); margin-inline: calc(6px - 4.5vw) }
-  .compact:not([data-count="1"]) a { padding: 5px }
-}
-@media (max-width: 640px) and (max-height: 760px) {
-  .intro { padding: 18px 0 6px }
-  .toolbar { min-height: 52px; margin-bottom: 12px }
-  .grid.compact[data-count="9"] a { aspect-ratio: .87 }
-  .grid.compact[data-count="8"] a { aspect-ratio: 1.82 }
-}
-@media (max-width: 640px) and (max-height: 630px) {
-  .intro { padding: 12px 0 0 }
-  h1 { font-size: 36px; margin-bottom: 11px }
-  .description { font-size: 13px }
-  .grid.compact[data-count="9"] a { aspect-ratio: .95 }
-  .grid.compact[data-count="8"] a { aspect-ratio: 1.85 }
+  .masthead nav { font-size: 12px; gap: 6px }
+  .brand { font-size: 19px }
+  .toolbar { flex-wrap: wrap; gap: 0 }
+  .toolbar nav { flex: 1 0 100%; gap: 18px }
+  .toolbar .actions > button { width: 44px }
+  .toolbar .actions { margin-left: -13px }
 }
 @media (pointer: coarse) {
-  .masthead nav a, .masthead .theme, .toolbar button, footer nav a {
-    min-height: 44px;
-    min-width: 44px;
-    display: flex;
-    align-items: center;
-  }
-  footer nav { flex-wrap: wrap; justify-content: center; row-gap: 0 }
+  .masthead nav a, .masthead .theme, footer nav a { min-height: 44px; min-width: 44px; display: flex; align-items: center }
+  footer nav { row-gap: 0 }
   dialog input { font-size: 16px }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -483,52 +394,40 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .show-text { animation: show-details 160ms ease-out }
 }
 .show-text h1 {
-  font-size: clamp(36px, 4.15vw, 62px);
+  font-size: clamp(34px, 3.7vw, 54px);
   line-height: 1.04;
   margin: 0 0 .55em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.show-text h2 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: .135em;
-  color: var(--accent);
-  font-weight: 800;
-  margin: 0 0 7px;
-}
+.show-text h2 { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 6px }
 .show-text p, .bio p { font-size: clamp(16px, 1.2vw, 18px); line-height: 1.67; font-weight: 440; color: var(--muted) }
-.reflection { border-left: 3px solid var(--paint); padding-left: 18px; margin: 0 0 26px }
-.reflection p { color: var(--ink); font-weight: 530; line-height: 1.5 }
+.reflection { margin: 0 0 26px }
 #synopsis { white-space: pre-line }
 #synopsis.short { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5 }
 #read-more { font-size: 15px; color: var(--accent); font-weight: 700; min-height: 44px }
 .services { flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 26px; padding-top: 22px }
 .services .icon { width: 15px }
-.services a { height: 44px; padding: 0 14px }
-.services a:hover { border-color: var(--ink); background: var(--wash) }
 
 /* Directory, history and profile */
 .shelf-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px 24px; margin: 10px 0 28px }
 .shelf-list a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px }
-.strip { display: flex; grid-column: 1 / -1; aspect-ratio: 2.23; border-radius: 16px; gap: 3px; overflow: hidden }
+.strip { display: flex; grid-column: 1 / -1; aspect-ratio: 2.23; border-radius: 12px; gap: 3px; overflow: hidden }
 .strip img { min-width: 0; width: 0; flex: 1; height: 100%; object-fit: cover; transition: filter .2s }
 .shelf-list a:hover .strip img { filter: brightness(.85) }
 .shelf-list h2 { font: 600 clamp(24px,2.2vw,32px)/1.3 var(--display); letter-spacing: -.05em; display: flex; align-items: center; gap: 10px }
-.shelf-list h2 .icon { color: var(--accent); width: 22px; height: 22px }
 .shelf-list a > span { color: var(--muted); font-size: 14px }
 .history-link, .bio a { color: var(--accent); font-weight: 700 }
 .history-link:hover, .bio a:hover { text-decoration: underline }
 .history-link .icon { width: 16px }
-#history { max-width: 860px }
-.history-dates { justify-content: center; gap: 8px; margin-block: 10px 24px }
+.history-dates { gap: 8px; margin-bottom: 16px }
 .history-dates button { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); font-weight: 650 }
 .history-dates [aria-pressed=true] { background: var(--ink); color: var(--paper) }
-.history-grid { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px }
+.history-grid { margin-top: 20px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px 18px }
 .history-grid a { display: block }
 .history-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; margin-bottom: 6px }
-.history-grid .name { font-size: 15px; text-shadow: none; display: block }
-.bio { max-width: 640px; margin: 12px auto 0; border-left: 3px solid var(--paint); padding-left: clamp(16px, 3vw, 36px) }
+.history-grid .name { display: block }
+.bio { max-width: 640px }
 .bio p { margin-bottom: 1em }
 .bio p:first-child { color: var(--ink); font-size: clamp(19px,1.7vw,24px); line-height: 1.52 }
 
@@ -544,7 +443,7 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .show-text { padding: 5px 0 0 }
   .show-text h1 { font-size: clamp(31px,8vw,42px); margin-bottom: 20px; line-height: 1.1 }
   .carousel:has(.solo) { margin-bottom: 24px }
-  .reflection { padding-left: 14px; margin-bottom: 22px }
+  .reflection { margin-bottom: 22px }
   .show-text p { font-size: 16px }
   .services { gap: 7px; margin-top: 18px; padding-top: 18px }
   .services a { font-size: 13px; gap: 4px; padding: 0 12px }
@@ -555,7 +454,6 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
 @media (max-width: 640px) {
   .shelf-list { grid-template-columns: 1fr; gap: 22px }
   .shelf-list a { gap: 9px }
-  #collections h1 { font-size: 10vw }
   .carousel { max-width: min(100%, max(290px,54svh)) }
   .show-top .back { font-size: 14px }
   .position { font-size: 13px }
@@ -567,12 +465,10 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .carousel { max-width: min(100%, 390px) }
 }
 
-.grid .cover { position:absolute; inset:0; z-index:-2 }
-.cover img { z-index:auto }
 .entry-image { width:100%; height:100% }
 .strip > div {flex:1;min-width:0}
 .strip img {width:100%}
-.history-grid .past-art {aspect-ratio:1;border-radius:12px;margin-bottom:6px}
+.history-grid .past-art {aspect-ratio:1.25;border-radius:12px;margin-bottom:6px}
 dialog {margin:auto}
 #main-content {min-height:calc(100svh - 240px)}
 }

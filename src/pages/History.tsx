@@ -45,10 +45,7 @@ export function History() {
             Today
           </button>
         </div>
-        <p
-          className="description"
-          style={{ textAlign: "center", marginBottom: 20 }}
-        >
+        <p className="description">
           {loading
             ? "Loading current picks…"
             : original.length === current.length &&
