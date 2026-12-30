@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
 import { collectionPath } from "../lib/publicNavigation";
-import { boardPoster, movePoster, showPoster } from "../lib/posterTransition";
+import { spinStart } from "../lib/spin";
 import { keepThumbnail } from "../lib/thumbnail";
 import { Icon } from "./ArchiveIcon";
 
@@ -34,14 +34,9 @@ export function ShelfActions({
           aria-label="Shuffle"
           onClick={() => {
             const pick = Math.floor(Math.random() * slots.length);
-            // Open another show first, so its carousel can spin to the pick.
-            const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const other = (pick + 1 + Math.floor(Math.random() * (slots.length - 1))) % slots.length;
-            const { slug } = slots[still ? pick : other];
-            const state = still ? undefined : { spin: slots[pick].slug };
-            const cover = document.querySelector<HTMLElement>(boardPoster(slug));
-            keepThumbnail(cover?.querySelector("img"));
-            movePoster(cover, () => void navigate("/anime/" + slug, { state }), showPoster);
+            document.querySelectorAll<HTMLImageElement>(".grid .cover img").forEach(keepThumbnail);
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) void navigate("/anime/" + slots[pick].slug);
+            else void navigate("/anime/" + slots[spinStart(pick, slots.length)].slug, { state: { spin: slots[pick].slug } });
           }}
         >
           <Icon name="shuffle" />

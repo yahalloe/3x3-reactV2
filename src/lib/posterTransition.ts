@@ -4,10 +4,6 @@ import { loadedDetail } from "./detailPage";
 
 const name = "poster";
 let arrived: (() => void) | undefined;
-let moving: Promise<unknown> = Promise.resolve();
-
-/** Resolves once the poster that is opening, if any, has reached its place. */
-export const posterMoved = () => moving;
 
 /** Called by App once a new route is in the document. */
 export function routeRendered() {
@@ -21,7 +17,7 @@ function onScreen(element: HTMLElement) {
 }
 
 /** Navigate while one poster moves to its place on the next page. Falls back to a plain navigation. */
-export function movePoster(poster: HTMLElement | null, navigate: () => void, destination: string) {
+function movePoster(poster: HTMLElement | null, navigate: () => void, destination: string) {
   if (!poster || !document.startViewTransition || !loadedDetail() ||
       matchMedia("(prefers-reduced-motion: reduce)").matches) {
     navigate();
@@ -42,7 +38,7 @@ export function movePoster(poster: HTMLElement | null, navigate: () => void, des
   });
   // A skipped transition still navigates.
   transition.ready.catch(() => {});
-  moving = transition.finished.catch(() => {}).finally(() => {
+  void transition.finished.finally(() => {
     if (target) target.style.viewTransitionName = "";
   });
 }
