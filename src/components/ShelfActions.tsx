@@ -33,10 +33,15 @@ export function ShelfActions({
           id="random"
           aria-label="Shuffle"
           onClick={() => {
-            const { slug } = slots[Math.floor(Math.random() * slots.length)];
+            const pick = Math.floor(Math.random() * slots.length);
+            // Open another show first, so its carousel can spin to the pick.
+            const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const other = (pick + 1 + Math.floor(Math.random() * (slots.length - 1))) % slots.length;
+            const { slug } = slots[still ? pick : other];
+            const state = still ? undefined : { spin: slots[pick].slug };
             const cover = document.querySelector<HTMLElement>(boardPoster(slug));
             keepThumbnail(cover?.querySelector("img"));
-            movePoster(cover, () => void navigate("/anime/" + slug), showPoster);
+            movePoster(cover, () => void navigate("/anime/" + slug, { state }), showPoster);
           }}
         >
           <Icon name="shuffle" />
