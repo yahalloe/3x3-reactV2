@@ -107,16 +107,18 @@
     "avif": "/anime/responsive/original-made-in-abyss-8d534c36-2634c7a8",
     "height": 708
   },
-  "/anime/monogatari-sky.jpg": {
-    "base": "/anime/responsive/monogatari-67db6565",
+  "/anime/monogatari-poster.jpg": {
+    "base": "/anime/responsive/monogatari-bc3e1489",
     "widths": [
       240,
       360,
-      460
+      480,
+      640,
+      800
     ],
     "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABwAQCdASoMABAABIByJbACdAAhQADM9OreAdvBJSZU0aDx669ka/cMrt/216eblh7gAA==",
-    "avif": "/anime/responsive/monogatari-67db6565-0d1ebd34",
-    "height": 628
+    "avif": "/anime/responsive/monogatari-bc3e1489-28d98d52",
+    "height": 1092
   },
   "/anime/monogatari.jpg": {
     "base": "/anime/responsive/original-monogatari-1aa95898",
