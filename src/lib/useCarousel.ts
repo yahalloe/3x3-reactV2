@@ -22,6 +22,7 @@ export function useCarousel(
     const detail = root.current.querySelector<HTMLElement>(".show-layout")!;
     const carousel = root.current.querySelector<HTMLElement>(".carousel")!;
     const frames = Array.from(rail.querySelectorAll<HTMLElement>(".frame"));
+    const dots = Array.from(carousel.querySelectorAll<HTMLElement>(".dots button"));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = matchMedia("(pointer: coarse)");
     const controller = new AbortController();
@@ -63,7 +64,22 @@ export function useCarousel(
       target = null;
       rail.scrollTo({ left: railPosition(index), behavior: "instant" });
     }
+    // Slide the highlighted dot with the poster, including across the loop seam.
+    function paintDots() {
+      if (items.length < 2) return;
+      // Measure the whole loop so rounded poster offsets don't add up across dots.
+      const step = (railPosition(items.length) - railPosition(0)) / items.length;
+      const raw = (rail.scrollLeft - railPosition(0)) / step;
+      const position = Math.abs(raw - Math.round(raw)) < 0.01 ? Math.round(raw) : raw;
+      dots.forEach((dot, n) => {
+        const offset = Math.abs(position - n) % items.length;
+        const distance = Math.min(offset, items.length - offset);
+        const active = Math.max(0, 1 - distance);
+        dot.style.setProperty("--active", active.toFixed(3));
+      });
+    }
     function paintRail() {
+      paintDots();
       // Skip passing titles on long dot jumps. Commit the URL only at rest.
       // Touch updates the article only through settle() and the route change.
       if (items.length > 1 && !coarse.matches && !touch?.locked) {
