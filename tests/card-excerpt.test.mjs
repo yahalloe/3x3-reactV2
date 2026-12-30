@@ -8,3 +8,9 @@ test("card excerpts keep prose and omit spoilers and soundtrack metadata", () =>
   assert.equal(cardExcerpt("Spoiler: hidden"), "");
   assert.equal(cardExcerpt(null), "");
 });
+
+test("card excerpts leave out web addresses", () => {
+  assert.equal(cardExcerpt("Really good website (https://example.com/a_b/), animation and characters."),
+    "Really good website, animation and characters.");
+  assert.equal(cardExcerpt("See https://example.com/page for more"), "See for more");
+});

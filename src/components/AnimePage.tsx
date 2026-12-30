@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useRef, useEffect } from "react";
 import { Footer } from "./Footer";
 import { NotFound } from "../pages/NotFound";
@@ -14,6 +14,7 @@ import { rememberPosition } from "../lib/archivePosition";
 import { label, notes } from "../lib/archiveLabels";
 import { Icon } from "./ArchiveIcon";
 import { posterCopies, useCarousel } from "../lib/useCarousel";
+import { boardPoster, followPoster, showPoster } from "../lib/posterTransition";
 import { Synopsis } from "./Synopsis";
 
 const detailCover = (item: Anime) =>
@@ -22,6 +23,7 @@ const detailCover = (item: Anime) =>
 
 export function AnimePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { getAnime, getCollection, getAnimeForCollection, loading } =
     useContent();
   const anime = getAnime(id ?? "");
@@ -51,7 +53,13 @@ export function AnimePage() {
     <>
       <main ref={root} id="show" className="wrap">
         <nav className="show-top">
-          <Link className="back" to={collectionPath(anime.collectionSlug)}>
+          <Link
+            className="back"
+            to={collectionPath(anime.collectionSlug)}
+            onClick={(event) =>
+              followPoster(event, navigate, document.querySelector<HTMLElement>(showPoster), boardPoster(visible.slug))
+            }
+          >
             <Icon name="arrow-left" />
             {shelf ? label(shelf) : "Archive"} 3×3
           </Link>

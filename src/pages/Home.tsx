@@ -1,10 +1,14 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useContent } from "../content/ContentProvider";
 import { hapticTick } from "../lib/haptics";
 import { collectionPath } from "../lib/publicNavigation";
-import { cardExcerpt, label, notes } from "../lib/archiveLabels";
+import { boardTitle, cardExcerpt, label, notes } from "../lib/archiveLabels";
 import { rememberPosition, savedPosition } from "../lib/archivePosition";
+import { loadDetail } from "../lib/detailPage";
+import { afterFirstLoad } from "../lib/initialRefresh";
+import { followPoster, showPoster } from "../lib/posterTransition";
+import { keepThumbnail } from "../lib/thumbnail";
 import { useEnhanced } from "../lib/useEnhanced";
 import { Mark } from "../components/ArchiveIcon";
 import { FeedCover } from "../components/FeedCover";
@@ -69,12 +73,17 @@ export function Home() {
     }
   });
   const compact = !useEnhanced() || small;
+  const navigate = useNavigate();
+  // Opening a show should not have to wait for its code.
+  useEffect(() => afterFirstLoad(() => { loadDetail().catch(() => { /* The link retries. */ }); }), []);
   useLayoutEffect(() => {
     if (!active) return;
     const saved = savedPosition();
     if (saved?.shelf === active)
       window.scrollTo({ top: saved.top ?? 0, behavior: "instant" });
     const save = () => rememberPosition(active, { top: window.scrollY });
+    // Reloading reopens this shelf even if the visitor never scrolls.
+    rememberPosition(active, {});
     let timer = 0;
     const onScroll = () => {
       clearTimeout(timer);
@@ -90,12 +99,7 @@ export function Home() {
   if (!current)
     return loading ? <main role="status">Loading…</main> : <NotFound />;
   const items = getAnimeForCollection(current.slug);
-  const title =
-    active === "favorites"
-      ? settings.homeTitle
-          .replace(/yahalloe?['’]s/i, "Yahallo’s")
-          .replace(/\s*3[x×]3$/i, "")
-      : label(current);
+  const title = boardTitle(current, settings.homeTitle);
   const toggle = compact ? "Show large cards" : "Show compact grid";
   return (
     <>
@@ -164,7 +168,15 @@ export function Home() {
           >
             {items.map((a, i) => (
               <li key={a.slug}>
-                <Link to={"/anime/" + a.slug} data-show={a.slug}>
+                <Link
+                  to={"/anime/" + a.slug}
+                  data-show={a.slug}
+                  onClick={(event) => {
+                    const cover = event.currentTarget.querySelector<HTMLElement>(".cover");
+                    keepThumbnail(cover?.querySelector("img"));
+                    followPoster(event, navigate, cover, showPoster);
+                  }}
+                >
                   <FeedCover
                     item={a}
                     count={items.length}

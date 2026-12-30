@@ -2,11 +2,12 @@ import "./styles/archive.css";
 import {usePageMetadata} from "./lib/usePageMetadata";
 import { History } from "./pages/History";
 import {configured, needsEditor} from "./lib/archiveData";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 import { lazy, Suspense } from "react";
 import { useLocation, Route, Routes } from "react-router-dom";
 import { Home } from "./pages/Home";
-const Detail = lazy(() => import("./components/AnimePage").then(({ AnimePage }) => ({ default: AnimePage })));
+import { loadDetail, loadedDetail } from "./lib/detailPage";
+import { routeRendered } from "./lib/posterTransition";
 import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
 
@@ -16,11 +17,20 @@ import { ContentNotice } from "./components/ContentNotice";
 import { PageSkeleton } from "./components/PageSkeleton";
 import { Collections } from "./pages/Collections";
 
+const Detail = lazy(loadDetail);
 const Admin = lazy(() => import("./pages/Admin").then((module) => ({ default: module.Admin })));
 
-function App({ AnimePage = Detail }: { AnimePage?: React.ComponentType } = {}) {
+function ShowPage() {
+  // Choose once. Swapping the component later would restart the carousel.
+  const [Page] = useState<ComponentType>(() => loadedDetail() ?? Detail);
+  return <Page />;
+}
+
+function App({ AnimePage = ShowPage }: { AnimePage?: ComponentType } = {}) {
   usePageMetadata();
-  const admin = useLocation().pathname.startsWith("/admin");
+  const { pathname } = useLocation();
+  const admin = pathname.startsWith("/admin");
+  useLayoutEffect(routeRendered, [pathname]);
   useEffect(() => {
     if (!configured) return;
     let disposed = false;

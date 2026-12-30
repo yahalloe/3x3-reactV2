@@ -1,0 +1,52 @@
+[
+  {
+    "label": "2026",
+    "shows": [
+      {
+        "slug": "hyouka",
+        "title": "Hyouka",
+        "image": "https://media.kitsu.app/anime/poster_images/6686/original.jpg"
+      },
+      {
+        "slug": "edgerunner",
+        "title": "Cyberpunk: Edgerunners",
+        "image": "https://media.kitsu.app/anime/43248/poster_image/15bde2e7e34cfe1df761535a69faffb8.png"
+      },
+      {
+        "slug": "frieren",
+        "title": "Frieren: Beyond Journey's End",
+        "image": "/anime/frieren-wall.jpg"
+      },
+      {
+        "slug": "monogatari",
+        "title": "Monogatari Series",
+        "image": "/anime/monogatari-poster.jpg"
+      },
+      {
+        "slug": "suzumiya",
+        "title": "The Melancholy of Haruhi Suzumiya",
+        "image": "https://media.kitsu.app/anime/poster_images/751/original.jpg"
+      },
+      {
+        "slug": "made-in-abyss",
+        "title": "Made in Abyss",
+        "image": "https://media.kitsu.app/anime/poster_images/13273/original.jpg"
+      },
+      {
+        "slug": "hunter-x-hunter",
+        "title": "Hunter x Hunter",
+        "image": "/anime/hunter-map.jpg"
+      },
+      {
+        "slug": "bunny-girl-senpai",
+        "title": "Rascal Does Not Dream of Bunny Girl Senpai",
+        "image": "https://media.kitsu.app/anime/poster_images/41056/original.jpg"
+      },
+      {
+        "slug": "86-eighty-six",
+        "title": "86: Eighty-Six",
+        "image": "https://media.kitsu.app/anime/poster_images/43066/original.jpg"
+      }
+    ]
+  }
+]

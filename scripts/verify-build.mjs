@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import sharp from "sharp";
 
 const read = path => readFileSync("dist/" + path, "utf8");
 const origin = "https://yahallo.me";
@@ -25,7 +26,8 @@ for (const url of urls) {
   assert.match(html,/name="description" content="[^"]+"/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema.url,url);
-  assert.ok(existsSync("dist"+new URL(schema.image).pathname),path);
+  const { width, height } = await sharp("dist"+new URL(schema.image).pathname).metadata();
+  assert.deepEqual([width, height], [1200, 630], path);
   for (const key of ["og:image","twitter:image"]) assert.ok(html.includes(key+'" content="'+schema.image+'"'),path);
   if (path !== "/resume") assert.ok(html.includes('data-route="'+path+'"'),path);
   if (schema.mainEntity?.["@type"] === "ItemList") {
