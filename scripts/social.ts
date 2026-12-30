@@ -19,8 +19,8 @@ export async function socialPages(dir: string, render:(path:string)=>string) {
   const sheet = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
   if (!sheet) throw Error("Missing public stylesheet");
   const css = await readFile(join(dir, sheet[1]), "utf8");
-  const home = template.replace(sheet[0], () => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dm-sans.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces.woff2">
+  const home = template.replace(sheet[0], () => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/m-plus-1.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dela-gothic-one.woff2">
     <style>${css}</style>`);
   const social = join(dir,"social");
   await mkdir(social, {recursive:true});

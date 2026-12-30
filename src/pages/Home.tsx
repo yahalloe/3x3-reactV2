@@ -99,16 +99,19 @@ export function Home() {
   const toggle = compact ? "Show large cards" : "Show compact grid";
   return (
     <>
-      <main>
+      <main className="home wrap" data-page={current.slug}>
         <section className="intro">
-          <div className="wrap">
-            <h1>
-              {title} <Mark>3×3</Mark>
-            </h1>
-            <p className="description">{current.description}</p>
-          </div>
+          <h1>
+            {title} <Mark>3×3</Mark>
+          </h1>
+          {current.description && (
+            <div className="speaker">
+              <img src="/yahallo.svg" alt="" width="48" height="46" />
+              <p className="bubble">{current.description}</p>
+            </div>
+          )}
         </section>
-        <section className="wrap" id="collection">
+        <section id="collection">
           <div className="toolbar">
             <nav aria-label="Select a collection">
               {shelves.map((c) => (
@@ -116,12 +119,11 @@ export function Home() {
                   key={c.slug}
                   data-shelf={c.slug}
                   onClick={active === c.slug ? undefined : hapticTick}
-                  aria-label={label(c)}
-                  title={label(c)}
                   aria-current={active === c.slug ? "page" : undefined}
                   to={collectionPath(c.slug)}
                 >
                   <ShelfIcon slug={c.slug} />
+                  {label(c)}
                 </Link>
               ))}
             </nav>
@@ -149,6 +151,7 @@ export function Home() {
                       }
                     />
                   </svg>
+                  <span>{compact ? "Large cards" : "Small grid"}</span>
                 </button>
               )}
               <ShelfActions

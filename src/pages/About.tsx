@@ -6,8 +6,8 @@ export function About() {
   const { settings } = useContent();
   return (
     <>
-      <main className="wrap" id="about">
-        <div className="intro">
+      <main className="wrap profile" id="about">
+        <div>
           <h1>
             {settings.aboutTitle === "About me" ? (
               <>
@@ -17,8 +17,9 @@ export function About() {
               settings.aboutTitle
             )}
           </h1>
+          <img className="portrait" src="/yahallo.svg" alt="" width="48" height="46" />
         </div>
-        <div className="bio">
+        <div className="bio bubble">
           <p>{settings.aboutBody}</p>
           <p>I was such a weeb that I even studied Japanese.</p>
           <p>
