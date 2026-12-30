@@ -77,6 +77,8 @@ header { border-bottom: 1px solid var(--line); position: relative; z-index: 2 }
 .masthead nav { gap: 32px; font-size: 15px; font-weight: 650 }
 .theme { border-left: 1px solid var(--line); padding: 3px 3px 3px 28px }
 .theme .icon { width: 21px; height: 21px }
+/* CSS picks the icon, so the prerendered page already shows the right one. */
+html:not([data-theme="dark"]) & .theme .icon:last-child, html[data-theme="dark"] & .theme .icon:first-child { display: none }
 nav a:hover, .theme:hover, [aria-current] { color: var(--accent) }
 
 /* Page heading */
@@ -108,10 +110,10 @@ h1 svg { display: none }
 }
 .toolbar nav a:hover { color: var(--ink) }
 .toolbar nav a[aria-current] { color: var(--accent); border-color: var(--paint) }
-.toolbar .actions { gap: 22px }
-.toolbar .actions > button { min-height: 44px; gap: 7px; font-size: 15px; font-weight: 600; color: var(--muted) }
-.toolbar .actions > button:hover { color: var(--ink) }
-.toolbar .actions .icon { width: 18px; height: 18px }
+.toolbar > .actions { gap: 22px }
+.toolbar > .actions > button { min-height: 44px; gap: 7px; font-size: 15px; font-weight: 600; color: var(--muted) }
+.toolbar > .actions > button:hover { color: var(--ink) }
+.toolbar > .actions .icon { width: 18px; height: 18px }
 #layout { display: none }
 :is(dialog .actions, .services) > :is(button, a) {
   display: flex;
@@ -202,27 +204,8 @@ dialog input { width: 100%; margin: 20px 0; padding: 10px; background: var(--but
 dialog p:not(:empty) { margin-top: 14px; font-size: 14px }
 dialog .actions { flex-wrap: wrap }
 dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 10px }
-#download { color: var(--paper); background: var(--ink) }
-
-/* Frame faces in posters that still use the default crop. A crop saved in Studio wins. */
-.grid img[style*="50% 50%"] { object-position: 50% var(--y, 50%) !important }
-.grid [href$="/hyouka"] { --y: 60% }
-.grid [href$="/edgerunner"] { --y: 42% }
-.grid [href$="/frieren"] { --y: 50% }
-.grid [href$="/monogatari"] { --y: 8% }
-.grid [href$="/suzumiya"] { --y: 17% }
-.grid [href$="/made-in-abyss"] { --y: 41% }
-.grid [href$="/hunter-x-hunter"] { --y: 22% }
-.grid [href$="/86-eighty-six"] { --y: 28% }
-.grid [href$="/oregairu"] { --y: 0% }
-.grid [href$="/chuunibyou"] { --y: 6% }
-.grid [href$="/saekano"] { --y: 12% }
-.grid [href$="/tamako-love-story"] { --y: 20% }
-.grid [href$="/nisekoi"] { --y: 12% }
-.grid [href$="/golden-time"] { --y: 0% }
-.grid [href$="/mal-49233"] { --y: 16% }
-.grid [href$="/mal-61316"] { --y: 84% }
-.grid [href$="/mal-32281"] { --y: 66% }
+dialog .actions > .main-action:is(*, :hover) { color: var(--paper); background: var(--ink) }
+#share-image { flex-basis: 100% }
 
 @media (max-width: 1100px) {
   .wrap { width: 91% }
@@ -251,10 +234,10 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .toolbar nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 12px; margin-bottom: 0 }
   .toolbar nav a { font-size: 13.5px }
   #layout { display: flex }
-  .toolbar .actions { gap: 0 }
-  .toolbar .actions > button { width: 34px; justify-content: center }
-  .toolbar .actions > :last-of-type { margin-right: -9px }
-  .toolbar .actions span { display: none }
+  .toolbar > .actions { gap: 0 }
+  .toolbar > .actions > button { width: 34px; justify-content: center }
+  .toolbar > .actions > button:last-of-type { margin-right: -9px }
+  .toolbar > .actions span { display: none }
   .grid, .grid[data-count="8"]:not(.compact) { grid-template-columns: minmax(0, 1fr); --ratio: 1.42; gap: 24px }
   .grid .name { font-size: 18px }
   .grid.compact[data-count="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; --ratio: 3/4 }
@@ -269,8 +252,8 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .brand { font-size: 19px }
   .toolbar { flex-wrap: wrap; gap: 0 }
   .toolbar nav { flex: 1 0 100%; gap: 18px }
-  .toolbar .actions > button { width: 44px }
-  .toolbar .actions { margin-left: -13px }
+  .toolbar > .actions > button { width: 44px }
+  .toolbar > .actions { margin-left: -13px }
 }
 @media (pointer: coarse) {
   .masthead nav a, .masthead .theme, footer nav a { min-height: 44px; min-width: 44px; display: flex; align-items: center }
@@ -469,9 +452,21 @@ body:has(.archive dialog[open]){overflow:hidden}
 .archive .reflection > div { font-size:clamp(16px,1.2vw,18px);font-weight:530 }
 .archive .frame .entry-image { overflow:visible }
 .archive .show-text .text-link { color: var(--accent) }
+.archive .note-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere }
 .archive .history-dates { display:flex }
 .archive .history-grid [data-changed=true] { outline:2px solid var(--paint) }
 .archive .show-text .reading-copy {color:var(--muted)}
 .archive dialog form button {padding:0}
 
 @keyframes show-details { from { opacity: 0 } to { opacity: 1 } }
+
+/* One poster moves between the board and the show page. See posterTransition.ts. */
+::view-transition { pointer-events: none }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s }
+::view-transition-group(poster) {
+  animation-duration: .34s;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+  border-radius: 14px;
+  overflow: clip;
+}
+::view-transition-old(poster), ::view-transition-new(poster) { width: 100%; height: 100%; object-fit: cover }

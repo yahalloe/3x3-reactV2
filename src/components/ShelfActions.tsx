@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
 import { collectionPath } from "../lib/publicNavigation";
+import { boardPoster, movePoster, showPoster } from "../lib/posterTransition";
+import { keepThumbnail } from "../lib/thumbnail";
 import { Icon } from "./ArchiveIcon";
 
 export function ShelfActions({
@@ -17,10 +19,12 @@ export function ShelfActions({
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState("");
+  const [file, setFile] = useState<File>();
   const [message, setMessage] = useState("");
   const url =
     "https://yahallo.me" +
     (slug === "favorites" ? "/?shelf=favorites" : collectionPath(slug));
+  const filename = "yahallo-" + slug + ".jpg";
   if (!slots.length) return null;
   return (
     <>
@@ -28,11 +32,12 @@ export function ShelfActions({
         <button
           id="random"
           aria-label="Shuffle"
-          onClick={() =>
-            navigate(
-              "/anime/" + slots[Math.floor(Math.random() * slots.length)].slug,
-            )
-          }
+          onClick={() => {
+            const { slug } = slots[Math.floor(Math.random() * slots.length)];
+            const cover = document.querySelector<HTMLElement>(boardPoster(slug));
+            keepThumbnail(cover?.querySelector("img"));
+            movePoster(cover, () => void navigate("/anime/" + slug), showPoster);
+          }}
         >
           <Icon name="shuffle" />
           <span>Shuffle</span>
@@ -45,9 +50,15 @@ export function ShelfActions({
           dialog.current?.showModal();
           setMessage("");
           setImage("");
+          setFile(undefined);
           try {
             const { exportImage } = await import("../lib/exportImage");
-            setImage(await exportImage());
+            const url = await exportImage();
+            setImage(url);
+            if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare) return;
+            const blob = await (await fetch(url)).blob();
+            const picture = new File([blob], filename, { type: blob.type });
+            if (navigator.canShare({ files: [picture] })) setFile(picture);
           } catch {
             setMessage("Image unavailable. You can still share the link.");
           }
@@ -72,6 +83,24 @@ export function ShelfActions({
           onFocus={(e) => e.target.select()}
         />
         <div className="actions">
+          {file && (
+            <button
+              id="share-image"
+              className="main-action"
+              onClick={async () => {
+                try {
+                  await navigator.share({ files: [file] });
+                  setMessage("");
+                } catch (error) {
+                  // Closing the share menu is not a failure.
+                  if ((error as Error).name !== "AbortError")
+                    setMessage("Sharing isn’t available. You can still download the image.");
+                }
+              }}
+            >
+              Share image
+            </button>
+          )}
           <button
             onClick={async () => {
               try {
@@ -86,7 +115,7 @@ export function ShelfActions({
             Copy link
           </button>
           {image && (
-            <a id="download" href={image} download={"yahallo-" + slug + ".jpg"}>
+            <a id="download" className={file ? undefined : "main-action"} href={image} download={filename}>
               Download image
             </a>
           )}

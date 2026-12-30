@@ -1,7 +1,11 @@
 import { useState, type ReactNode } from "react";
 
+// Links come first so that their own punctuation is never read as formatting.
+const formatting = /(https:\/\/[^\s<>()*`]+[^\s<>()*`.,!?:;'"]|\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|`[^`]+`)/g;
+
 function inline(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|`[^`]+`)/g).map((part, index) => {
+  return text.split(formatting).map((part, index) => {
+    if (part.startsWith("https://")) return <a key={index} className="note-link" href={part} target="_blank" rel="noreferrer">{part.slice(8).replace(/\/$/, "")}</a>;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{inline(part.slice(2, -2))}</strong>;
     if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
     if (part.startsWith("~~") && part.endsWith("~~")) return <s key={index}>{inline(part.slice(2, -2))}</s>;

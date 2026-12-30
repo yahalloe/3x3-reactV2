@@ -11,13 +11,14 @@ const portraits: Record<string,string> = {
   "hunter-x-hunter": "/anime/hunter-map-tall.jpg"
 };
 
-const originals:Record<string,string>={
-  frieren:"https://media.kitsu.app/anime/46474/poster_image/99d7df09d8cb9360b1e02825372ce612.jpg",
-  monogatari:"/anime/monogatari.jpg",
-  "hunter-x-hunter":"https://media.kitsu.app/anime/poster_images/6448/original.png"
+// The artwork each cover replaces: the provider's poster, and earlier covers that Studio may have saved.
+const originals:Record<string,string[]>={
+  frieren:["https://media.kitsu.app/anime/46474/poster_image/99d7df09d8cb9360b1e02825372ce612.jpg","/anime/frieren-woodland.jpg"],
+  monogatari:["/anime/monogatari.jpg","/anime/monogatari-sky.jpg"],
+  "hunter-x-hunter":["https://media.kitsu.app/anime/poster_images/6448/original.png","/anime/hunter-team.png"]
 };
 export function preferredCover(slug:string,url:string,locked=false){
-  return !locked && originals[slug]===url ? covers[slug] : undefined;
+  return !locked && originals[slug]?.includes(url) ? covers[slug] : undefined;
 }
 export function preferredPortrait(slug:string,url:string,locked=false){
   // Studio saves the cover path itself, so recognize that too.

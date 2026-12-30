@@ -67,9 +67,12 @@ async function prepare(item) {
   sources[url] = await createPoster(item.slug,data,{keep});
 }
 const originals = await readJson('scripts/original-art.json');
+// Saved years keep their artwork after a show leaves the archive.
+const years = await readJson('scripts/history.json');
 const artwork = [
   ...entries,
   ...originals.filter(({image})=>!image.endsWith('.gif')).map(({slug,image:cardImageUrl})=>({slug:'original-'+slug,cardImageUrl})),
+  ...years.flatMap(year=>year.shows).map(({slug,image:cardImageUrl})=>({slug:'history-'+slug,cardImageUrl})),
   ...shelves.filter(s=>s.coverImageUrl).map(s=>({slug:'shelf-'+s.slug,cardImageUrl:s.coverImageUrl})),
   ...entries.flatMap(a=>{
     const image = preferredPortrait(a.slug,a.detailImageUrl||a.cardImageUrl,a.artworkLocked);

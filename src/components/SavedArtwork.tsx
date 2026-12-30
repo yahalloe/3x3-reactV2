@@ -1,4 +1,5 @@
 import { responsivePoster } from "../lib/responsive";
+import { thumbnail } from "../lib/thumbnail";
 import { useEffect, useRef, useState } from "react";
 import { ArtworkPlaceholder } from "./ArtworkPlaceholder";
 
@@ -47,8 +48,10 @@ function ArtworkImage({ sizes, transitionName, sources, title, fit = "cover", fo
     };
   }, [source, loaded, lazy, webp, skipAvif, index]);
 
+  const waiting = loaded !== source ? thumbnail(webp) ?? poster?.blur : undefined;
+
   return <div className={`relative overflow-hidden bg-zinc-900 ${className}`}
-    style={poster?.blur && loaded !== source ? {backgroundImage:'url('+poster.blur+')',backgroundSize:'cover'} : undefined}>
+    style={waiting ? {backgroundImage:'url('+waiting+')',backgroundSize:'cover',backgroundPosition:`${focalX}% ${focalY}%`} : undefined}>
     {!source && <ArtworkPlaceholder loading={false} className="h-full w-full" />}
     {source && <picture>
       {avif && skipAvif !== source && <source type="image/avif" srcSet={avif} sizes={sizes}/>}

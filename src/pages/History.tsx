@@ -1,5 +1,6 @@
 import { Mark } from "../components/ArchiveIcon";
 import original from "../../scripts/original-art.json";
+import years from "../../scripts/history.json";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Footer } from "../components/Footer";
@@ -7,21 +8,28 @@ import { SavedArtwork } from "../components/SavedArtwork";
 import { useContent } from "../content/ContentProvider";
 import { historySizes } from "../lib/posterSizes";
 import { preferredCover } from "../lib/covers";
+import { compareLineups, lineups } from "../lib/lineups";
 
 // Source: the original archive in commit 22364b9, September 8, 2026.
+const start = { label: "September 2026", shows: original };
+
 export function History() {
-  const { getAnimeForCollection, getAnime, loading } = useContent();
-  const [past, setPast] = useState(true);
+  const { getAnimeForCollection, getAnime } = useContent();
+  const [selected, setSelected] = useState(start.label);
   useEffect(() => {
     document.title = "3×3 history · Yahallo";
   }, []);
-  const current = getAnimeForCollection("favorites").map((a) => ({
-    slug: a.slug,
-    title: a.title,
-    image:
-      preferredCover(a.slug, a.cardImageUrl, a.artworkLocked) || a.cardImageUrl,
-  }));
-  const other = past ? current : original;
+  const today = {
+    label: "Today",
+    shows: getAnimeForCollection("favorites").map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      image:
+        preferredCover(a.slug, a.cardImageUrl, a.artworkLocked) || a.cardImageUrl,
+    })),
+  };
+  const all = lineups([start, ...years], today);
+  const { shown, changed, summary } = compareLineups(all, selected);
   return (
     <>
       <main id="history" className="wrap">
@@ -31,33 +39,20 @@ export function History() {
           </h1>
         </div>
         <div className="history-dates flex">
-          <button
-            type="button"
-            aria-pressed={past}
-            onClick={() => setPast(true)}
-          >
-            September 2026
-          </button>
-          <button
-            type="button"
-            aria-pressed={!past}
-            onClick={() => setPast(false)}
-          >
-            Today
-          </button>
+          {all.map(({ label }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={label === shown.label}
+              onClick={() => setSelected(label)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <p className="description">
-          {loading
-            ? "Loading current picks…"
-            : original.length === current.length &&
-                original.every((a, i) => current[i]?.slug === a.slug)
-              ? "Same nine picks, same positions. Switch dates to compare the artwork."
-              : "Highlighted picks only appear in this lineup."}
-        </p>
+        <p className="description">{summary}</p>
         <div className="history-grid">
-          {(past ? original : current).map((item, i) => {
-            const changed =
-              !loading && !other.some((a) => a.slug === item.slug);
+          {shown.shows.map((item, i) => {
             const content = (
               <>
                 <SavedArtwork
@@ -73,13 +68,13 @@ export function History() {
             return getAnime(item.slug) ? (
               <Link
                 key={item.slug}
-                data-changed={changed}
+                data-changed={changed.has(item.slug)}
                 to={"/anime/" + item.slug}
               >
                 {content}
               </Link>
             ) : (
-              <div key={item.slug} data-changed={changed}>
+              <div key={item.slug} data-changed={changed.has(item.slug)}>
                 {content}
               </div>
             );

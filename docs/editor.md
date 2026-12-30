@@ -63,7 +63,7 @@ For ambiguous titles or specific seasons, check the slug mappings in [jikan.ts](
 
 ## Personal notes
 
-Under **Anime → Details**, expand **Personal notes and soundtrack**. Draft suggestions are optional. Review and personalize them before publishing. A line beginning with `Spoiler: ` creates a disclosure. A line beginning with `Spotify: ` followed by a public Spotify track URL offers a player that loads only on request.
+Under **Anime → Details**, expand **Personal notes and soundtrack**. Draft suggestions are optional. Review and personalize them before publishing. A line beginning with `Spoiler: ` creates a disclosure. A line beginning with `Spotify: ` followed by a public Spotify track URL offers a player that loads only on request. An `https://` address in a note becomes a link.
 
 ## Responsive artwork and social cards
 
@@ -89,4 +89,10 @@ Review changes to `scripts/settings.json`, `scripts/shelves.json`, `scripts/publ
 
 Poster sizes and quality are set in [variants.mjs](../scripts/variants.mjs). After changing them, bump `recipe` there and run `node scripts/prepare-posters.mjs --reencode` to rebuild every saved poster without contacting the artwork providers. Delete the files that `src/lib/posters.json` no longer lists.
 
-The build writes per-show HTML and social JPEGs to `dist/`. Check a direct anime URL with `npm run preview`. The history comparison uses the September 2026 list in `scripts/original-art.json` as a fixed baseline.
+The build writes per-show HTML and social JPEGs to `dist/`. [cards.ts](../scripts/cards.ts) draws the 1200×630 link previews. Check a direct anime URL with `npm run preview`.
+
+Studio saves the path of a cover from [covers.ts](../src/lib/covers.ts) with the show. When replacing one of those covers, add the old path to `originals` so that saved shows pick up the new artwork. [framing.ts](../src/lib/framing.ts) sets the default crop of each poster on a board.
+
+### Save a year
+
+The [history page](../src/pages/History.tsx) starts with the September 2026 list in `scripts/original-art.json`, followed by the years in `scripts/history.json`. At the end of a year, refresh the local snapshot as above, then run `node scripts/save-year.mjs` to add the current favorites. The latest saved year appears on the page once today's picks or artwork differ from it.

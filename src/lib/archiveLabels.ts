@@ -1,5 +1,4 @@
-import type { Collection } from "../content/ContentProvider";
-export function label(c: Collection) {
+export function label(c: { title: string }) {
   return (
     (
       {
@@ -10,6 +9,12 @@ export function label(c: Collection) {
       } as Record<string, string>
     )[c.title] ?? c.title.replace(/ 3[x×]3$/i, "")
   );
+}
+/** The heading above a collection, without its 3×3. */
+export function boardTitle(c: { slug: string; title: string }, homeTitle: string) {
+  return c.slug === "favorites"
+    ? homeTitle.replace(/yahalloe?['’]s/i, "Yahallo’s").replace(/\s*3[x×]3$/i, "")
+    : label(c);
 }
 export const notes: Record<string, string> = {
   hyouka: "My most rewatched show. The foreshadowing still gets me.",
@@ -54,12 +59,12 @@ export const notes: Record<string, string> = {
   "re-creators": "A love letter to anime and the people who make it.",
 };
 
-// Cards are links. Exclude spoiler disclosures, embedded players and profile fields.
+// Cards are links. Exclude spoiler disclosures, embedded players, profile fields and web addresses.
 export function cardExcerpt(note: unknown) {
   if (typeof note !== "string") return "";
   return note.split(/\r?\n/)
     .map(line => line.trim())
     .filter(line => !/^(spoiler|spotify|favorite character|first watched|favorite soundtrack)\s*:/i.test(line))
     .map(line => line.replace(/^[>-]\s+/, "").replace(/(\*\*|\*|~~|`)(.+?)\1/g, "$2"))
-    .join(" ").replace(/\s+/g, " ").trim().slice(0, 300);
+    .join(" ").replace(/\s*\(https:\/\/[^\s)]+\)|\s*https:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
 }
