@@ -13,7 +13,7 @@ import { collectionPath } from "../lib/publicNavigation";
 import { rememberPosition } from "../lib/archivePosition";
 import { label, notes } from "../lib/archiveLabels";
 import { Icon } from "./ArchiveIcon";
-import { useCarousel } from "../lib/useCarousel";
+import { posterCopies, useCarousel } from "../lib/useCarousel";
 import { Synopsis } from "./Synopsis";
 
 const detailCover = (item: Anime) =>
@@ -42,12 +42,10 @@ export function AnimePage() {
   const visible = list[visibleIndex] ?? anime;
   const mal = knownMalId(visible.slug);
   const single = count === 1;
-  const sequence = single
-    ? list
-    : Array.from(
-        { length: count + 4 },
-        (_, i) => list[(i + count - 2) % count],
-      );
+  const sequence = Array.from(
+    { length: count * posterCopies(count) },
+    (_, i) => list[i % count],
+  );
   const note = visible.editorNote || notes[visible.slug];
   return (
     <>
@@ -74,7 +72,7 @@ export function AnimePage() {
                 aria-label="Show artwork"
               >
                 {sequence.map((item, i) => {
-                  const selected = single || i === visibleIndex + 2;
+                  const selected = i === visibleIndex;
                   return (
                     <div
                       key={i + "-" + item.slug}
@@ -95,6 +93,7 @@ export function AnimePage() {
                         focalX={item.focalX}
                         focalY={item.focalY}
                       />
+                      <span className="shade" />
                     </div>
                   );
                 })}
