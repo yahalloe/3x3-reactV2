@@ -78,7 +78,8 @@ for (const [width, scale, path] of [[390,2,""], [390,3,""], [1440,1,""], [390,2,
   });
 }
 
-for (const [path, selector] of [["history",".past-art img[srcset]"], ["collections",".strip img"], ["anime/erased",".frame img"]]) {
+// The show carousel only lays out, and downloads, the posters near the selected one.
+for (const [path, selector] of [["history",".past-art img[srcset]"], ["collections",".strip img"], ["anime/erased",".frame:not([aria-hidden=true]:not([style*=block])) img"]]) {
   for (const [width, scale] of [[390,2], [820,2], [1440,1], [1440,2]]) {
     test('sharp artwork at ' + width + 'px @' + scale + 'x /' + path, async t => {
       await checkResolution(await board(t,width,scale,path), selector);
