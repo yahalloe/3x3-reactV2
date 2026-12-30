@@ -6,7 +6,7 @@ import { collectionPath } from "../lib/publicNavigation";
 import { cardExcerpt, label, notes } from "../lib/archiveLabels";
 import { rememberPosition, savedPosition } from "../lib/archivePosition";
 import { useEnhanced } from "../lib/useEnhanced";
-import { Mark, ShelfIcon } from "../components/ArchiveIcon";
+import { Mark } from "../components/ArchiveIcon";
 import { FeedCover } from "../components/FeedCover";
 import { ShelfActions } from "../components/ShelfActions";
 import { Footer } from "../components/Footer";
@@ -101,7 +101,7 @@ export function Home() {
     <>
       <main>
         <section className="intro">
-          <div className="wrap">
+          <div className="wrap home-intro">
             <h1>
               {title} <Mark>3×3</Mark>
             </h1>
@@ -116,12 +116,10 @@ export function Home() {
                   key={c.slug}
                   data-shelf={c.slug}
                   onClick={active === c.slug ? undefined : hapticTick}
-                  aria-label={label(c)}
-                  title={label(c)}
                   aria-current={active === c.slug ? "page" : undefined}
                   to={collectionPath(c.slug)}
                 >
-                  <ShelfIcon slug={c.slug} />
+                  {label(c)}
                 </Link>
               ))}
             </nav>

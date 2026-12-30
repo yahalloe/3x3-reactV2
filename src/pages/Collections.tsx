@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Footer } from "../components/Footer";
-import { Icon, Mark, ShelfIcon } from "../components/ArchiveIcon";
+import { Icon, Mark } from "../components/ArchiveIcon";
 import { useContent } from "../content/ContentProvider";
 import { label } from "../lib/archiveLabels";
 import { collectionPath } from "../lib/publicNavigation";
@@ -34,7 +34,6 @@ export function Collections() {
                     ))}
                   </div>
                   <h2>
-                    <ShelfIcon slug={c.slug} />
                     {label(c)} 3×3
                   </h2>
                   <span>
