@@ -8,9 +8,10 @@ export function FeedCover({ item, count, compact, index }: {
 }) {
   const board = compact !== undefined;
   const dense = compact && count === 9;
+  const source = preferredCover(item.slug,item.cardImageUrl,item.artworkLocked) || item.cardImageUrl;
   return <SavedArtwork className="cover" title=""
-    sizes={board ? posterSizes(count, compact) : stripSizes(count)}
-    sources={[preferredCover(item.slug,item.cardImageUrl,item.artworkLocked),item.cardImageUrl,item.detailImageUrl,getLocalArtwork(item.slug)]}
+    sizes={board ? posterSizes(count, compact, source) : stripSizes(count, source)}
+    sources={[source,item.cardImageUrl,item.detailImageUrl,getLocalArtwork(item.slug)]}
     focalX={item.focalX} focalY={item.focalY} priority={index < (dense ? 4 : 1)}
     lazy={index >= (dense ? 6 : 3)} transitionName={"art-"+item.slug}/>;
 }

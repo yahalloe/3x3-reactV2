@@ -31,19 +31,27 @@ async function board(t, width, deviceScaleFactor, path = "", scripts = true) {
   return page;
 }
 
-async function checkResolution(page) {
-  const images = await page.locator(".grid img").evaluateAll(async imgs => Promise.all(imgs.map(async img => {
+async function checkResolution(page, selector = ".grid img") {
+  const images = await page.locator(selector).evaluateAll(async imgs => Promise.all(imgs.map(async img => {
     img.loading = "eager";
     await img.decode();
     const widths = img.srcset.split(",").map(item => Number(item.match(/(\d+)w$/)[1]));
-    const required = img.getBoundingClientRect().width * window.devicePixelRatio;
+    // object-fit: cover draws artwork wider than its frame when the sides are cropped.
+    const drawn = Math.max(img.offsetWidth, img.offsetHeight * img.getAttribute("width") / img.getAttribute("height"));
+    // Browsers and rounding may settle for a size within a few percent of the drawn width.
+    const required = drawn * window.devicePixelRatio * .95;
     return {
-      expected: widths.find(w => w >= required) ?? widths.at(-1),
+      required: Math.min(required, widths.at(-1)),
+      // At most one step larger than needed keeps downloads small.
+      limit: widths[widths.findIndex(w => w >= Math.min(required, widths.at(-1))) + 1] ?? widths.at(-1),
       actual: Number(img.currentSrc.match(/-(\d+)\.(?:avif|webp)$/)[1]),
     };
   })));
   assert.ok(images.length);
-  for (const {expected,actual} of images) assert.equal(actual, expected);
+  for (const {required,limit,actual} of images) {
+    assert.ok(actual >= required, actual + "px is too small for " + required);
+    assert.ok(actual <= limit, actual + "px is more than " + limit);
+  }
 }
 
 test("prerender exposes real posters, dimensions and early priority without JavaScript", async t => {
@@ -68,6 +76,14 @@ for (const [width, scale, path] of [[390,2,""], [390,3,""], [1440,1,""], [390,2,
       await checkResolution(page);
     }
   });
+}
+
+for (const [path, selector] of [["history",".past-art img[srcset]"], ["collections",".strip img"], ["anime/erased",".frame img"]]) {
+  for (const [width, scale] of [[390,2], [820,2], [1440,1], [1440,2]]) {
+    test('sharp artwork at ' + width + 'px @' + scale + 'x /' + path, async t => {
+      await checkResolution(await board(t,width,scale,path), selector);
+    });
+  }
 }
 
 test("sharing and detail code load on demand and shared images use full resolution", async t => {
