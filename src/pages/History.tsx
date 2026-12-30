@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { SavedArtwork } from "../components/SavedArtwork";
 import { useContent } from "../content/ContentProvider";
+import { historySizes } from "../lib/posterSizes";
 import { preferredCover } from "../lib/covers";
 
 // Source: the original archive in commit 22364b9, September 8, 2026.
@@ -61,7 +62,7 @@ export function History() {
               <>
                 <SavedArtwork
                   sources={[item.image]}
-                  sizes="(max-width:700px) 30vw, 240px"
+                  sizes={historySizes(item.image)}
                   className="past-art"
                   title=""
                   lazy={i > 2}

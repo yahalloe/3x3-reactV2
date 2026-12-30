@@ -1,11 +1,9 @@
-import { prepareVariants } from './variants.mjs';
+import { createPoster } from './variants.mjs';
 const readJson = async file => JSON.parse(await readFile(file,'utf8'));
 let settings = await readJson('scripts/settings.json');
 let shelves = await readJson('scripts/shelves.json');
 const existing = await readJson('src/lib/posters.json');
-import sharp from 'sharp';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
 import { preferredCover } from '../src/lib/covers.ts';
 
 async function publishedCatalog() {
@@ -43,35 +41,30 @@ const entries = refresh ? await publishedCatalog() : JSON.parse(await readFile('
 if (!entries.length) throw Error("Refusing to replace the catalog with an empty list");
 const output = 'public/anime/responsive';
 await mkdir(output, { recursive: true });
+// Re-encode saved posters without contacting providers. Remote covers use their largest saved size.
+const reencode = process.argv.includes('--reencode');
 const sources = {};
 async function prepare(item) {
   if (!/^[a-z0-9-]+$/.test(item.slug)) throw Error("Invalid slug");
   const url = preferredCover(item.slug,item.cardImageUrl,item.artworkLocked) || item.cardImageUrl;
-  if (existing[url]?.avif && !process.argv.includes('--force')) {
-    sources[url]=existing[url];
+  const saved = existing[url];
+  if (saved?.avif && !reencode && !process.argv.includes('--force')) {
+    sources[url]=saved;
     return;
   }
-  let data;
+  let data, keep = false;
   if (/^\/anime\/[a-zA-Z0-9_ .-]+\.(jpe?g|png|webp|avif|gif)$/.test(url)) {
     data = await readFile('public' + url);
+  } else if (reencode && saved) {
+    data = await readFile('public' + saved.base + '-' + saved.widths.at(-1) + '.webp');
+    keep = true;
   } else {
     if (!['https://media.kitsu.app','https://cdn.myanimelist.net','https://s4.anilist.co'].includes(new URL(url).origin)) throw Error('Unsupported poster origin');
     const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(45000)});
     if (!response.ok) throw Error(url + ' ' + response.status);
     data = Buffer.from(await response.arrayBuffer());
   }
-  const base = '/anime/responsive/' + item.slug + '-' + createHash('sha256').update(data).digest('hex').slice(0,8);
-  const widths = [];
-  for (const width of [240,480,800]) {
-    const {data: image,info} = await sharp(data).rotate().resize({width,withoutEnlargement:true})
-      .webp({ quality: 76, effort: 5 }).toBuffer({resolveWithObject:true});
-    if (widths.includes(info.width)) break;
-    widths.push(info.width);
-    await writeFile('public'+base+'-'+info.width+'.webp',image);
-  }
-  const variant = {base,widths};
-  await prepareVariants({variant});
-  sources[url] = variant;
+  sources[url] = await createPoster(item.slug,data,{keep});
 }
 const originals = await readJson('scripts/original-art.json');
 const artwork = [
@@ -90,7 +83,4 @@ if (process.exitCode) throw Error("Posters incomplete. The existing manifest was
 if (refresh) await writeFile('scripts/settings.json', JSON.stringify(settings,null,2)+'\n');
 if (refresh) await writeFile('scripts/shelves.json', JSON.stringify(shelves,null,2)+'\n');
 if (refresh) await writeFile('scripts/published.json', JSON.stringify(entries,null,2)+'\n');
-for (const poster of Object.values(sources)) {
-  poster.height ??= (await sharp('public' + poster.base + '-' + poster.widths.at(-1) + '.webp').metadata()).height;
-}
 await writeFile('src/lib/posters.json', JSON.stringify(Object.fromEntries(Object.entries(sources).sort()),null,2)+'\n');

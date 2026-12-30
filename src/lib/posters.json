@@ -1,414 +1,473 @@
 {
   "/anime/86-eighty-six-lena-shin-4k--78.0_d.jpg": {
-    "base": "/anime/responsive/original-86-eighty-six-af2e43fd",
+    "base": "/anime/responsive/original-86-eighty-six-6d5f6447",
     "widths": [
       240,
-      480,
+      360,
       517
     ],
-    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMABAABIByJYgCdADPS+7IEAD9weFRpE5SKzbMphK1/n+/GhcrDT4jMCp5nEAA",
-    "avif": "/anime/responsive/original-86-eighty-six-af2e43fd-5de20105",
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoMABAABIByJYgCdADdkIEBdyAA/cHhUaROUjEOZhSCw0TUM42S6ykUz52WUUAA",
+    "avif": "/anime/responsive/original-86-eighty-six-6d5f6447-28e7a0e8",
     "height": 517
   },
   "/anime/bunnyGirl.jpg": {
-    "base": "/anime/responsive/original-bunny-girl-senpai-3e835fd0",
+    "base": "/anime/responsive/original-bunny-girl-senpai-19b467f1",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMABAABIByJbACdACUd4FwAPkcyRker1rg/3xKJ7L3CdWoC7w+hN/VUdLyYPUld4a98gdqC8AAAA==",
-    "avif": "/anime/responsive/original-bunny-girl-senpai-3e835fd0-328d4d8e",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoMABAABIByJbACdADhTg71UrUQAPkcyRqoeR7QdSPggz8ZoOashv43k+07fjtq3mpXWnNIE590AAAA",
+    "avif": "/anime/responsive/original-bunny-girl-senpai-19b467f1-6710cc0c",
     "height": 800
   },
   "/anime/frieren-woodland.jpg": {
-    "base": "/anime/responsive/frieren-0644f0e7",
+    "base": "/anime/responsive/frieren-151f87a8",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMABAABIByJagCdAEUUpq+gAD9jN/SH2hH6cqHmcTogFIfEbIIIFJawc/J7tbyxSSgAA==",
-    "avif": "/anime/responsive/frieren-0644f0e7-29a7903d",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoMABAABIByJagCdADzn8d58QAA/SYFcJbEhGIoSlt3IwbILBHFn+lZ530haY/tYXgAAA==",
+    "avif": "/anime/responsive/frieren-151f87a8-4210dec9",
     "height": 649
   },
   "/anime/frierenTrio.jpg": {
-    "base": "/anime/responsive/original-frieren-b07296d7",
+    "base": "/anime/responsive/original-frieren-acff3a58",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAQCdASoMABAABIByJYwC7AEO/hYLymAA/ujkliacewj16HPVoSbPe2YAAA==",
-    "avif": "/anime/responsive/original-frieren-b07296d7-cf531a7e",
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAQCdASoMABAABIByJYwC7AEO/hYLymAA/ujkliacewj16HOXxpzKpSAAAA==",
+    "avif": "/anime/responsive/original-frieren-acff3a58-473ad047",
     "height": 450
   },
   "/anime/hunter-team.png": {
-    "base": "/anime/responsive/hunter-x-hunter-cbed6b62",
+    "base": "/anime/responsive/hunter-x-hunter-5af42211",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMABAABIByJZACdAD0C5Wp1AD8byvvZcLgl1bRkd5RtZaerkemqJhQH8F/XwAA",
-    "avif": "/anime/responsive/hunter-x-hunter-cbed6b62-eae7f0ba",
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMABAABIByJZgCdAD0CtoJ4AD8byvvZcoOvve/ftkxOSoGBNNdaq9sud7YgAAA",
+    "avif": "/anime/responsive/hunter-x-hunter-5af42211-e9fde856",
     "height": 651
   },
   "/anime/hunterhunter.avif": {
-    "base": "/anime/responsive/original-hunter-x-hunter-128b10ba",
+    "base": "/anime/responsive/original-hunter-x-hunter-a7294f8e",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoMABAABIByJYgCdAB+qAAA/RHqhci5VB7kkjPWTVlW1E8613AAAA==",
-    "avif": "/anime/responsive/original-hunter-x-hunter-128b10ba-7d26cb43",
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoMABAABIByJYgCdAB+qAAA/RHqhci5VB8CZ9hVhlZVs8bqZIAAAA==",
+    "avif": "/anime/responsive/original-hunter-x-hunter-a7294f8e-fac70bc3",
     "height": 318
   },
   "/anime/hyouka.jpg": {
-    "base": "/anime/responsive/shelf-favorites-1d170a00",
+    "base": "/anime/responsive/shelf-favorites-90c08743",
     "widths": [
       240,
+      360,
       480,
       675
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMABAABIByJQBdgB5O80LcYAD+5hLxc76GrBpZ/yvkfYkL3X0/bfzLtQmKYwJOS7UwAA==",
-    "avif": "/anime/responsive/shelf-favorites-1d170a00-13700242",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMABAABIByJQBdgB49kv2yIAD+5hLxc76Grku0pkelfSOGIgueKGPDoH7biqtGialL0QAA",
+    "avif": "/anime/responsive/shelf-favorites-90c08743-2a8e5afc",
     "height": 675
   },
   "/anime/kayo.jpg": {
-    "base": "/anime/responsive/shelf-drama-7ee23755",
+    "base": "/anime/responsive/shelf-drama-f0c6bfa1",
     "widths": [
       240,
+      360,
       480,
       539
     ],
-    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAgCdASoMABAABIByJYgCdAEfnxPqZ0EAAMxMn4PVZO5lalmJfQYPGwFCpLa9RUZ7ZcXBxVuFVBNKsAA=",
-    "avif": "/anime/responsive/shelf-drama-7ee23755-a18f9cd2",
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAgCdASoMABAABIByJYgCdAEfnxPqZ0EAAMxMn4PVZO5lalmJfQYPGwFCpLa4FWOTq5yOQZOoym2mQAA=",
+    "avif": "/anime/responsive/shelf-drama-f0c6bfa1-2d2ab3de",
     "height": 539
   },
   "/anime/madeInAbyss1.jpg": {
-    "base": "/anime/responsive/original-made-in-abyss-8af30761",
+    "base": "/anime/responsive/original-made-in-abyss-8d534c36",
     "widths": [
       240,
+      360,
       480,
       708
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMABAABIByJQBOgCBvq3KN+AD+6yWrOhv1Mgu5lMSegoLGGvbxgH7FYgwVuhiaYNAAAA==",
-    "avif": "/anime/responsive/original-made-in-abyss-8af30761-de0d138a",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMABAABIByJQBOgCB0byFUAAD+6yWrOhwzPv8stiqnzr0yvBx3HE8nurOMUL93XAA=",
+    "avif": "/anime/responsive/original-made-in-abyss-8d534c36-2634c7a8",
     "height": 708
   },
   "/anime/monogatari-sky.jpg": {
-    "base": "/anime/responsive/monogatari-beda6120",
+    "base": "/anime/responsive/monogatari-67db6565",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAACQAQCdASoMABAABIByJbACdABcfAAAzPTq3gHYgVJkOdnKc9ka/cMrt/216eblh7gAAA==",
-    "avif": "/anime/responsive/monogatari-beda6120-ecd8475e",
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABwAQCdASoMABAABIByJbACdAAhQADM9OreAdvBJSZU0aDx669ka/cMrt/216eblh7gAA==",
+    "avif": "/anime/responsive/monogatari-67db6565-0d1ebd34",
     "height": 628
   },
   "/anime/monogatari.jpg": {
-    "base": "/anime/responsive/original-monogatari-9e422eee",
+    "base": "/anime/responsive/original-monogatari-1aa95898",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMABAABIByJbACdAClk2KmAADM9Z+deAQQnzW2J3ZGv29RCuTNK3p3R06poAAA",
-    "avif": "/anime/responsive/original-monogatari-9e422eee-686a7915",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACwAQCdASoMABAABIByJbACdABYb0AAAMz1n514BN7dr45URp+bsjX7eohXJmlb6WDvaxFAAAA=",
+    "avif": "/anime/responsive/original-monogatari-1aa95898-66a1205c",
     "height": 460
   },
   "/anime/oregairu.jpg": {
-    "base": "/anime/responsive/shelf-romcom-3a7f75e4",
+    "base": "/anime/responsive/shelf-romcom-7b1b214a",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoMABAABIByJbACdADynj5igADyWuSCXjiu/y8g+YQ6StDsnlUaJ8qwwIp9BtYUK7MzfYSbkoAAAA==",
-    "avif": "/anime/responsive/shelf-romcom-3a7f75e4-103ed160",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMABAABIByJbACdADyUQ0gAPJa5IJeOK7/L2HLzCHSYkKtjcYp1BwNNh9twifJik8wKem5KfAAAA==",
+    "avif": "/anime/responsive/shelf-romcom-7b1b214a-49f089c4",
     "height": 800
   },
   "/anime/rere.jpg": {
-    "base": "/anime/responsive/shelf-music-fc21ff8d",
+    "base": "/anime/responsive/shelf-music-9ad7dff7",
     "widths": [
       240,
+      360,
       480,
       640
     ],
-    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMABAABIByJZwAAlePclvRAAD+8i2qY3wyrwWeKSqroZ26D2zwWauj71/XFfHGf5x/kse1vcggQAAA",
-    "avif": "/anime/responsive/shelf-music-fc21ff8d-40321d55",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMABAABIByJZwAAleP0+zbCAD+8jRTHdmMI7S4/4l+G9LX/ZirYYAicSlIP2OHzWCD/jHW2NqHAAAA",
+    "avif": "/anime/responsive/shelf-music-9ad7dff7-c2a619aa",
     "height": 640
   },
   "/anime/suzumiya.jpg": {
-    "base": "/anime/responsive/original-suzumiya-e4c7bf4e",
+    "base": "/anime/responsive/original-suzumiya-948f70e7",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoMABAABIByJQBOgtQBnVRNmmAA/pTMGB2mIcgXs39pCYW+bf+8E9/Ad+GaXjnEB+AAAA==",
-    "avif": "/anime/responsive/original-suzumiya-e4c7bf4e-a4711308",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoMABAABIByJQBOgCHfl+WAAP6UzBpXNTbWTcrxaCQgPoSLChbENu3J0QkAZ5+54QyAAA==",
+    "avif": "/anime/responsive/original-suzumiya-948f70e7-336b7dcc",
     "height": 800
   },
   "https://media.kitsu.app/anime/43248/poster_image/15bde2e7e34cfe1df761535a69faffb8.png": {
-    "base": "/anime/responsive/edgerunner-74f6ddc8",
+    "base": "/anime/responsive/edgerunner-591fa24f",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMABAABIByJbACdAD0VFnl+kAA/qM0XL0JZA01SgGQmsEkR1v1ZslA4lHYf754JEEe7Ewke1lByrgMzNAAAA==",
-    "avif": "/anime/responsive/edgerunner-74f6ddc8-ca74fa9c",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoMABAABIByJbACdADZOvba4AD+ozRcz/Qb4B86rjzaNau0zMyuSEHO2dtfNJJ0BvuKuj5hX1fczPuHUHAAAA==",
+    "avif": "/anime/responsive/edgerunner-591fa24f-360a1034",
     "height": 1120
   },
   "https://media.kitsu.app/anime/44778/poster_image/0f580b346f34fdb60234152ad2fa2b28.jpg": {
-    "base": "/anime/responsive/mal-49233-0cbd3b6c",
+    "base": "/anime/responsive/mal-49233-87162774",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoMABAABIByJQBOgBu0leolbYVAAP7vYWHyXiAyGXCGVlU4eda968lZA3AcC6P5dBgAAA==",
-    "avif": "/anime/responsive/mal-49233-0cbd3b6c-4fb706c6",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoMABAABIByJQBOgBu0lveAJEAA/u9hYw0hj2sY3iDIkrrNqfgkBCC2Onp+YPS2gGcuAAAA",
+    "avif": "/anime/responsive/mal-49233-87162774-3226a417",
     "height": 1131
   },
   "https://media.kitsu.app/anime/46299/poster_image/9f28279bf2d588e7be468cb835f70af6.jpg": {
-    "base": "/anime/responsive/the-dangers-in-my-heart-5f06e719",
+    "base": "/anime/responsive/the-dangers-in-my-heart-e609cd2a",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoMABAABIByJbACdADWbrUAAP5fGq0ZyAALi2V4c5L2a2pKqWNgH4u/XQ0LVnjOGPX4AAAA",
-    "avif": "/anime/responsive/the-dangers-in-my-heart-5f06e719-d12319c3",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoMABAABIByJbACdADdKR38/IAA/l8arRnGDjf6w8OsAgIcaQOV+K1OuctxzbySWf/IcgAA",
+    "avif": "/anime/responsive/the-dangers-in-my-heart-e609cd2a-ad4cf4eb",
     "height": 1133
   },
   "https://media.kitsu.app/anime/47083/poster_image/1e25d26e74707ada861514620f630da8.jpg": {
-    "base": "/anime/responsive/the-apothecary-diaries-d745f564",
+    "base": "/anime/responsive/the-apothecary-diaries-6e0bf4e2",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoMABAABIByJZgCdAECtOp9XAAA/uQfNjekAcRxFX/Ux4s63fpGmmePnVYWKalx6HNJ2UAAAAA=",
-    "avif": "/anime/responsive/the-apothecary-diaries-d745f564-578640f4",
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoMABAABIByJZgCdADg/g2dnAAA/uQhrDpmobXr3uxZMCU8IsSrcML+Il/KRd009r2p4CuAAAA=",
+    "avif": "/anime/responsive/the-apothecary-diaries-6e0bf4e2-27784002",
     "height": 1137
   },
   "https://media.kitsu.app/anime/48312/poster_image/5396666df6c647e6bf250611d9532037.jpg": {
-    "base": "/anime/responsive/makeine-b08a884c",
+    "base": "/anime/responsive/makeine-68eab413",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAgCdASoMABAABIByJbACdAEfkAFcaqzYAAD+2ky6vH/3jYUV7iiZF0frDkCpJ0//Fsu/nL6/r107kxAAAA==",
-    "avif": "/anime/responsive/makeine-b08a884c-7e1e1f28",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoMABAABIByJbACdAEfkAFcahAAAP7aTLq8f/eNhRXuKJkXR+sOQTRfFdJfb13YnnDL166dyYgAAA==",
+    "avif": "/anime/responsive/makeine-68eab413-e5c9dd54",
     "height": 650
   },
   "https://media.kitsu.app/anime/49746/poster_image/1e33406be0996193329715bcff53deb0.jpg": {
-    "base": "/anime/responsive/mal-61316-c2ebfaf2",
+    "base": "/anime/responsive/mal-61316-d6a6112f",
     "widths": [
       240,
+      360,
       460
     ],
-    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoMABAABIByJZACdADdD652AADOJ7T7lESkjPHyqJ9wp+9LQRnlUkfJO7/WNAY8pV04rQbeuCstVptlaByAAA==",
-    "avif": "/anime/responsive/mal-61316-c2ebfaf2-c6335302",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAQCdASoMABAABIByJZACdADbrFxgAM4ntPuURKSM83i6jjW8o2lyR70LJBMtxlR1PFZYO+SJCL6LtFKDwyqoKSpkAAAA",
+    "avif": "/anime/responsive/mal-61316-d6a6112f-f449d267",
     "height": 610
   },
   "https://media.kitsu.app/anime/poster_images/10028/original.jpeg": {
-    "base": "/anime/responsive/mal-28851-ba608176",
+    "base": "/anime/responsive/mal-28851-d1e85827",
     "widths": [
       240,
+      360,
       480,
       640
     ],
-    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMABAABIByJbACdAEGCCqAAP6usMpVLk/GzsDXf0JRaQMEbfrlTDTdBofT2zDHift7w1WAZIgAAA==",
-    "avif": "/anime/responsive/mal-28851-ba608176-f6ea6070",
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAQCdASoMABAABIByJbACdAEG3yDQAP6usMpVLk/GzsDVGxmyHULROcewn9wuyfIYY8T9veGqwDJEAAA=",
+    "avif": "/anime/responsive/mal-28851-d1e85827-110f8387",
     "height": 905
   },
   "https://media.kitsu.app/anime/poster_images/11110/original.png": {
-    "base": "/anime/responsive/erased-890ba37b",
+    "base": "/anime/responsive/erased-272c946a",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoMABAABIByJQBOgCHZDo0q4gAA/vM0znFyDWhR9cSLEpwduu640HKvVEVHE4UgAAA=",
-    "avif": "/anime/responsive/erased-890ba37b-e0da7b60",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoMABAABIByJQBdgCHZDo0q4gAA/vM0znFyDWhR9cSLEpwqexteGaHhR/bMtiUmmAA=",
+    "avif": "/anime/responsive/erased-272c946a-329ed5b5",
     "height": 1158
   },
   "https://media.kitsu.app/anime/poster_images/11614/original.jpg": {
-    "base": "/anime/responsive/mal-32281-fbc8d8cf",
+    "base": "/anime/responsive/mal-32281-80e1ab3a",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoMABAABIByJbACdADbWlkpJJEAAP6f4ASG7qQdl+Tugn8WWaxF5VUXNnT/JLvwAGuEew/jf6yVcOyEHkAAAA==",
-    "avif": "/anime/responsive/mal-32281-fbc8d8cf-28497b4e",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMABAABIByJbACdADbWlk8LpgA/p/gBIb+6D2ILocVaHI1Eom5wGtyLpfih5qO4RwXe/G/1kqwtiT27gAAAA==",
+    "avif": "/anime/responsive/mal-32281-80e1ab3a-b70b1f01",
     "height": 1131
   },
   "https://media.kitsu.app/anime/poster_images/13055/original.jpg": {
-    "base": "/anime/responsive/re-creators-e2ae761a",
+    "base": "/anime/responsive/re-creators-e6360e8a",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMABAABIByJQBdgBPCz3XuAAD2sYH1SQ01f3wogvOtLzPyGHvPfdj4jeVYsg6AAAA=",
-    "avif": "/anime/responsive/re-creators-e2ae761a-55c3c08f",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMABAABIByJQBdgBtl79yOQAD8EpjKGIXizAsIc8bq8aaEeK4JTIoGwOe4TH4AAAA=",
+    "avif": "/anime/responsive/re-creators-e6360e8a-223b5459",
     "height": 1123
   },
   "https://media.kitsu.app/anime/poster_images/13273/original.jpg": {
-    "base": "/anime/responsive/made-in-abyss-ad95a541",
+    "base": "/anime/responsive/made-in-abyss-12d0606b",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAQCdASoMABAABIByJYwAAs/W7wgAAP35/C485bneDM3r24ejlJ7q12By7+lHAAA=",
-    "avif": "/anime/responsive/made-in-abyss-ad95a541-8899311b",
+    "blur": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADQAQCdASoMABAABIByJYwAAtx69SbtAAD9+fwuPOT8pvmWtD2F2aQZdOzf0o4A",
+    "avif": "/anime/responsive/made-in-abyss-12d0606b-7dfa0e57",
     "height": 1067
   },
   "https://media.kitsu.app/anime/poster_images/41056/original.jpg": {
-    "base": "/anime/responsive/bunny-girl-senpai-7f661998",
+    "base": "/anime/responsive/bunny-girl-senpai-a167cae9",
     "widths": [
       240,
+      360,
       480,
+      640,
       750
     ],
-    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoMABAABIByJbACdAECoCJcAADOPTODpyEC9U/65tinXoemZT8HyNO5AGS/ieTB6rYko5NfRyDfjlBoAAA=",
-    "avif": "/anime/responsive/bunny-girl-senpai-7f661998-27fe8663",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAQAgCdASoMABAABIByJbACdAEYEWZqaWWAAM49M4EyyE7ynj8K5l4B1Ojmt+3XRlSD+nkweq2JKOTX0cg345QaAAA=",
+    "avif": "/anime/responsive/bunny-girl-senpai-a167cae9-40e65352",
     "height": 1060
   },
   "https://media.kitsu.app/anime/poster_images/41373/original.jpg": {
-    "base": "/anime/responsive/kaguya-sama-fd205768",
+    "base": "/anime/responsive/kaguya-sama-a3d7dc85",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoMABAABIByJbAAAlKDg+ZwAP6ri3c0eO8I/nY2l6Hy1zQYvzdQPCi6XO6+oz2yeM9pUAAA",
-    "avif": "/anime/responsive/kaguya-sama-fd205768-924d0afd",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoMABAABIByJbAAAlKBwzQAAP6ri3c0eO8KA7Y/xXsZfUwNiJOBHVetsjjU3QT7ZPGe0qAA",
+    "avif": "/anime/responsive/kaguya-sama-a3d7dc85-66fda451",
     "height": 728
   },
   "https://media.kitsu.app/anime/poster_images/43066/original.jpg": {
-    "base": "/anime/responsive/86-eighty-six-8ca8e56f",
+    "base": "/anime/responsive/86-eighty-six-525607c2",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACwAQCdASoMABAABIByJZACdAEOT1uAAP6w24pYkL6fBohfy5GVIL6vEg4T5Tk7Hy7DaN4hgAA=",
-    "avif": "/anime/responsive/86-eighty-six-8ca8e56f-981eb5d0",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoMABAABIByJZACdAEOvGx28+QAAP6w24pYkL6e9m80zTQfmu0q23MWEH5JvsegmgAAAA==",
+    "avif": "/anime/responsive/86-eighty-six-525607c2-e4d6eb41",
     "height": 1133
   },
   "https://media.kitsu.app/anime/poster_images/6686/original.jpg": {
-    "base": "/anime/responsive/hyouka-a73fd482",
+    "base": "/anime/responsive/hyouka-9b1bb687",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoMABAABIByJQBOgCFp+A/p0hgAAP7XFBk4PQ0pGeO6cLxkhNj9I1znHPp0NXi5PvIAAA==",
-    "avif": "/anime/responsive/hyouka-a73fd482-355a95a1",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMABAABIByJQBOgCHSQ3ggQAD+1xO1eAWKGQd7ygLcvLO/0kcEic+TUMsQgTs4S6gxgAAA",
+    "avif": "/anime/responsive/hyouka-9b1bb687-fc9a30eb",
     "height": 1126
   },
   "https://media.kitsu.app/anime/poster_images/7023/original.jpg": {
-    "base": "/anime/responsive/sakurasou-82bf6d68",
+    "base": "/anime/responsive/sakurasou-45c804ab",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACQAQCdASoMABAABIByJQAASWyYyKwA++uh8YyeLzHXkVrAa/1rEMP3FyksgkEuKblYKAAA",
-    "avif": "/anime/responsive/sakurasou-82bf6d68-8349d129",
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACQAQCdASoMABAABIByJQAASWyY0GgA++Klqv0zAYH1rIAAW5OIK+PGosBki6UsZGUY3HAA",
+    "avif": "/anime/responsive/sakurasou-45c804ab-b7051aad",
     "height": 1089
   },
   "https://media.kitsu.app/anime/poster_images/7160/original.jpg": {
-    "base": "/anime/responsive/chuunibyou-3907ba69",
+    "base": "/anime/responsive/chuunibyou-675d9d3f",
     "widths": [
       240,
+      360,
       480,
+      640,
       735
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMABAABIByJbACdAEO/V/veAD+8REdlqbdTl4U5qgXMv97fSAWZ1boWpRbDdhpxtAAAA==",
-    "avif": "/anime/responsive/chuunibyou-3907ba69-3cf103fd",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoMABAABIByJbACdAEO+vBINQAA/vERHZaYNd2JxukPs2ClkFHHAEzX0jMfRSTuStgAAA==",
+    "avif": "/anime/responsive/chuunibyou-675d9d3f-ca5e54fd",
     "height": 1040
   },
   "https://media.kitsu.app/anime/poster_images/7169/original.jpg": {
-    "base": "/anime/responsive/oregairu-5b59882e",
+    "base": "/anime/responsive/oregairu-d666cffb",
     "widths": [
       240,
+      360,
       480,
+      640,
       728
     ],
-    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoMABAABIByJYwAAprHV2m/5AAA/uuvWXftwGqIdCNVQ6uyYf19IuFV+pG/2qeRarLAe5uxgAA=",
-    "avif": "/anime/responsive/oregairu-5b59882e-3dddd103",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoMABAABIByJYwAApe/1SJqAAD+669Zd+3Aaoh0I1VDq7KStUiYEesZtJBgFKPP6W4fGA9zdjAAAA==",
+    "avif": "/anime/responsive/oregairu-d666cffb-f1b4dcf3",
     "height": 1024
   },
   "https://media.kitsu.app/anime/poster_images/751/original.jpg": {
-    "base": "/anime/responsive/suzumiya-9161536a",
+    "base": "/anime/responsive/suzumiya-a7d6ec74",
     "widths": [
       240,
-      480,
+      360,
       490
     ],
-    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMABAABIByJYgCdADZPWRI8AAA/N28CT88ouW+ZOg7tVVyFJq+dEfDKU0VB6xwHI2/7Y/5+JPAAA==",
-    "avif": "/anime/responsive/suzumiya-9161536a-252bdadf",
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAgCdASoMABAABIByJYgCdADcpJnO1kVAAPzdvAk/PKLvwZKUiFJm+1C96F2XO0/LPoIp3Ku5mbEyiAA=",
+    "avif": "/anime/responsive/suzumiya-a7d6ec74-ef4829c7",
     "height": 710
   },
   "https://media.kitsu.app/anime/poster_images/7708/original.jpg": {
-    "base": "/anime/responsive/golden-time-efde0075",
+    "base": "/anime/responsive/golden-time-226fcef6",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMABAABIByJbACdADcnhsngAD8xP4lJAxdzYZmsbcwh+/FDiDDcu49w3jCjfYW0IFYAAAA",
-    "avif": "/anime/responsive/golden-time-efde0075-c820ca83",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMABAABIByJbACdADX6SwgAPzJ8ofCbHpN2issGM2iXAHLiLNYQ2lEcvoC8focJptkrGP6TAAAAA==",
+    "avif": "/anime/responsive/golden-time-226fcef6-55c23f5a",
     "height": 1165
   },
   "https://media.kitsu.app/anime/poster_images/7821/original.jpg": {
-    "base": "/anime/responsive/nisekoi-7f50045c",
+    "base": "/anime/responsive/nisekoi-6d266653",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoMABAABIByJbACdADbGnLAAP7F6o6cDg0QsdyZuIy1Dz7UH/wkjausd/xVvNRgb4lN5RMvHUb1yAAA",
-    "avif": "/anime/responsive/nisekoi-7f50045c-016721ea",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMABAABIByJbACdAEfBF5AFgAA/sXqlHQ1nncX02ifDw7a+9kh5bQYIPEU5fGWD8SvFFHLBOB84B3KVfQAAA==",
+    "avif": "/anime/responsive/nisekoi-6d266653-f4067a8e",
     "height": 1193
   },
   "https://media.kitsu.app/anime/poster_images/7982/original.jpg": {
-    "base": "/anime/responsive/mal-17729-2b04f47c",
+    "base": "/anime/responsive/mal-17729-6070c1b1",
     "widths": [
       240,
-      480,
+      360,
       490
     ],
-    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoMABAABIByJbACdAD60WUcmAAA/NLBywht5drhuA6hxhlgcRFgT3eo1RvtPmOE8wrXbUhLnz5VVyVmQAA=",
-    "avif": "/anime/responsive/mal-17729-2b04f47c-37aeed75",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoMABAABIByJbACdAD604LQdJAA/NLBzHYvFXLc6lDb1ty1mcBQKG9PSqY+lYogEQkYpZ17oq4WVIAA",
+    "avif": "/anime/responsive/mal-17729-6070c1b1-542d4b12",
     "height": 710
   },
   "https://media.kitsu.app/anime/poster_images/8135/original.png": {
-    "base": "/anime/responsive/tamako-love-story-c164fd55",
+    "base": "/anime/responsive/tamako-love-story-7d7972a4",
     "widths": [
       240,
+      360,
       480,
+      640,
       800
     ],
-    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAgCdASoMABAABIByJZgCdAEO9Jjq2TiwAN5ie07WW1J4QeiY+rkbHloQowCaEvCYz0grq9XBJXFAAAA=",
-    "avif": "/anime/responsive/tamako-love-story-c164fd55-d3ad8f3e",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoMABAABIByJaACdAEOzphX6xAAAN5ie07WW1J3G9KCglnoTIFLX4N9OGaQeN6WsAnMVcElcUAAAA==",
+    "avif": "/anime/responsive/tamako-love-story-7d7972a4-55280114",
     "height": 1158
   },
   "https://media.kitsu.app/anime/poster_images/8406/original.jpg": {
-    "base": "/anime/responsive/saekano-807cb934",
+    "base": "/anime/responsive/saekano-e90ca629",
     "widths": [
       240,
+      360,
       480,
+      640,
       740
     ],
-    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMABAABIByJQBOgBtsVp5o1gD4wKUR1k9hglO1UJK6A1LQLpVw3CRJYaS0A5OAAAA=",
-    "avif": "/anime/responsive/saekano-807cb934-9408f91a",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoMABAABIByJQBOgBtsvEwc9wAA+MDBEZ2+Yvzi+8BSZxtQ7R4py4bGmQa/Id5MQAA=",
+    "avif": "/anime/responsive/saekano-e90ca629-d30cdb28",
     "height": 1045
   }
 }
