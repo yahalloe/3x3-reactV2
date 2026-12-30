@@ -100,12 +100,12 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
 test("the text and counter change with the dots while a finger is still down, including wraparound", async (t) => {
   const page = await phone(t);
   await page.goto(url + "/anime/hyouka");
-  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
+  await page.waitForFunction(() => document.querySelector(".frame[aria-hidden=false]")?.style.transform);
   const client = await page.context().newCDPSession(page);
   const read = () => page.evaluate(() => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const widths = [...document.querySelectorAll(".dots button")]
-        .map(dot => parseFloat(window.getComputedStyle(dot, "::before").width));
+        .map(dot => parseFloat(window.getComputedStyle(dot).getPropertyValue("--active")));
       const widest = widths.indexOf(Math.max(...widths));
       resolve({
         title: document.querySelector("article h1").textContent,
@@ -327,7 +327,7 @@ test("rapid poster swipes wrap, reverse and keep the poster, dot and URL togethe
   const page = await phone(t);
   await page.goto(url + "/anime/86-eighty-six");
   const rail = page.locator(".rail");
-  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
+  await page.waitForFunction(() => document.querySelector(".frame[aria-hidden=false]")?.style.transform);
   const client = await page.context().newCDPSession(page);
   const flick = async (dx, dy = 0) => {
     const box = await rail.boundingBox();
@@ -375,7 +375,7 @@ test("the dot follows the finger during a swipe, before it is released", async t
   const page = await phone(t);
   await page.goto(url + "/anime/86-eighty-six");
   const rail = page.locator(".rail");
-  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
+  await page.waitForFunction(() => document.querySelector(".frame[aria-hidden=false]")?.style.transform);
   const client = await page.context().newCDPSession(page);
   const box = await rail.boundingBox();
   const touch = (type, dx) => client.send("Input.dispatchTouchEvent", {
@@ -386,11 +386,13 @@ test("the dot follows the finger during a swipe, before it is released", async t
   const read = home => page.evaluate(home => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const el = document.querySelector(".rail");
-      const [first, second] = el.querySelectorAll(".frame");
+      const frame = el.querySelectorAll(".frame")[home].getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const step = frame.width + parseFloat(window.getComputedStyle(el).columnGap);
       const buttons = [...document.querySelectorAll(".dots button")];
-      const widths = buttons.map(dot => parseFloat(window.getComputedStyle(dot, "::before").width));
+      const widths = buttons.map(dot => 7 + 14 * parseFloat(window.getComputedStyle(dot).getPropertyValue("--active")));
       resolve({
-        moved: el.scrollLeft / (second.offsetLeft - first.offsetLeft),
+        moved: (rect.x + rect.width / 2 - frame.x - frame.width / 2) / step,
         from: widths[home],
         to: widths[(home + 1) % widths.length],
         before: widths.at(home - 1),
@@ -416,6 +418,58 @@ test("the dot follows the finger during a swipe, before it is released", async t
   await page.waitForTimeout(180);
   const end = await read(await current());
   assert.deepEqual([end.from, end.to, end.before], [21, 7, 7]);
+});
+
+test("desktop trackpad, drag and arrows move one smooth step at a time", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  await page.route("https://**/*", route => route.abort());
+  await page.goto(url + "/anime/hyouka");
+  await page.waitForFunction(() => document.querySelector(".frame[aria-hidden=false]")?.style.transform);
+  const box = await page.locator(".rail").boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  const lands = async (slug, title) => {
+    await page.waitForURL(url + "/anime/" + slug);
+    await page.waitForTimeout(300);
+    assert.equal(page.url(), url + "/anime/" + slug);
+    assert.equal(await page.locator(".dots [aria-current]").getAttribute("title"), title);
+    assert.equal(await page.locator("article h1").innerText(), title);
+    const frame = await page.locator(".frame[aria-hidden=false]").boundingBox();
+    assert.ok(Math.abs(frame.x + frame.width / 2 - x) < 0.5, "the poster rests in the center");
+  };
+  // The fingers lift after a few events and the system sends fading momentum.
+  const swipe = async sign => {
+    for (let i = 0; i < 45; i++) {
+      await page.mouse.wheel(sign * (i < 12 ? 18 : Math.max(1, 18 * 0.87 ** (i - 11))), 0);
+      await page.waitForTimeout(10);
+    }
+  };
+  await page.evaluate(() => {
+    window.places = [];
+    (function watch() {
+      window.places.push(document.querySelector(".frame").getBoundingClientRect().x);
+      requestAnimationFrame(watch);
+    })();
+  });
+  await swipe(1);
+  await lands("edgerunner", "Cyberpunk: Edgerunners");
+  const fractional = await page.evaluate(() => {
+    const moves = window.places.slice(1).map((x, i) => x - window.places[i]).filter(Boolean);
+    return moves.filter(move => Math.abs(move - Math.round(move)) > 0.02).length / moves.length;
+  });
+  assert.ok(fractional > 0.5, "posters are not rounded to whole pixels while moving");
+  await swipe(-1);
+  await lands("hyouka", "Hyouka");
+  await swipe(-1);
+  await lands("86-eighty-six", "86: Eighty-Six");
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x - i * 20, y);
+  await page.mouse.up();
+  await lands("hyouka", "Hyouka");
+  for (const key of ["ArrowRight", "ArrowLeft", "ArrowRight"]) await page.keyboard.press(key);
+  await lands("edgerunner", "Cyberpunk: Edgerunners");
 });
 
 test("wheel down goes to the previous show and wheel up goes to the next", async t => {

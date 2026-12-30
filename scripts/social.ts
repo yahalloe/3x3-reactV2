@@ -1,9 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import sharp from "sharp";
 import { boardPositions } from "../src/lib/adminModel";
 import catalog from "./published.json";
-import { preferredCover } from "../src/lib/covers";
+import settings from "./settings.json";
+import { boardCard, showCard } from "./cards";
+import { preferredCover, preferredPortrait } from "../src/lib/covers";
+import { framing } from "../src/lib/framing";
+import { boardTitle } from "../src/lib/archiveLabels";
 import { responsivePoster } from "../src/lib/responsive";
 
 import {origin,pageMetadata} from "../src/lib/pageMetadata";
@@ -19,9 +22,23 @@ export async function socialPages(dir: string, render:(path:string)=>string) {
   const sheet = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
   if (!sheet) throw Error("Missing public stylesheet");
   const css = await readFile(join(dir, sheet[1]), "utf8");
+  const others = shelves.map(({slug}) => collectionPath(slug)).filter(path => path !== "/");
   const home = template.replace(sheet[0], () => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dm-sans.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces.woff2">
-    <style>${css}</style>`);
+    <style>${css}</style>`)
+    // Go straight to the last collection, before the browser requests posters from this one.
+    // main.tsx still restores collections that are newer than this build.
+    .replace("<head>", () => `<head>
+    <script>
+      (function () {
+        if (location.pathname !== "/" || location.search || location.hash) return;
+        try {
+          var last = JSON.parse(localStorage.getItem("archive.position.v1")).shelf;
+          var path = ${JSON.stringify(others)}.find(function (path) { return path.split("/").pop() === last; });
+          if (path) location.replace(path);
+        } catch (error) { /* Nothing saved. */ }
+      })();
+    </script>`);
   const social = join(dir,"social");
   await mkdir(social, {recursive:true});
   const paths = new Set<string>();
@@ -45,6 +62,8 @@ export async function socialPages(dir: string, render:(path:string)=>string) {
     <meta property="og:title" content="${name}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${schema.image}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${name}" />
     <meta name="twitter:description" content="${description}" />
@@ -54,30 +73,23 @@ export async function socialPages(dir: string, render:(path:string)=>string) {
       () => '<div id="root" data-route="'+path+'">'+render(path)+'</div>');
     await writeFile(join(dir,resume ? "resume/index.html" : path === "/" ? "index.html" : path.slice(1)+".html"),body);
   };
-  for (const {slug} of shelves) {
+  for (const {slug,title} of shelves) {
     if (!/^[a-z0-9-]+$/.test(slug)) throw Error("Invalid shelf slug");
     const items = catalog.filter(a=>a.collectionSlug===slug).sort((a,b)=>a.sortOrder-b.sortOrder);
-    const { slots } = boardPositions(items);
+    const { slots, overflow } = boardPositions(items);
     const tiles = [];
-    for (const a of items) {
+    for (const a of [...slots, ...overflow]) {
+      if (!a) continue;
       if (!/^[a-z0-9-]+$/.test(a.slug)) throw Error("Invalid anime slug");
       const poster = responsivePoster(preferredCover(a.slug,a.cardImageUrl,a.artworkLocked) || a.cardImageUrl);
       if (!poster) throw Error("Prepare posters for " + a.slug);
-      const source = sharp("public" + poster.src);
-      await source.clone().jpeg({quality:85}).toFile(join(social,a.slug+".jpg"));
+      const portrait = responsivePoster(preferredPortrait(a.slug,a.detailImageUrl || a.cardImageUrl,a.artworkLocked) || a.detailImageUrl) ?? poster;
+      await (await showCard("public" + portrait.src, a.title, a)).toFile(join(social,a.slug+".jpg"));
       await page("/anime/"+a.slug);
-      const index = slots.findIndex(item=>item?.slug===a.slug);
-      if (index < 0) continue;
-      const {width,height}=await source.metadata();
-      const side=Math.min(width,height);
-      const input = await source.extract({
-        left:Math.round((width-side)*a.focalX/100),top:Math.round((height-side)*a.focalY/100),
-        width:side,height:side
-      }).resize(392,392).toBuffer();
-      tiles.push({input,left:(index%3)*400+4,top:Math.floor(index/3)*400+4});
+      tiles.push({ image: "public" + poster.src, ...framing(a) });
     }
-    await sharp({create:{width:1200,height:1200,channels:3,background:"#191919"}})
-      .composite(tiles).jpeg({quality:85}).toFile(join(social,"grid-"+slug+".jpg"));
+    const card = await boardCard(boardTitle({ slug, title }, settings.homeTitle), tiles);
+    await card.toFile(join(social,"grid-"+slug+".jpg"));
     await page(collectionPath(slug));
   }
   for (const path of ["/collections","/history","/about","/resume"]) await page(path);

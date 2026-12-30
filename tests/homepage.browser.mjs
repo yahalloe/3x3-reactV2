@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document, getComputedStyle, requestAnimationFrame, MutationObserver */
 // Run after npm run build. Exercise the prerender and production chunk boundaries.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -78,7 +78,8 @@ for (const [width, scale, path] of [[390,2,""], [390,3,""], [1440,1,""], [390,2,
   });
 }
 
-for (const [path, selector] of [["history",".past-art img[srcset]"], ["collections",".strip img"], ["anime/erased",".frame img"]]) {
+// The show carousel only lays out, and downloads, the posters near the selected one.
+for (const [path, selector] of [["history",".past-art img[srcset]"], ["collections",".strip img"], ["anime/erased",".frame:not([aria-hidden=true]:not([style*=block])) img"]]) {
   for (const [width, scale] of [[390,2], [820,2], [1440,1], [1440,2]]) {
     test('sharp artwork at ' + width + 'px @' + scale + 'x /' + path, async t => {
       await checkResolution(await board(t,width,scale,path), selector);
@@ -88,7 +89,12 @@ for (const [path, selector] of [["history",".past-art img[srcset]"], ["collectio
 
 test("sharing and detail code load on demand and shared images use full resolution", async t => {
   const page = await board(t, 390, 2);
-  const requests = await page.evaluate(() => window.performance.getEntriesByType("resource").map(r=>r.name));
+  // The show page may follow once the board has loaded. It must never compete with the posters.
+  const requests = await page.evaluate(() => {
+    const { loadEventStart } = window.performance.getEntriesByType("navigation")[0];
+    return window.performance.getEntriesByType("resource")
+      .filter(r => r.startTime < loadEventStart || !/\/(AnimePage|jikan)-/.test(r.name)).map(r => r.name);
+  });
   assert.ok(!requests.some(name=>/\/(exportImage|AnimePage|jikan|Admin)-/.test(name)));
   const originals = await page.locator(".grid img").evaluateAll(imgs => imgs.map(img=>img.src));
   await page.locator("#open-share").click();
@@ -115,4 +121,131 @@ test("a cached board can still open a detail and export a grid offline", async t
   await page.keyboard.press("Escape");
   await page.locator(".grid a").first().click();
   await page.locator("#show").waitFor();
+});
+
+async function visit(t, options, path = "", before) {
+  const context = await browser.newContext({ viewport:{width:390, height:844}, serviceWorkers:"block", ...options });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  await page.route("https://**/*", route => route.abort());
+  if (before) await page.addInitScript(before.run, before.with);
+  await page.goto(origin + path);
+  return page;
+}
+
+for (const width of [320, 390]) {
+  test("the share pop-up fits a " + width + "px phone without overlapping buttons", async t => {
+    const page = await visit(t, { viewport:{width, height:700}, isMobile:true, hasTouch:true });
+    await page.locator("#open-share").tap();
+    await page.locator("#download").waitFor();
+    const { dialog, buttons } = await page.evaluate(() => {
+      const box = e => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom }; };
+      const dialog = document.querySelector("dialog");
+      return { dialog: box(dialog), buttons: [...dialog.querySelectorAll(".actions > *")].map(box) };
+    });
+    assert.ok(Math.abs(dialog.left - (width - dialog.right)) < 1, "centered");
+    assert.ok(dialog.left > 0);
+    for (const [i, a] of buttons.entries()) {
+      assert.ok(a.left > dialog.left && a.right < dialog.right);
+      for (const b of buttons.slice(i + 1)) {
+        assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, "buttons overlap");
+      }
+    }
+  });
+}
+
+test("phones that can share files open their own share menu with the image", async t => {
+  const page = await visit(t, { isMobile:true, hasTouch:true }, "", { run: () => {
+    window.shared = [];
+    navigator.canShare = ({ files }) => files?.length === 1;
+    navigator.share = async data => { window.shared.push(data.files.map(f => [f.name, f.type, f.size > 10000])); };
+  } });
+  await page.locator("#open-share").tap();
+  await page.locator("#share-image").tap();
+  assert.deepEqual(await page.evaluate(() => window.shared), [[["yahallo-favorites.jpg", "image/jpeg", true]]]);
+  await page.evaluate(() => {
+    navigator.share = async () => { throw new DOMException("", "AbortError"); };
+  });
+  await page.locator("#share-image").tap();
+  assert.equal(await page.locator("dialog [role=status]").textContent(), "");
+});
+
+const paper = { light:"rgb(255, 252, 247)", dark:"rgb(25, 26, 35)" };
+for (const [device, saved, expected] of [["dark",null,"dark"], ["light","dark","dark"], ["dark","light","light"], ["light",null,"light"]]) {
+  test("a " + device + " device with " + (saved ?? "no") + " saved theme is " + expected + " from the first frame", async t => {
+    const page = await visit(t, { colorScheme:device }, "", { with:saved, run: saved => {
+      if (saved) localStorage.setItem("archive.theme", saved);
+      window.seen = new Set();
+      requestAnimationFrame(function look() {
+        const archive = document.querySelector(".archive");
+        if (archive) window.seen.add(getComputedStyle(archive).backgroundColor);
+        requestAnimationFrame(look);
+      });
+    } });
+    const button = page.getByRole("button", { name:"Switch to " + (expected === "dark" ? "light" : "dark") + " theme" });
+    await button.waitFor();
+    assert.deepEqual(await page.evaluate(() => [...window.seen]), [paper[expected]]);
+    assert.equal(await page.locator(".theme .icon:visible use").getAttribute("href"), "/archive-icons.svg#" + (expected === "dark" ? "sun" : "moon"));
+    await button.click();
+    await page.waitForFunction(expected => document.documentElement.dataset.theme !== expected, expected);
+    const color = await page.locator('meta[name="theme-color"]').getAttribute("content");
+    assert.equal(color, expected === "dark" ? "#fffcf7" : "#191a23");
+  });
+}
+
+test("a return visit loads only the last collection", async t => {
+  const context = await browser.newContext({ viewport:{width:390, height:844}, serviceWorkers:"block" });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route("https://**/*", route => route.abort());
+  await page.goto(origin + "drama");
+  await page.locator(".grid [data-show=erased]").waitFor();
+  const posters = [];
+  // The browser may ask for a few posters while it is still reading the page. Moving on cancels
+  // them, so give them the delay of a real network.
+  await page.route("**/responsive/**", async route => {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await route.continue().catch(() => {});
+  });
+  page.on("requestfinished", r => { if (r.url().includes("/responsive/")) posters.push(r.url()); });
+  await page.goto(origin, { waitUntil:"networkidle" });
+  assert.equal(new URL(page.url()).pathname, "/drama");
+  assert.ok(posters.length > 0);
+  assert.ok(!posters.some(url => /\/(hyouka|edgerunner|frieren)-/.test(url)), "favorites were downloaded too");
+  // Choosing Favorites again has to survive a reload.
+  await page.locator('.toolbar a[data-shelf="favorites"]').click();
+  await page.locator(".grid [data-show=hyouka]").waitFor();
+  await page.reload();
+  await page.locator(".grid [data-show=hyouka]").waitFor();
+  assert.equal(new URL(page.url()).pathname, "/");
+});
+
+test("opening a show moves its poster without a skeleton, and back again", async t => {
+  const page = await visit(t, { hasTouch:true });
+  await page.waitForFunction(() => performance.getEntriesByType("resource").some(r => /\/AnimePage-/.test(r.name)));
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => {
+    window.skeletons = 0;
+    window.moves = 0;
+    new MutationObserver(() => { window.skeletons += document.querySelectorAll(".skeleton").length; })
+      .observe(document.body, { childList:true, subtree:true });
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = update => { window.moves++; return start(update); };
+  });
+  await page.locator('[data-show="hyouka"]').click();
+  await page.locator("#show").waitFor();
+  assert.equal(new URL(page.url()).pathname, "/anime/hyouka");
+  // The board's poster stays visible until the larger one arrives.
+  assert.equal(await page.evaluate(() => window.skeletons), 0);
+  const unnamed = () => ![...document.querySelectorAll("*")].some(e => e.style?.viewTransitionName);
+  await page.waitForFunction(unnamed);
+  await page.locator(".back").click();
+  await page.locator(".grid").waitFor();
+  await page.waitForFunction(unnamed);
+  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(await page.evaluate(() => window.moves), 2);
 });

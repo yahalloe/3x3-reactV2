@@ -1,9 +1,9 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useRef, useEffect } from "react";
 import { Footer } from "./Footer";
 import { NotFound } from "../pages/NotFound";
 import { type Anime, getLocalArtwork, useContent } from "../content/ContentProvider";
-import { preferredCover } from "../lib/covers";
+import { preferredPortrait } from "../lib/covers";
 import { detailSizes } from "../lib/posterSizes";
 import { PageSkeleton } from "./PageSkeleton";
 import { SavedArtwork } from "./SavedArtwork";
@@ -13,15 +13,17 @@ import { collectionPath } from "../lib/publicNavigation";
 import { rememberPosition } from "../lib/archivePosition";
 import { label, notes } from "../lib/archiveLabels";
 import { Icon } from "./ArchiveIcon";
-import { useCarousel } from "../lib/useCarousel";
+import { posterCopies, useCarousel } from "../lib/useCarousel";
+import { boardPoster, followPoster, showPoster } from "../lib/posterTransition";
 import { Synopsis } from "./Synopsis";
 
 const detailCover = (item: Anime) =>
-  preferredCover(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked) ||
+  preferredPortrait(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked) ||
   item.detailImageUrl || item.cardImageUrl;
 
 export function AnimePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { getAnime, getCollection, getAnimeForCollection, loading } =
     useContent();
   const anime = getAnime(id ?? "");
@@ -42,18 +44,22 @@ export function AnimePage() {
   const visible = list[visibleIndex] ?? anime;
   const mal = knownMalId(visible.slug);
   const single = count === 1;
-  const sequence = single
-    ? list
-    : Array.from(
-        { length: count + 4 },
-        (_, i) => list[(i + count - 2) % count],
-      );
+  const sequence = Array.from(
+    { length: count * posterCopies(count) },
+    (_, i) => list[i % count],
+  );
   const note = visible.editorNote || notes[visible.slug];
   return (
     <>
       <main ref={root} id="show" className="wrap">
         <nav className="show-top">
-          <Link className="back" to={collectionPath(anime.collectionSlug)}>
+          <Link
+            className="back"
+            to={collectionPath(anime.collectionSlug)}
+            onClick={(event) =>
+              followPoster(event, navigate, document.querySelector<HTMLElement>(showPoster), boardPoster(visible.slug))
+            }
+          >
             <Icon name="arrow-left" />
             {shelf ? label(shelf) : "Archive"} 3×3
           </Link>
@@ -74,7 +80,7 @@ export function AnimePage() {
                 aria-label="Show artwork"
               >
                 {sequence.map((item, i) => {
-                  const selected = single || i === visibleIndex + 2;
+                  const selected = i === visibleIndex;
                   return (
                     <div
                       key={i + "-" + item.slug}
@@ -95,6 +101,7 @@ export function AnimePage() {
                         focalX={item.focalX}
                         focalY={item.focalY}
                       />
+                      <span className="shade" />
                     </div>
                   );
                 })}

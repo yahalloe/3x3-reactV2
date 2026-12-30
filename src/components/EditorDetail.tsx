@@ -2,12 +2,12 @@ import "../styles/folio.css";
 import {knownMalId} from "../lib/jikan";
 import {Link} from "react-router-dom";
 import {type Anime,getLocalArtwork} from "../content/ContentProvider";
-import {preferredCover} from "../lib/covers";
+import {preferredPortrait} from "../lib/covers";
 import {SavedArtwork} from "./SavedArtwork";
 import {Synopsis} from "./Synopsis";
 import {OpinionText} from "./OpinionText";
 function detailSources(item: Anime) {
-  const cover = preferredCover(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked);
+  const cover = preferredPortrait(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked);
   return [cover, item.detailImageUrl, item.cardImageUrl, getLocalArtwork(item.slug)];
 }
 export function Detail({anime,offset,parent,title,position,count}:{
