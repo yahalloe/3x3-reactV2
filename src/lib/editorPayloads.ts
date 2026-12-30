@@ -7,3 +7,17 @@ export const collectionPayload=(c:Collection):Payload=>({slug:c.slug,title:c.tit
 export const restoreCollection=(c:Collection,p:Payload):Collection=>({...c,slug:String(p.slug??c.slug),title:String(p.title??c.title),eyebrow:String(p.eyebrow??c.eyebrow),description:String(p.description??c.description),coverImageUrl:String(p.cover_image_url??c.coverImageUrl),sortOrder:p.sort_order===undefined?c.sortOrder:Number(p.sort_order)-1,isPublished:typeof p.is_published==='boolean'?p.is_published:c.isPublished});
 export const settingsPayload=(s:SiteSettings):Payload=>({home_title:s.homeTitle,archive_label:s.archiveLabel,about_title:s.aboutTitle,about_body:s.aboutBody,footer_text:s.footerText});
 export const restoreSettings=(s:SiteSettings,p:Payload):SiteSettings=>({...s,homeTitle:String(p.home_title??s.homeTitle),archiveLabel:String(p.archive_label??s.archiveLabel),aboutTitle:String(p.about_title??s.aboutTitle),aboutBody:String(p.about_body??s.aboutBody),footerText:String(p.footer_text??s.footerText)});
+
+const fieldNames: Record<string, string> = {
+  title: "Title", slug: "Web address", description: "Description", synopsis: "Synopsis",
+  editor_note: "Archive note", streaming_providers: "Where to watch",
+  card_image_url: "Artwork", detail_image_url: "Artwork", artwork_locked: "Artwork",
+  focal_x: "Framing", focal_y: "Framing", collection_id: "Placement", sort_order: "Placement",
+  is_published: "Visibility", home_title: "Homepage title", about_title: "About title",
+  about_body: "About text", footer_text: "Footer text",
+};
+/** Names of the fields that publishing would change, for the confirmation. */
+export function changedFields(before: Payload, after: Payload) {
+  const changed = Object.keys(after).filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+  return [...new Set(changed.map(key => fieldNames[key] ?? key))];
+}

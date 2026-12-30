@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardPositions, collectionPositions, firstFreePosition, passwordValidation, positionIsAvailable } from '../src/lib/adminModel.ts';
+import { boardPositions, collectionPositions, firstFreePosition, moveToSpot, passwordValidation, positionIsAvailable } from '../src/lib/adminModel.ts';
+import { changedFields } from '../src/lib/editorPayloads.ts';
 
 test('collection board excludes homepage and maps the first shelf to top left', () => {
   const stored = ['favorites', 'romcom', 'drama', 'music'].map((slug, sortOrder) => ({id:slug,slug,sortOrder}));
@@ -81,4 +82,18 @@ test('password validation rejects missing, weak, mismatched and unchanged values
   assert.match(passwordValidation('old-password', 'new-password', 'different'), /match/);
   assert.match(passwordValidation('old-password', 'old-password', 'old-password'), /different/);
   assert.equal(passwordValidation('old-password', 'new-password', 'new-password'), null);
+});
+
+test('moving a show to a taken spot swaps the two, and leaves the rest alone', () => {
+  const spots = ['a', 'b', undefined, 'c'];
+  assert.deepEqual(moveToSpot(spots, 0, 3), ['c', 'b', undefined, 'a']);
+  assert.deepEqual(moveToSpot(spots, 1, 2), ['a', undefined, 'b', 'c']);
+  assert.deepEqual(spots, ['a', 'b', undefined, 'c']);
+});
+
+test('the publish review names each changed field once', () => {
+  const before = { title: 'Hyouka', card_image_url: '/a.jpg', detail_image_url: '/a.jpg', focal_y: 50, streaming_providers: [] };
+  assert.deepEqual(changedFields(before, { ...before, streaming_providers: [] }), []);
+  assert.deepEqual(changedFields(before, { ...before, card_image_url: '/b.jpg', detail_image_url: '/b.jpg', streaming_providers: ['netflix'] }),
+    ['Artwork', 'Where to watch']);
 });

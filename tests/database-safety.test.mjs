@@ -107,3 +107,47 @@ test('slot ownership survives stale tabs, unpublishing and Trash restore', async
   for (const pos of [0,10]) await assert.rejects(query("update collections set sort_order=$1 where slug='music'",[pos]),/collection_fields/);
   await assert.rejects(query("update collections set sort_order=5 where slug='favorites'"),/collection_fields/);
 });
+
+test('rearranging a full shelf is all or nothing, and keeps saved drafts publishable', async t => {
+  const db = await createArchive();
+  t.after(()=>db.close());
+  const uid = '00000000-0000-0000-0000-000000000004';
+  await db.exec(`insert into auth.users values('${uid}'); insert into content_admins(user_id) values('${uid}');
+    select set_config('request.jwt.claim.sub','${uid}',false); set role authenticated;`);
+  const query = async (sql,params=[]) => (await db.query(sql,params)).rows;
+  const [{id:shelf}] = await query("select id from collections where slug='favorites'");
+  const shows = () => query('select id,slug,revision,sort_order from anime where collection_id=$1 order by sort_order',[shelf]);
+  const arrange = (moves, collection=shelf) => query('select arrange_shelf($1,$2)',[collection,JSON.stringify(moves)]);
+  const before = await shows();
+  assert.equal(before.length,9);
+  const [first,second,third] = before;
+  const move = (show,spot,revision=show.revision) => ({id:show.id,revision,spot});
+
+  await query("select save_editor_draft('anime',$1,$2,$3,0)",[first.id,{title:'Edited',collection_id:shelf,sort_order:0},first.revision]);
+  await arrange([move(first,1),move(second,2),move(third,0)]);
+  const after = await shows();
+  assert.deepEqual(after.slice(0,3).map(show=>show.id),[third.id,first.id,second.id]);
+  assert.deepEqual(after.slice(3),before.slice(3),'the other shows are untouched');
+  assert.equal((await query('select * from content_revisions')).length,3,'one history entry for each move');
+
+  // The draft follows its show, so publishing it neither fails nor undoes the move.
+  const [draft] = await query("select * from editor_drafts where entity_id=$1",[first.id]);
+  assert.equal(draft.payload.sort_order,1);
+  await query("select publish_editor_draft('anime',$1,$2)",[first.id,draft.revision]);
+  const [published] = await query('select title,sort_order from anime where id=$1',[first.id]);
+  assert.deepEqual(published,{title:'Edited',sort_order:1});
+
+  const saved = await shows();
+  const [a,b] = saved;
+  await assert.rejects(arrange([move(a,1),move(b,0,b.revision-1)]),/changed in another tab/);
+  await assert.rejects(arrange([move(a,1)]),/anime_active_slot_unique/);
+  await assert.rejects(arrange([move(a,9)]),/anime_fields/);
+  const [{id:other}] = await query("select id from collections where slug='drama'");
+  await assert.rejects(arrange([move(a,1),move(b,0)],other),/changed in another tab/);
+  assert.deepEqual(await shows(),saved,'a failed move changes nothing');
+
+  await db.exec("reset role; insert into auth.users values('00000000-0000-0000-0000-000000000005'); select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false); set role authenticated;");
+  await assert.rejects(arrange([move(a,1),move(b,0)]),/Editor access required/);
+  await db.exec('reset role; set role anon;');
+  await assert.rejects(arrange([move(a,1),move(b,0)]),/permission denied/);
+});

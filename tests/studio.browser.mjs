@@ -492,3 +492,150 @@ test("wheel down goes to the previous show and wheel up goes to the next", async
   await page.waitForFunction(() => window.scrollY > 0);
   assert.equal(page.url(), url + "/anime/edgerunner");
 });
+
+test("a full shelf can be rearranged by dragging, tapping and arrow keys", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6500);
+  await page.route("https://**/*", route => route.abort());
+  const button = name => page.getByRole("button", { name, exact: true });
+  const board = page.getByRole("group", { name: "Arrange Romcom" });
+  const order = () => board.locator(".arrange-tile").evaluateAll(tiles => tiles
+    .map(tile => tile.getAttribute("aria-label").match(/^(.*), spot (\d)$/).slice(1))
+    .sort((a, b) => a[1] - b[1]).map(([title]) => title));
+  const shelf = () => page.locator(".library-shelf", { has: page.getByRole("heading", { name: /^Romcom/ }) })
+    .locator(".library-posters .library-name").allInnerTexts();
+  await page.goto(url + "/admin");
+  await button("Rearrange Romcom").click();
+  const start = await order();
+  assert.equal(start.length, 9);
+  assert.equal(await button("Save order").isDisabled(), true);
+
+  // Drag the first show onto the third. The two trade places.
+  const tile = name => board.getByRole("button", { name: new RegExp("^" + name.replace(/[^\w ]/g, ".") + ", spot") });
+  const from = await tile(start[0]).boundingBox(), to = await tile(start[2]).boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.waitForFunction(([label, x]) => Math.abs(document.querySelector(`[aria-label^="${label}"]`).getBoundingClientRect().x - x) < 1,
+    [start[2] + ", spot", from.x]);
+  await page.mouse.up();
+  let expected = [start[2], start[1], start[0], ...start.slice(3)];
+  assert.deepEqual(await order(), expected);
+
+  // Tap one show, then another.
+  await tile(start[3]).click();
+  await tile(start[8]).click();
+  expected = expected.map(title => title === start[3] ? start[8] : title === start[8] ? start[3] : title);
+  assert.deepEqual(await order(), expected);
+  assert.equal(await board.locator("[aria-pressed=true]").count(), 0);
+
+  await tile(start[4]).press("ArrowDown");
+  [expected[4], expected[7]] = [expected[7], expected[4]];
+  assert.deepEqual(await order(), expected);
+
+  await button("Save order").click();
+  await page.getByText(/Saved locally/).waitFor();
+  await button("Rearrange Romcom").waitFor();
+  assert.deepEqual(await shelf(), expected);
+  await page.reload();
+  await button("Rearrange Romcom").waitFor();
+  await page.waitForFunction(title => [...document.querySelectorAll(".library-shelf")]
+    .find(shelf => shelf.querySelector("h3").textContent.startsWith("Romcom"))
+    ?.querySelector(".library-name").textContent === title, expected[0]);
+  assert.deepEqual(await shelf(), expected);
+  await button("Rearrange Romcom").click();
+  await board.getByRole("button").first().press("ArrowRight");
+  await button("Cancel").click();
+  assert.deepEqual(await shelf(), expected);
+});
+
+test("edits survive switching shows, Back and a refresh without waiting", async t => {
+  const page = await phone(t);
+  const button = name => page.getByRole("button", { name, exact: true });
+  const note = page.getByRole("textbox", { name: "Archive note" });
+  await page.goto(url + "/admin");
+  await button("Edit Made in Abyss").tap();
+  await page.waitForURL("**/admin?show=made-in-abyss");
+  await note.fill("Typed just before leaving.");
+  await page.goBack();
+  await button("Edit Made in Abyss Draft").waitFor();
+  await button("Edit Hunter x Hunter").tap();
+  await page.getByRole("heading", { name: "Hunter x Hunter", exact: true }).waitFor();
+  assert.notEqual(await note.inputValue(), "Typed just before leaving.");
+  await page.goBack();
+  await page.waitForURL(url + "/admin");
+
+  // The draft opens by itself, also from its address in a new visit.
+  await page.goto(url + "/admin?show=made-in-abyss");
+  await page.getByText("Unpublished changes", { exact: true }).waitFor();
+  assert.equal(await note.inputValue(), "Typed just before leaving.");
+  await page.reload();
+  await page.getByText("Unpublished changes", { exact: true }).waitFor();
+  assert.equal(await note.inputValue(), "Typed just before leaving.");
+
+  await button("Publish changes").tap();
+  await page.getByText("Changing: Archive note.").waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).tap();
+  await button("Discard changes").tap();
+  await page.getByRole("dialog").getByRole("button", { name: "Discard" }).tap();
+  await page.getByText("Published", { exact: true }).first().waitFor();
+  assert.notEqual(await note.inputValue(), "Typed just before leaving.");
+  await button("← All shows").tap();
+  await button("Edit Made in Abyss").waitFor();
+});
+
+test("undoing an edit removes its draft, and unfinished shows stay in the library", async t => {
+  const page = await phone(t);
+  const button = name => page.getByRole("button", { name, exact: true });
+  await page.goto(url + "/admin");
+  await button("Edit Monogatari Series").tap();
+  const title = page.getByRole("textbox", { name: "Title" });
+  await title.fill("Monogatari");
+  await page.getByText("Draft saved", { exact: true }).first().waitFor();
+  await title.fill("Monogatari Series");
+  await page.getByRole("form", { name: "Edit show" }).getByText("Edits save as you type.").waitFor();
+  await button("← All shows").tap();
+  await button("Edit Monogatari Series").waitFor();
+
+  await page.getByRole("button", { name: /^Add a show to Music/ }).tap();
+  await page.getByRole("button", { name: /^Music · Spot/ }).waitFor();
+  await title.fill("Half an idea");
+  await button("← All shows").tap();
+  const draft = button("Edit Half an idea Draft");
+  await draft.waitFor();
+  await page.reload();
+  await draft.tap();
+  await page.getByText("Draft saved", { exact: true }).first().waitFor();
+  assert.equal(await title.inputValue(), "Half an idea");
+  await button("Discard draft").tap();
+  await page.getByRole("dialog").getByRole("button", { name: "Discard" }).tap();
+  await page.waitForURL(url + "/admin");
+  await page.waitForFunction(() => !document.body.textContent.includes("Half an idea"));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+});
+
+test("framing shows the crop visitors see and follows a drag", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6500);
+  await page.route("https://**/*", route => route.abort());
+  await page.goto(url + "/");
+  const crop = locator => locator.evaluate(image => window.getComputedStyle(image).objectPosition);
+  const live = await crop(page.locator('[data-show="hyouka"] img'));
+  await page.goto(url + "/admin?show=hyouka");
+  await page.getByRole("button", { name: "Artwork", exact: true }).click();
+  const card = page.getByRole("img", { name: "Hyouka card on a computer" });
+  assert.equal(await crop(card), live);
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 50, box.y + 90, { steps: 4 });
+  await page.mouse.up();
+  const [x, y] = (await crop(card)).split(" ").map(parseFloat);
+  assert.equal(x, 50);
+  assert.ok(y < parseFloat(live.split(" ")[1]), "dragging down reveals more of the top");
+  await page.getByRole("button", { name: "Reset framing" }).click();
+  assert.equal(await crop(card), live);
+  await page.waitForTimeout(1200);
+});

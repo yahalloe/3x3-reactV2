@@ -89,6 +89,13 @@ async function handle(method, table, query, body) {
         body.p_expected_revision,
       ])
     )[0].value;
+  if (method === "POST" && table === "rpc/arrange_shelf")
+    return (
+      await rows("select arrange_shelf($1,$2) as value", [
+        body.p_collection_id,
+        JSON.stringify(body.p_moves),
+      ])
+    )[0].value;
   if (method === "DELETE" && table === "editor_drafts")
     return rows(
       "delete from editor_drafts where entity=$1 and entity_id=$2 and revision=$3 returning revision",
