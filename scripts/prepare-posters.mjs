@@ -4,7 +4,7 @@ let settings = await readJson('scripts/settings.json');
 let shelves = await readJson('scripts/shelves.json');
 const existing = await readJson('src/lib/posters.json');
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { preferredCover } from '../src/lib/covers.ts';
+import { preferredCover, preferredPortrait } from '../src/lib/covers.ts';
 
 async function publishedCatalog() {
   const { VITE_SUPABASE_URL: host, VITE_SUPABASE_PUBLISHABLE_KEY: key } = process.env;
@@ -71,6 +71,10 @@ const artwork = [
   ...entries,
   ...originals.filter(({image})=>!image.endsWith('.gif')).map(({slug,image:cardImageUrl})=>({slug:'original-'+slug,cardImageUrl})),
   ...shelves.filter(s=>s.coverImageUrl).map(s=>({slug:'shelf-'+s.slug,cardImageUrl:s.coverImageUrl})),
+  ...entries.flatMap(a=>{
+    const image = preferredPortrait(a.slug,a.detailImageUrl||a.cardImageUrl,a.artworkLocked);
+    return image ? [{slug:a.slug+'-detail',cardImageUrl:image}] : [];
+  }),
   ...entries.filter(a=>a.detailImageUrl && a.detailImageUrl!==a.cardImageUrl).map(a=>({...a,cardImageUrl:a.detailImageUrl}))
 ];
 const unique = [...new Map(artwork.map(item=>[preferredCover(item.slug,item.cardImageUrl,item.artworkLocked)||item.cardImageUrl,item])).values()];

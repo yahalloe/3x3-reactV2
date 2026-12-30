@@ -3,7 +3,7 @@ import { useRef, useEffect } from "react";
 import { Footer } from "./Footer";
 import { NotFound } from "../pages/NotFound";
 import { type Anime, getLocalArtwork, useContent } from "../content/ContentProvider";
-import { preferredCover } from "../lib/covers";
+import { preferredPortrait } from "../lib/covers";
 import { detailSizes } from "../lib/posterSizes";
 import { PageSkeleton } from "./PageSkeleton";
 import { SavedArtwork } from "./SavedArtwork";
@@ -17,7 +17,7 @@ import { useCarousel } from "../lib/useCarousel";
 import { Synopsis } from "./Synopsis";
 
 const detailCover = (item: Anime) =>
-  preferredCover(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked) ||
+  preferredPortrait(item.slug, item.detailImageUrl || item.cardImageUrl, item.artworkLocked) ||
   item.detailImageUrl || item.cardImageUrl;
 
 export function AnimePage() {

@@ -23,16 +23,30 @@
     "avif": "/anime/responsive/original-bunny-girl-senpai-19b467f1-6710cc0c",
     "height": 800
   },
-  "/anime/frieren-woodland.jpg": {
-    "base": "/anime/responsive/frieren-151f87a8",
+  "/anime/frieren-wall-tall.jpg": {
+    "base": "/anime/responsive/frieren-detail-00d49865",
     "widths": [
       240,
       360,
-      460
+      480,
+      703
     ],
-    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoMABAABIByJagCdADzn8d58QAA/SYFcJbEhGIoSlt3IwbILBHFn+lZ530haY/tYXgAAA==",
-    "avif": "/anime/responsive/frieren-151f87a8-4210dec9",
-    "height": 649
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAgCdASoMABAABIByJZACdAEVVgIGIZgAAP4vftrfhwSL1XVQbsK5dW51mtfcLDY+fEAAAAA=",
+    "avif": "/anime/responsive/frieren-detail-00d49865-62f4121f",
+    "height": 984
+  },
+  "/anime/frieren-wall.jpg": {
+    "base": "/anime/responsive/frieren-42d766d2",
+    "widths": [
+      240,
+      360,
+      480,
+      640,
+      800
+    ],
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoMABAABIByJZgCdACgeZOgAPzj7qRqBW1GZe+mAY2vzWozXUiDdrsRgbmBqdVBmAAAAA==",
+    "avif": "/anime/responsive/frieren-42d766d2-ce968cc0",
+    "height": 525
   },
   "/anime/frierenTrio.jpg": {
     "base": "/anime/responsive/original-frieren-acff3a58",
@@ -47,16 +61,30 @@
     "avif": "/anime/responsive/original-frieren-acff3a58-473ad047",
     "height": 450
   },
-  "/anime/hunter-team.png": {
-    "base": "/anime/responsive/hunter-x-hunter-5af42211",
+  "/anime/hunter-map-tall.jpg": {
+    "base": "/anime/responsive/hunter-x-hunter-detail-74471e6e",
     "widths": [
       240,
       360,
-      460
+      480,
+      548
     ],
-    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMABAABIByJZgCdAD0CtoJ4AD8byvvZcoOvve/ftkxOSoGBNNdaq9sud7YgAAA",
-    "avif": "/anime/responsive/hunter-x-hunter-5af42211-e9fde856",
-    "height": 651
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMABAABIByJZACdADYwHjIAADto2OLK8r6iZ/Csi7TM2wdKyXB+aWq+7SHZGnIAAA=",
+    "avif": "/anime/responsive/hunter-x-hunter-detail-74471e6e-90846366",
+    "height": 762
+  },
+  "/anime/hunter-map.jpg": {
+    "base": "/anime/responsive/hunter-x-hunter-d4cdd0f7",
+    "widths": [
+      240,
+      360,
+      480,
+      640,
+      800
+    ],
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoMABAABIByJZgCdAC5ogAA+1mIfjq8m7L6GHa0LiEIzH0yQH4AAA==",
+    "avif": "/anime/responsive/hunter-x-hunter-d4cdd0f7-daaa5564",
+    "height": 610
   },
   "/anime/hunterhunter.avif": {
     "base": "/anime/responsive/original-hunter-x-hunter-a7294f8e",
@@ -107,16 +135,18 @@
     "avif": "/anime/responsive/original-made-in-abyss-8d534c36-2634c7a8",
     "height": 708
   },
-  "/anime/monogatari-sky.jpg": {
-    "base": "/anime/responsive/monogatari-67db6565",
+  "/anime/monogatari-poster.jpg": {
+    "base": "/anime/responsive/monogatari-bc3e1489",
     "widths": [
       240,
       360,
-      460
+      480,
+      640,
+      800
     ],
     "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABwAQCdASoMABAABIByJbACdAAhQADM9OreAdvBJSZU0aDx669ka/cMrt/216eblh7gAA==",
-    "avif": "/anime/responsive/monogatari-67db6565-0d1ebd34",
-    "height": 628
+    "avif": "/anime/responsive/monogatari-bc3e1489-28d98d52",
+    "height": 1092
   },
   "/anime/monogatari.jpg": {
     "base": "/anime/responsive/original-monogatari-1aa95898",
