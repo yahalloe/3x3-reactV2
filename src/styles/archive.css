@@ -377,18 +377,18 @@ dialog .actions > :is(a,button) { min-height: 44px; flex: auto; padding-inline: 
   .poster-window button:hover { background: #ffffff16 }
 }
 .dots { display: flex; justify-content: center; padding: 6px 0 }
-.dots button { justify-content: center; width: 26px; height: 44px }
+/* The carousel updates --active while scrolling; aria-current is the resting state. */
+.dots button { --active: 0; justify-content: center; width: 26px; height: 44px }
+.dots [aria-current] { --active: 1 }
 .dots button::before {
   content: "";
   height: 7px;
-  width: 7px;
+  width: calc(7px + 14px * var(--active));
   border-radius: 8px;
-  background: var(--muted);
-  opacity: .35;
-  transition: width .2s;
+  background: color-mix(in srgb, var(--paint) calc(100% * var(--active)), var(--muted));
+  opacity: calc(.35 + .65 * var(--active));
 }
-.dots button:is([aria-current],:hover)::before { background: var(--paint); opacity: 1 }
-.dots [aria-current]::before { width: 21px }
+.dots button:hover::before { background: var(--paint); opacity: 1 }
 .show-text { align-self: start; padding-block: clamp(12px, 3vw, 48px) 48px }
 @media (prefers-reduced-motion: no-preference) {
   .show-text { animation: show-details 160ms ease-out }

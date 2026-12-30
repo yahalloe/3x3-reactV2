@@ -374,6 +374,52 @@ test("rapid poster swipes wrap, reverse and keep the poster, dot and URL togethe
   assert.ok(await page.evaluate(() => window.scrollY > 0));
 });
 
+test("the dot follows the finger during a swipe, before it is released", async t => {
+  const page = await phone(t);
+  await page.goto(url + "/anime/86-eighty-six");
+  const rail = page.locator(".rail");
+  await page.waitForFunction(() => document.querySelector(".rail")?.scrollLeft > 0);
+  const client = await page.context().newCDPSession(page);
+  const box = await rail.boundingBox();
+  const touch = (type, dx) => client.send("Input.dispatchTouchEvent", {
+    type,
+    touchPoints: type === "touchEnd" ? [] : [{x: box.x + box.width / 2 + dx, y: box.y + box.height / 2}],
+  });
+  const read = () => page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.querySelector(".rail");
+      const [first, second] = el.querySelectorAll(".frame");
+      const buttons = [...document.querySelectorAll(".dots button")];
+      const home = buttons.findIndex(dot => dot.hasAttribute("aria-current"));
+      const widths = buttons.map(dot => parseFloat(window.getComputedStyle(dot, "::before").width));
+      resolve({
+        moved: el.scrollLeft / (second.offsetLeft - first.offsetLeft),
+        from: widths[home],
+        to: widths[(home + 1) % widths.length],
+        before: widths.at(home - 1),
+      });
+    }));
+  }));
+  const start = await read();
+  assert.deepEqual([start.from, start.to, start.before], [21, 7, 7]);
+  await touch("touchStart", 0);
+  await touch("touchMove", -20);
+  for (const dx of [-80, -160]) {
+    await touch("touchMove", dx);
+    const now = await read();
+    const share = now.moved - start.moved;
+    assert.ok(share > 0.1, "the poster moves with the finger");
+    assert.ok(Math.abs(now.to - 7 - 14 * share) < 0.2, "the next dot grows with the poster");
+    assert.ok(Math.abs(now.from - 21 + 14 * share) < 0.2, "the current dot shrinks with it");
+    assert.equal(now.before, 7);
+  }
+  await touch("touchEnd");
+  await page.waitForURL(url + "/anime/hyouka");
+  await page.waitForTimeout(180);
+  const end = await read();
+  assert.deepEqual([end.from, end.to, end.before], [21, 7, 7]);
+});
+
 test("wheel down goes to the previous show and wheel up goes to the next", async t => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 650 } });
   t.after(() => page.close());
