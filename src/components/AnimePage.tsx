@@ -46,7 +46,7 @@ export function AnimePage() {
   const note = visible.editorNote || notes[visible.slug];
   return (
     <>
-      <main ref={root} id="show" className="wrap" data-page={anime.collectionSlug}>
+      <main ref={root} id="show" className="wrap">
         <nav className="show-top">
           <Link className="back" to={collectionPath(anime.collectionSlug)}>
             <Icon name="arrow-left" />
@@ -131,7 +131,7 @@ export function AnimePage() {
           <article key={visible.slug} className="show-text" aria-live="polite">
             <h1>{visible.title}</h1>
             {note && (
-              <div className="reflection bubble">
+              <div className="reflection">
                 <h2>Archive note</h2>
                 {typeof note === "string" ? <OpinionText text={note} /> : note}
               </div>

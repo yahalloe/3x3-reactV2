@@ -6,7 +6,7 @@ import { collectionPath } from "../lib/publicNavigation";
 import { cardExcerpt, label, notes } from "../lib/archiveLabels";
 import { rememberPosition, savedPosition } from "../lib/archivePosition";
 import { useEnhanced } from "../lib/useEnhanced";
-import { Mark, ShelfIcon } from "../components/ArchiveIcon";
+import { Mark } from "../components/ArchiveIcon";
 import { FeedCover } from "../components/FeedCover";
 import { ShelfActions } from "../components/ShelfActions";
 import { Footer } from "../components/Footer";
@@ -99,19 +99,16 @@ export function Home() {
   const toggle = compact ? "Show large cards" : "Show compact grid";
   return (
     <>
-      <main className="home wrap" data-page={current.slug}>
+      <main>
         <section className="intro">
-          <h1>
-            {title} <Mark>3×3</Mark>
-          </h1>
-          {current.description && (
-            <div className="speaker">
-              <img src="/yahallo.svg" alt="" width="48" height="46" />
-              <p className="bubble">{current.description}</p>
-            </div>
-          )}
+          <div className="wrap home-intro">
+            <h1>
+              {title} <Mark>3×3</Mark>
+            </h1>
+            <p className="description">{current.description}</p>
+          </div>
         </section>
-        <section id="collection">
+        <section className="wrap" id="collection">
           <div className="toolbar">
             <nav aria-label="Select a collection">
               {shelves.map((c) => (
@@ -122,7 +119,6 @@ export function Home() {
                   aria-current={active === c.slug ? "page" : undefined}
                   to={collectionPath(c.slug)}
                 >
-                  <ShelfIcon slug={c.slug} />
                   {label(c)}
                 </Link>
               ))}
@@ -151,7 +147,6 @@ export function Home() {
                       }
                     />
                   </svg>
-                  <span>{compact ? "Large cards" : "Small grid"}</span>
                 </button>
               )}
               <ShelfActions

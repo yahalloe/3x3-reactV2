@@ -33,7 +33,7 @@
   min-height:100dvh;
   background:var(--paper);
   color:var(--ink);
-  font:500 16px/1.5 var(--body);
+  font:500 16px/1.5 "DM Sans",sans-serif;
   --tint:color-mix(in srgb,var(--paint) 10%,var(--paper));
   --color-coral-200:var(--accent);
   --color-coral-300:var(--accent);
@@ -59,9 +59,9 @@
 .studio-header,.entry-title,.studio-save .draft-controls { justify-content:space-between }
 .studio-header { padding:34px 0 22px }
 .studio h1,.studio .admin-panel h2,.studio dialog h2,.entry-invite h3,.entry-proof h3 {
-  font:400 clamp(22px,2.5vw,32px)/1.12 var(--display); letter-spacing:-.02em;
+  font:600 clamp(26px,2.5vw,32px)/1.12 var(--display); letter-spacing:-.045em;
 }
-.studio h1 { font-size:clamp(38px,5vw,60px); letter-spacing:-.025em }
+.studio h1 { font-size:clamp(38px,5vw,60px); letter-spacing:-.055em }
 .studio h1 span { position:relative }
 .studio h1 svg { position:absolute; width:104%; bottom:-.035em; left:-2%; color:var(--paint) }
 .local-badge,.show-state { font-size:12px; font-weight:650; border-radius:30px; color:var(--muted); background:var(--wash); padding:6px 12px; white-space:nowrap }
@@ -92,7 +92,7 @@
 .studio .editor-columns { gap:24px }
 .studio .editor-columns>aside { position:sticky;top:78px; padding:16px!important }
 .studio .editor-columns>aside h2 { font-size:24px!important }
-.studio .editor-columns>aside h2 span:last-child { font:500 13px var(--body);letter-spacing:0 }
+.studio .editor-columns>aside h2 span:last-child { font:500 13px "DM Sans",sans-serif;letter-spacing:0 }
 .studio [aria-label="Your shows list"] { scrollbar-width:thin; scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity }
 .studio [aria-label="Your shows list"] button { scroll-snap-align:start; color:var(--ink);min-width:0 }
 .studio [aria-label="Your shows list"] button[aria-pressed=true] { background:var(--tint);box-shadow:inset 3px 0 var(--paint) }
@@ -123,7 +123,7 @@
 .entry-proof .proof-art { aspect-ratio:.75; width:100%;border-radius:14px }
 .proof-shelf { gap:6px;color:var(--accent);font-size:13px;margin:14px 0 9px;font-weight:650 }
 .proof-shelf .icon { width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8 }
-.entry-proof h4 { font:700 11px var(--body); text-transform:uppercase; letter-spacing:.12em; color:var(--accent);margin-bottom:6px }
+.entry-proof h4 { font:700 11px "DM Sans",sans-serif; text-transform:uppercase; letter-spacing:.12em; color:var(--accent);margin-bottom:6px }
 .entry-proof section { font-size:14px;margin:20px 0;white-space:pre-line }
 .proof-note { border-left:3px solid var(--paint);padding-left:12px }
 .entry-proof.expanded { position:static;display:grid;grid-template-columns: minmax(0,32%) 1fr;gap:25px }
@@ -214,8 +214,8 @@ body:has(.studio dialog[open]) { overflow:hidden }
   display:flex;align-items:center;gap:12px
 }
 .library-heading,.show-return { justify-content:space-between }
-.library-heading h2,.library-shelf h3 { font:400 25px/1.25 var(--display);letter-spacing:-.02em }
-.show-library small { font:600 14px var(--body);color:var(--muted);letter-spacing:0 }
+.library-heading h2,.library-shelf h3 { font:600 30px/1.15 var(--display);letter-spacing:-.04em }
+.show-library small { font:600 14px "DM Sans",sans-serif;color:var(--muted);letter-spacing:0 }
 .library-search { margin:18px 0 26px }
 .library-search label { flex:1;position:relative }
 .library-search svg { position:absolute;left:14px;top:13px;color:var(--muted) }

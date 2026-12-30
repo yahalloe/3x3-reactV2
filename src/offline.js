@@ -1,4 +1,4 @@
-const files = ["archive-icons.svg","yahallo.svg","fonts/m-plus-1.woff2","fonts/dela-gothic-one.woff2",.../*FILES*/[]];
+const files = ["archive-icons.svg","yahallo.svg","fonts/dm-sans.woff2","fonts/fraunces.woff2",.../*FILES*/[]];
 const shell = 'yahalloe-shell-'+files.join('-');
 const images = 'yahalloe-images-v1';
 self.addEventListener('install',event=>{

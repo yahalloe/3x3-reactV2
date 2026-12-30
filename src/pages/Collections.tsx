@@ -9,49 +9,44 @@ export function Collections() {
   const { collections, getAnimeForCollection } = useContent();
   return (
     <>
-      <main id="collections">
-        <div className="intro wrap">
+      <main id="collections" className="wrap">
+        <div className="intro">
           <h1>
             All <Mark>collections</Mark>
           </h1>
         </div>
-        <div>
+        <div className="shelf-list">
           {collections
             .filter((c) => c.isPublished && !c.deletedAt)
             .sort((a, b) => a.sortOrder - b.sortOrder)
             .map((c, shelfIndex) => {
               const items = getAnimeForCollection(c.slug);
               return (
-                <Link key={c.slug} className="shelf" data-tint={c.slug} to={collectionPath(c.slug)}>
-                  <div className="wrap">
-                    <div>
-                      <h2>{label(c)} 3×3</h2>
-                      <p>{c.description}</p>
-                      <small>
-                        {items.length} {items.length === 1 ? "show" : "shows"}
-                      </small>
-                    </div>
-                    <div className="strip">
-                      {items.slice(0, 3).map((item, index) => (
-                        <FeedCover
-                          key={item.slug}
-                          item={item}
-                          index={3 * shelfIndex + index}
-                          count={Math.min(items.length, 3)}
-                        />
-                      ))}
-                    </div>
+                <Link key={c.slug} to={collectionPath(c.slug)}>
+                  <div className="strip">
+                    {items.slice(0, 3).map((item, index) => (
+                      <FeedCover
+                        key={item.slug}
+                        item={item}
+                        index={3 * shelfIndex + index}
+                        count={Math.min(items.length, 3)}
+                      />
+                    ))}
                   </div>
+                  <h2>
+                    {label(c)} 3×3
+                  </h2>
+                  <span>
+                    {items.length} {items.length === 1 ? "show" : "shows"}
+                  </span>
                 </Link>
               );
             })}
         </div>
-        <div className="wrap" style={{ paddingTop: 20 }}>
-          <Link className="history-link" to="/history">
-            See how my 3×3 has changed
-            <Icon name="chevron-right" />
-          </Link>
-        </div>
+        <Link className="history-link" to="/history">
+          3×3 history
+          <Icon name="chevron-right" />
+        </Link>
       </main>
       <Footer />
     </>
