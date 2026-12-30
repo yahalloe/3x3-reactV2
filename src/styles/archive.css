@@ -363,14 +363,19 @@ dialog .actions > .main-action:is(*, :hover) { color: var(--paper); background: 
   opacity: calc(.35 + .65 * var(--active));
 }
 .dots button:hover::before { background: var(--paint); opacity: 1 }
-.show-text { align-self: start; padding-block: clamp(12px, 3vw, 48px) 48px }
+.show-text { --title: clamp(34px, 3.7vw, 54px); --leading: 1.04; container-type: inline-size; align-self: start; padding-block: clamp(12px, 3vw, 48px) 48px }
+/* Shuffle hides the text until the carousel slows down onto a show. */
+#show.spinning :is(.show-text, .position) { opacity: 0; pointer-events: none; animation: none }
 @media (prefers-reduced-motion: no-preference) {
   .show-text { animation: show-details 160ms ease-out }
 }
 .show-text h1 {
-  font-size: clamp(34px, 3.7vw, 54px);
-  line-height: 1.04;
-  margin: 0 0 .55em;
+  /* Always two lines tall, so the text below stays put between shows. Titles
+     too long for two lines get smaller; --length is their number of characters. */
+  font-size: min(var(--title), 410cqi / var(--length, 1));
+  line-height: var(--leading);
+  min-height: calc(2 * var(--leading) * var(--title));
+  margin: 0 0 calc(.55 * var(--title));
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -414,8 +419,8 @@ dialog .actions > .main-action:is(*, :hover) { color: var(--paper); background: 
   .rail:not(.solo) .frame { aspect-ratio: 5/7.6 }
   .dots { padding-block: 0 }
   .dots button { width: clamp(27px, 8vw, 38px) }
-  .show-text { padding: 5px 0 0 }
-  .show-text h1 { font-size: clamp(31px,8vw,42px); margin-bottom: 20px; line-height: 1.1 }
+  .show-text { --title: clamp(31px,8vw,42px); --leading: 1.1; padding: 5px 0 0 }
+  .show-text h1 { margin-bottom: 20px }
   .carousel:has(.solo) { margin-bottom: 24px }
   .reflection { margin-bottom: 22px }
   .show-text p { font-size: 16px }

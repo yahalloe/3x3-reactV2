@@ -162,7 +162,7 @@ Use [Studio](docs/editor.md) to change shows, notes, collections, artwork and mo
 | Footer links | [`archiveLinks.ts`](src/content/archiveLinks.ts) |
 | The short built-in notes on the cards. They also fill in when a show has no note in Studio | `notes` in [`archiveLabels.ts`](src/lib/archiveLabels.ts) |
 | How notes show links, spoilers and songs | [`OpinionText.tsx`](src/components/OpinionText.tsx) |
-| Swiping between shows | [`useCarousel.ts`](src/lib/useCarousel.ts) |
+| Swiping between shows, and the Shuffle spin | [`useCarousel.ts`](src/lib/useCarousel.ts) |
 | The animation when a poster opens | [`posterTransition.ts`](src/lib/posterTransition.ts), and `view-transition` in [`archive.css`](src/styles/archive.css) |
 | The Share and Shuffle buttons | [`ShelfActions.tsx`](src/components/ShelfActions.tsx) |
 | The picture people download or share | [`exportImage.ts`](src/lib/exportImage.ts) |

@@ -1,5 +1,5 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { useRef, useEffect } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useRef, useEffect, type CSSProperties } from "react";
 import { Footer } from "./Footer";
 import { NotFound } from "../pages/NotFound";
 import { type Anime, getLocalArtwork, useContent } from "../content/ContentProvider";
@@ -24,6 +24,7 @@ const detailCover = (item: Anime) =>
 export function AnimePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { getAnime, getCollection, getAnimeForCollection, loading } =
     useContent();
   const anime = getAnime(id ?? "");
@@ -31,7 +32,7 @@ export function AnimePage() {
   const index = list.findIndex((a) => a.id === anime?.id);
   const count = list.length;
   const root = useRef<HTMLElement>(null);
-  const { move, advance, visibleIndex } = useCarousel(root, list, index);
+  const { move, advance, visibleIndex } = useCarousel(root, list, index, state?.spin);
   useEffect(() => {
     if (anime && !loading)
       rememberPosition(anime.collectionSlug, {
@@ -137,7 +138,7 @@ export function AnimePage() {
             )}
           </section>
           <article key={visible.slug} className="show-text" aria-live="polite">
-            <h1>{visible.title}</h1>
+            <h1 style={{ "--length": visible.title.length } as CSSProperties}>{visible.title}</h1>
             {note && (
               <div className="reflection">
                 <h2>Archive note</h2>

@@ -4,6 +4,10 @@ import { loadedDetail } from "./detailPage";
 
 const name = "poster";
 let arrived: (() => void) | undefined;
+let moving: Promise<unknown> = Promise.resolve();
+
+/** Resolves once the poster that is opening, if any, has reached its place. */
+export const posterMoved = () => moving;
 
 /** Called by App once a new route is in the document. */
 export function routeRendered() {
@@ -38,7 +42,7 @@ export function movePoster(poster: HTMLElement | null, navigate: () => void, des
   });
   // A skipped transition still navigates.
   transition.ready.catch(() => {});
-  void transition.finished.finally(() => {
+  moving = transition.finished.catch(() => {}).finally(() => {
     if (target) target.style.viewTransitionName = "";
   });
 }
