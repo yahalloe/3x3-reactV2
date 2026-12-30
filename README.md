@@ -54,3 +54,5 @@ The archive uses React, TypeScript, React Router, and Tailwind CSS. Vite builds 
 Run `npm run studio` and open [the local editor](http://127.0.0.1:5173/admin). This uses a temporary database, with no sign-in or deployment. See [the editor guide](docs/editor.md) for details and production setup.
 
 Run `node --test tests/*.test.mjs` for the unit, database and build checks. Install Chromium with `npx playwright install chromium`, then run `npm run test:studio` for touch gestures, the mobile editor workflow and image export. The browser tests use a separate temporary server on port 5189.
+
+GitHub runs lint, the tests, the build and both browser suites on every pull request and every push to `main`. See [the workflow](.github/workflows/checks.yml).
