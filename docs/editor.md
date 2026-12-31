@@ -39,7 +39,7 @@ If the published version changed after a draft was saved, for example on another
 Choose **Rearrange** next to a shelf in **Anime**. Drag a show to another spot, tap two shows to swap them, or focus a show and use the arrow keys. **Save order** updates the site for every show at once.
 
 > [!IMPORTANT]
-> This needs one database update. In the Supabase SQL editor, run [`202612300001_arrange_shelf.sql`](../supabase/migrations/202612300001_arrange_shelf.sql) once. It adds the function that moves the shows and doesn’t change any content. Until then, the rest of Studio works and **Save order** shows a message.
+> The database needs [`202612300001_arrange_shelf.sql`](../supabase/migrations/202612300001_arrange_shelf.sql), run once in the Supabase SQL editor. It adds the function that moves the shows and doesn’t change any content. Without it, **Save order** moves nothing and says the update is missing, and the rest of Studio works.
 
 ## Add a show
 
