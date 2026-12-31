@@ -41,7 +41,7 @@ Open **Anime** and tap a poster. Search by title or URL slug, or filter by shelf
 
 ## Choose artwork
 
-Open **Artwork & framing** → **Browse artwork**. The picker combines Jikan pictures with original Kitsu posters and banners. Kitsu artwork must match a MyAnimeList or Kitsu ID. If one provider fails, the other provider’s results remain available.
+Open **Artwork & framing** → **Browse artwork**. The picker lists posters from Kitsu, AniList and MyAnimeList, then banners from Kitsu and AniList. Kitsu comes first because its posters are usually the largest. If one service fails, results from the others remain available. [Catalog maintenance](#catalog-maintenance) explains how shows are matched.
 
 Select an image and compare the square card with the detail preview. Click the crop or use the positioning controls to adjust the focal point. Lock the artwork to protect it from catalog refreshes, then select **Publish show**. Supabase stores the image URLs, lock state, and focal coordinates from 0 to 100.
 
@@ -55,9 +55,11 @@ Public cards load the saved image directly. The first cover takes priority and l
 
 ## Catalog maintenance
 
-Search falls back to Kitsu when Jikan encounters network errors, rate limits, or server failures. Imports use `mal-ID` slugs when a MyAnimeList mapping exists. Unmapped Kitsu entries keep their cover and synopsis under a `kitsu-ID` slug.
+Search uses AniList, and Kitsu when AniList fails or finds nothing. Imports use `mal-ID` slugs when a MyAnimeList mapping exists. Unmapped Kitsu entries keep their cover and synopsis under a `kitsu-ID` slug.
 
-For ambiguous titles or specific seasons, check the slug mappings in [jikan.ts](../src/lib/jikan.ts). Jikan requests are paced 1.1 seconds apart, with bounded retries and a 24-hour browser cache for successful responses.
+**Browse artwork** looks shows up by MyAnimeList ID in [artworkGallery.ts](../src/lib/artworkGallery.ts). The ID comes from the `mal-ID` slug or the slug list in [jikan.ts](../src/lib/jikan.ts). Without one, the title must match an AniList title exactly, so a sequel is never substituted. For a show that finds nothing or the wrong season, add its slug to that list.
+
+MyAnimeList posters come through [Tenrai](https://tenrai.org), a free community service that replaced Jikan after it [closed in October 2026](https://github.com/jikan-me/jikan-rest/issues/613). None of these services needs an account or key.
 
 [prepare-api-artwork.mjs](../scripts/prepare-api-artwork.mjs) matches local covers to Kitsu originals by MyAnimeList ID and prints conditional SQL for review. It never writes to Supabase. The [artwork migration](../supabase/migrations/202609100002_artwork_selection.sql) adds the lock and focal coordinates used by the [poster refresh](../supabase/migrations/202609110001_api_posters.sql).
 
