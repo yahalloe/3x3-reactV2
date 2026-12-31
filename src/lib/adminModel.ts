@@ -46,3 +46,10 @@ export function passwordValidation(current: string, next: string, confirmation: 
 export function draftPosition(items: PositionedItem[], position: number, id: string) {
   return positionIsAvailable(items, position, id) ? position : firstFreePosition(items, id);
 }
+
+/** Move a show to another spot. If the spot is taken, the two shows trade places. */
+export function moveToSpot<T>(spots: T[], from: number, to: number): T[] {
+  const next = [...spots];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}

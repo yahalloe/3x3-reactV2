@@ -1,19 +1,25 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 const messages = {
   idle: "",
-  waiting: "Saved. Requesting a site rebuild…",
-  queued: "Rebuild queued. Static pages and link previews update after deployment.",
+  waiting: "Saved. Updating your site…",
+  queued: "Saved. Visitors see the change now, and link previews catch up in a few minutes.",
   local: "Saved locally. This preview never deploys.",
-  setup: "Saved. Automatic rebuilds need a production deploy hook.",
-  delayed: "Saved. Vercel may already be rebuilding. Check Deployments before retrying.",
-  failed: "Saved, but a rebuild couldn’t be confirmed. Static pages may be out of date.",
+  setup: "Saved. Visitors see the change now, but link previews only update from the live site’s editor.",
+  delayed: "Saved. The site update is taking a while. Check Deployments in Vercel before retrying.",
+  failed: "Saved, but the site update couldn’t be confirmed. Link previews may be out of date.",
 };
 
 export function usePublicationStatus() {
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const latest = useRef(0);
+  // Good news clears itself. Problems stay until they are dismissed.
+  useEffect(() => {
+    if (status !== "queued" && status !== "local") return;
+    const timer = setTimeout(() => setStatus("idle"), 8000);
+    return () => clearTimeout(timer);
+  }, [status]);
   async function rebuild() {
     // A newer publication can start before the previous hook responds.
     const request = ++latest.current;
@@ -49,11 +55,11 @@ export function usePublicationStatus() {
       {messages[status]}
       {(status === "failed" || status === "setup" || status === "delayed") && (
         <button type="button" className="editor-text-button" onClick={rebuild}>
-          Retry rebuild
+          Retry update
         </button>
       )}
       {status !== "waiting" && (
-        <button type="button" aria-label="Dismiss rebuild status" onClick={() => setStatus("idle")}>
+        <button type="button" aria-label="Dismiss update status" onClick={() => setStatus("idle")}>
           ×
         </button>
       )}

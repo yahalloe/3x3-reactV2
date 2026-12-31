@@ -26,30 +26,42 @@ Use `npm run dev` for the regular authenticated editor. This can write to the Su
 
 ## Edit a show
 
-Open **Anime** and tap a poster. Search by title or URL slug, or filter by shelf. Tap the cover to change artwork or the shelf name to move the show. **Preview** shows your draft. **Publish changes** updates the public entry after confirmation.
+Open **Anime** and tap a poster. Search by title or web address, or filter by shelf. Tap the cover to change artwork or the shelf name to move the show. **Preview** shows your draft. **Publish changes** lists what will change, then updates the public entry. Your draft is what you see each time you open the show, until you publish it or choose **Discard changes**.
 
-**← All shows** returns to the same search and scroll position. Wait for **Draft saved** before switching shows. You can continue editing while the rebuild runs. Touch feedback depends on device support and is disabled with Reduce Motion.
+Every edit saves to a private draft about a second after you stop typing, and leaving a show or pressing <kbd>⌘S</kbd> or <kbd>Ctrl+S</kbd> saves it right away. **← All shows** and the browser’s Back button return to the same search and scroll position. Shows with a draft have a **Draft** label, and shows you started but never published are listed first under **Not published yet**.
+
+Each show and section has its own address, such as `/admin?show=hyouka` or `/admin?tab=site`, so a refresh keeps your place. Touch feedback depends on device support and is disabled with Reduce Motion.
+
+If the published version changed after a draft was saved, for example on another device, Studio asks which one to keep.
+
+## Rearrange a shelf
+
+Choose **Rearrange** next to a shelf in **Anime**. Drag a show to another spot, tap two shows to swap them, or focus a show and use the arrow keys. **Save order** updates the site for every show at once.
+
+> [!IMPORTANT]
+> The database needs [`202612300001_arrange_shelf.sql`](../supabase/migrations/202612300001_arrange_shelf.sql), run once in the Supabase SQL editor. It adds the function that moves the shows and doesn’t change any content. Without it, **Save order** moves nothing and says the update is missing, and the rest of Studio works.
 
 ## Add a show
 
-1. In **Anime**, choose **+ Add show** and search by title. Check the cover and season before selecting a result.
-2. Review the imported title, synopsis, and image URLs. Fill in any missing fields. Search results only change the draft.
+1. In **Anime**, choose **+ Add show**, or the **+** at the end of a shelf to start in that collection. Search by title, and check the cover and season before selecting a result.
+2. Review the imported title, synopsis, and artwork. Fill in any missing fields. Search results only change the draft.
 3. Choose a collection and a free square on the 3×3 grid. The editor checks availability again when you save.
 4. Review the artwork and select **Publish show**.
 
-**Collections** uses the same position picker. Empty squares remain visible on desktop. Older entries with duplicate or invalid positions remain available for correction.
+**Collections** uses the same position picker for the order of the collection menu. Older entries with duplicate or invalid positions remain available for correction.
 
 ## Choose artwork
 
-Open **Artwork & framing** → **Browse artwork**. The picker lists posters from Kitsu, AniList and MyAnimeList, then banners from Kitsu and AniList. Kitsu comes first because its posters are usually the largest. If one service fails, results from the others remain available. [Catalog maintenance](#catalog-maintenance) explains how shows are matched.
+Open **Artwork** → **Browse artwork**. The picker lists posters from Kitsu, AniList and MyAnimeList, then banners from Kitsu and AniList. Kitsu comes first because its posters are usually the largest. If one service fails, results from the others remain available. [Catalog maintenance](#catalog-maintenance) explains how shows are matched.
 
-Select an image and compare the square card with the detail preview. Click the crop or use the positioning controls to adjust the focal point. Lock the artwork to protect it from catalog refreshes, then select **Publish show**. Supabase stores the image URLs, lock state, and focal coordinates from 0 to 100.
+Under **Framing**, drag the picture to choose what stays in view, or use the buttons. The pictures use the same crops as the cards on a computer, the cards on a phone and the show page. **Reset framing** returns to the site’s own crop from [framing.ts](../src/lib/framing.ts). Choosing or framing artwork also protects it from being swapped for a sharper copy, which you can turn off under **Use an image link**. Supabase stores the image URLs, that choice, and focal coordinates from 0 to 100.
 
 Public cards load the saved image directly. The first cover takes priority and lower rows load lazily. The detail page can fetch a synopsis independently of the cover.
 
 ## Notes, site copy, and account
 
-- **Archive note** saves to your draft automatically. Open **Preview** to check formatting before publishing.
+- **Archive note** saves to your draft automatically. While it is empty, visitors see the show’s built-in note, if it has one. Open **Preview** to check formatting before publishing.
+- **Drafts** lists saved drafts, Trash and previous versions.
 - **Site** controls the text shown across the archive.
 - **Account** verifies the current password before changing it through Supabase Auth.
 
@@ -65,7 +77,7 @@ MyAnimeList posters come through [Tenrai](https://tenrai.org), a free community 
 
 ## Personal notes
 
-Under **Anime → Details**, expand **Personal notes and soundtrack**. Draft suggestions are optional. Review and personalize them before publishing. A line beginning with `Spoiler: ` creates a disclosure. A line beginning with `Spotify: ` followed by a public Spotify track URL offers a player that loads only on request. An `https://` address in a note becomes a link.
+Under **Anime → Details**, expand **Add a spoiler, soundtrack or favorite**. Draft suggestions are optional. Review and personalize them before publishing. A line beginning with `Spoiler: ` creates a disclosure. A line beginning with `Spotify: ` followed by a public Spotify track URL offers a player that loads only on request. An `https://` address in a note becomes a link.
 
 ## Responsive artwork and social cards
 
@@ -73,7 +85,7 @@ Under **Anime → Details**, expand **Personal notes and soundtrack**. Draft sug
 
 1. On an existing database, run the read-only [audit](../scripts/audit-content.sql) privately, review any duplicate or invalid active positions and correct them before applying the [slots migration](../supabase/migrations/202612200001_archive_slots.sql). Hidden shows retain their place. Trash releases it. Favorites uses collection position 0, additional collections use 1–9, and anime positions use 0–8 within each collection.
 2. In the Vercel project, create a [Deploy Hook](https://vercel.com/docs/deploy-hooks) for the production branch. Set `ARCHIVE_DEPLOY_HOOK` as a production-only secret alongside the two public Supabase settings. Keep the hook out of client code and Git. Enable Vercel system environment variables and deploy the updated code once. Use `npm run build` as the build command.
-3. Publish, unpublish or move a show to Trash. After the database confirms the write, Studio calls `POST /api/rebuild`. The server checks the current user's admin grant through Supabase before requesting a build. Collection and site copy changes also request builds. Autosaving drafts does not. A queued status confirms the request only. Check Vercel for completion. Retry rebuild requests from the status banner without repeating the database write.
+3. Publish, unpublish or move a show to Trash. After the database confirms the write, Studio calls `POST /api/rebuild`. The server checks the current user's admin grant through Supabase before requesting a build. Collection and site copy changes also request builds. Autosaving drafts does not. The status banner confirms the request only. Check Vercel for completion. Retry from the banner without repeating the database write.
 
 The public app refreshes data directly from Supabase. Existing static HTML and link previews can remain visible until a successful build, and previously cached or downloaded files may persist. A failed or interrupted request can also be retried by redeploying on Vercel.
 

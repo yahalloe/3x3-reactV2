@@ -3,7 +3,7 @@ import { label, notes } from "../../lib/archiveLabels";
 import type { Anime, Collection } from "../../content/ContentProvider";
 import { SavedArtwork } from "../SavedArtwork";
 import { OpinionText } from "../OpinionText";
-import { preferredCover } from "../../lib/covers";
+import { preferredCover, preferredPortrait } from "../../lib/covers";
 import { ShelfIcon } from "../ArchiveIcon";
 
 export function PosterFan({ library }: { library: Anime[] }) {
@@ -34,7 +34,8 @@ export function EntryPreview({
   library: Anime[];
   expanded?: boolean;
 }) {
-  const source = (expanded && form.detailImageUrl) || form.cardImageUrl;
+  const detail = form.detailImageUrl || form.cardImageUrl;
+  const source = expanded ? preferredPortrait(form.slug, detail, form.artworkLocked) ?? detail : form.cardImageUrl;
   const note = form.editorNote || notes[form.slug];
   if (!source && !expanded)
     return (

@@ -1,3 +1,5 @@
+import { notes } from "../../lib/archiveLabels";
+
 // Suggestions are never inserted or published without an editor action.
 const ideas: Record<string,string> = {
   edgerunner: "It's the best show of 2022. Hands down. Night City looks like a place where you can become anyone, and then you see what David has to give up to get there. That quiet trip to the moon hits a little harder the second time around.",
@@ -10,20 +12,25 @@ const ideas: Record<string,string> = {
 
 export function NoteIdeas({slug, note, update}: {slug:string;note:string;update:(value:string)=>void}) {
   const idea = Object.hasOwn(ideas, slug) ? ideas[slug] : undefined;
-  return <details className="import-panel">
-    <summary>Personal notes and soundtrack</summary>
-    {idea && <div className="mb-4">
-      <p className="studio-caption">Draft to personalize</p>
-      <p className="my-2">{idea}</p>
-      <button type="button" className="editor-secondary-button" disabled={note.includes(idea)}
-        onClick={()=>update((note.trim() && !idea.startsWith(note.trim()) ? note.trim()+"\n\n" : "")+idea)}>Use draft</button>
-    </div>}
-    <p className="text-sm">Add a line to Your take, then fill in the details. Spoilers stay hidden until opened.</p>
-    <div className="mt-3 flex flex-wrap gap-2">
-      {["Favorite character", "First watched", "Favorite soundtrack", "Spoiler", "Spotify"].map(label =>
-        <button type="button" key={label} className="editor-secondary-button"
-          onClick={()=>update((note ? note+"\n" : "")+label+": ")}>{label}</button>)}
-    </div>
-    <p className="studio-caption">For Spotify, paste a public open.spotify.com track link after the label.</p>
-  </details>;
+  // Visitors see the short built-in note until the show has its own.
+  const builtIn = !note.trim() && Object.hasOwn(notes, slug) ? notes[slug] : undefined;
+  return <>
+    {builtIn && <p className="field-hint built-in-note">Visitors see the built-in note for now: “{builtIn}”{" "}
+      <button type="button" className="editor-text-button" onClick={()=>update(builtIn)}>Edit it</button></p>}
+    <details className="import-panel">
+      <summary>Add a spoiler, soundtrack or favorite</summary>
+      {idea && <div className="mb-4">
+        <p className="studio-caption">Draft to personalize</p>
+        <p className="my-2">{idea}</p>
+        <button type="button" className="editor-secondary-button" disabled={note.includes(idea)}
+          onClick={()=>update((note.trim() && !idea.startsWith(note.trim()) ? note.trim()+"\n\n" : "")+idea)}>Use draft</button>
+      </div>}
+      <p className="field-hint">Each button adds a line to your archive note for you to finish. Spoilers stay hidden until opened. For Spotify, paste a public open.spotify.com track link.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {["Favorite character", "First watched", "Favorite soundtrack", "Spoiler", "Spotify"].map(label =>
+          <button type="button" key={label} className="editor-secondary-button"
+            onClick={()=>update((note ? note+"\n" : "")+label+": ")}>{label}</button>)}
+      </div>
+    </details>
+  </>;
 }

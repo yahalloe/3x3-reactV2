@@ -171,6 +171,7 @@ Use [Studio](docs/editor.md) to change shows, notes, collections, artwork and mo
 | Poster sizes and quality | [`variants.mjs`](scripts/variants.mjs) and [`posterSizes.ts`](src/lib/posterSizes.ts) |
 | Page titles and descriptions in search results | [`pageMetadata.ts`](src/lib/pageMetadata.ts) and [`shelfTitle.ts`](src/lib/shelfTitle.ts) |
 | Studio’s anime search | [`catalogSearch.ts`](src/lib/catalogSearch.ts), which tries AniList, then Kitsu |
+| Studio’s show form, library and rearranging | [`ShowForm.tsx`](src/components/admin/ShowForm.tsx), [`ShowLibrary.tsx`](src/components/admin/ShowLibrary.tsx) and [`ShelfBoard.tsx`](src/components/admin/ShelfBoard.tsx) |
 | Saving and publishing drafts | [`DraftBar.tsx`](src/components/admin/DraftBar.tsx) and [`editorDrafts.ts`](src/lib/editorDrafts.ts) |
 | The years on the history page | [Save a year](docs/editor.md#save-a-year) |
 | Redirects and caching | [`vercel.json`](vercel.json) |
