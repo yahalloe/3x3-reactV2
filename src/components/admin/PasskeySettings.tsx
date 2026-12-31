@@ -59,22 +59,22 @@ export function PasskeySettings() {
     finally{setBusy(false);}
   }
 
-  return <section className="admin-panel max-w-3xl mb-5 grid gap-4">
-    <h2 className="text-xl font-bold">Passkeys</h2>
-    <p className="text-sm text-zinc-300">Use Face ID or your device screen lock. Keep your password or a second passkey available for recovery.</p>
+  return <section className="card stack">
+    <h2>Passkeys</h2>
+    <p>Use Face ID or your device screen lock. Keep your password or a second passkey available for recovery.</p>
     {supportsPasskeys ? <>
       <label className="editor-label">Passkey name (optional)
-        <input className="admin-input mt-2" placeholder="My iPhone" maxLength={120} value={name} onChange={e=>setName(e.target.value)}/>
+        <input className="admin-input" placeholder="My iPhone" maxLength={120} value={name} onChange={e=>setName(e.target.value)}/>
       </label>
       <button type="button" className="admin-button" disabled={busy} onClick={()=>void change()}>Add passkey</button>
-      {keys.map(key=><div className="flex items-center gap-3 border-t border-white/10 pt-3" key={key.id}>
-        <div className="flex-1 break-words"><strong>{label(key)}</strong>
-          <p className="text-xs text-zinc-400">Added {new Date(key.created_at).toLocaleDateString()} · {key.last_used_at ? "Last used "+new Date(key.last_used_at).toLocaleDateString() : "Never used"}</p>
+      {keys.map(key=><div className="passkey" key={key.id}>
+        <div><strong>{label(key)}</strong>
+          <p className="field-hint">Added {new Date(key.created_at).toLocaleDateString()} · {key.last_used_at ? "Last used "+new Date(key.last_used_at).toLocaleDateString() : "Never used"}</p>
         </div>
         <button type="button" disabled={busy} className="editor-secondary-button" onClick={()=>setRemove(key)}>Revoke</button>
       </div>)}
       {error && <p role="alert">{error} <button className="editor-text-button" disabled={busy} onClick={()=>refresh(v=>v+1)}>Refresh</button></p>}
-      <p role="status" className="text-sm">{busy?"Checking passkeys…":notice}</p>
+      <p role="status" className="field-hint">{busy?"Checking passkeys…":notice}</p>
     </> : <p>Use a supported browser on the HTTPS site to manage passkeys.</p>}
     {remove && <ConfirmDialog title="Revoke this passkey?" confirm="Revoke" onCancel={()=>setRemove(null)} onConfirm={()=>void change(remove)}>
       {label(remove)} will stop working on all synced devices. {keys.length===1 && "This is your last passkey. Make sure you know your password first."}

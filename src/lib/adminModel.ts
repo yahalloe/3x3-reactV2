@@ -8,10 +8,15 @@ export function collectionPositions<T extends PositionedItem & { slug: string }>
   return items.filter((item) => item.slug !== "favorites").map((item) => ({ ...item, sortOrder: item.sortOrder - 1 }));
 }
 
-export function boardPositions<T extends PositionedItem>(items: T[]) {
+/** The nine spots of a shelf. An `order` of ids comes first, then each item's own spot. */
+export function boardPositions<T extends PositionedItem>(items: T[], order: (string | null)[] = []) {
   // Resolve legacy collisions consistently, independent of database response order.
   const ordered = [...items].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
-  const slots = Array.from({ length: 9 }, (_, index) => ordered.find((item) => item.sortOrder === index));
+  const slots = Array.from({ length: 9 }, (_, index) => order[index] ? ordered.find((item) => item.id === order[index]) : undefined);
+  for (const item of ordered) {
+    const { sortOrder: spot } = item;
+    if (!slots.includes(item) && spot >= 0 && spot < 9 && Number.isInteger(spot)) slots[spot] ??= item;
+  }
   const displaced = ordered.filter((item) => !slots.includes(item));
   const overflow: T[] = [];
   // Reserve all valid positions first, then fit displaced titles into empty cells.

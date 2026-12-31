@@ -1,54 +1,29 @@
-import { useEffect, useState, type RefObject } from "react";
-import type { Collection, SiteSettings } from "../../content/ContentProvider";
-import { restoreSettings, settingsPayload } from "../../lib/editorPayloads";
-import { DraftBar, type DraftHandle } from "./DraftBar";
-import { Field, SectionTitle, TextArea } from "./EditorControls";
+import type { SiteSettings } from "../../content/ContentProvider";
+import type { Shelf, SiteText } from "../../lib/studioModel";
+import { Field, TextArea } from "./EditorControls";
+import { DraftNote } from "./DraftNote";
 
-export interface PanelProps {
-  account: string;
-  bar: RefObject<DraftHandle | null>;
-  onPublishing: (busy: boolean) => void;
-  onPublished: () => Promise<void>;
-}
-
-const fields = [["homeTitle", "Homepage title"], ["aboutTitle", "About title"], ["footerText", "Footer text"]] as const;
-
-/** The homepage introduction and the text around the archive. */
-export function SitePanel({ home, settings, account, bar, introBar, onPublishing, onPublished }: PanelProps & {
-  home?: Collection; settings: SiteSettings; introBar: RefObject<DraftHandle | null>;
+/** The homepage introduction and the words around the archive. */
+export function SitePanel({ site, home, onChange, onIntro, onRetry, onKeep, onDiscard }: {
+  site: SiteText; home?: Shelf; onChange: (patch: Partial<SiteSettings>) => void; onIntro: (text: string) => void;
+  onRetry: () => void; onKeep: (item: SiteText | Shelf) => void; onDiscard: (item: SiteText | Shelf) => void;
 }) {
-  const [intro, setIntro] = useState<{ text: string; revision: number } | null>(null);
-  const [form, setForm] = useState(settings);
-  const [dirty, setDirty] = useState(false);
-  useEffect(() => { if (!dirty) setForm(settings); }, [settings, dirty]);
-  const change = (patch: Partial<SiteSettings>) => { setDirty(true); setForm(current => ({ ...current, ...patch })); };
-
-  return <>
-    {home && <section className="admin-panel max-w-3xl mb-5 grid gap-4">
-      <SectionTitle title="Main 3×3">This introduction appears above the first collection on desktop and mobile.</SectionTitle>
-      <TextArea label="Main 3×3 description" rows={3} value={intro?.text ?? home.description}
-        onChange={text => setIntro({ text, revision: intro?.revision ?? home.revision! })} />
-      <DraftBar key={home.id + ":" + (intro?.revision ?? home.revision)} ref={introBar}
-        entity="collections" id={home.id} account={account}
-        payload={{ description: intro?.text ?? home.description }} original={{ description: home.description }}
-        baseRevision={intro?.revision ?? home.revision!}
-        dirty={intro !== null && intro.text !== home.description}
-        onRestore={payload => setIntro({ text: String(payload.description ?? home.description), revision: home.revision! })}
-        onDiscard={() => setIntro(null)} onPublishing={onPublishing}
-        onPublished={async () => { await onPublished(); setIntro(null); }} />
-    </section>}
-    <section className="admin-panel max-w-3xl">
-      <SectionTitle title="Site text">Edit the homepage title, footer and About page.</SectionTitle>
-      <form onSubmit={event => event.preventDefault()} className="grid gap-5">
-        {fields.map(([key, label]) => <Field key={key} label={label} value={form[key]} onChange={value => change({ [key]: value })} />)}
-        <TextArea label="About text" value={form.aboutBody} onChange={aboutBody => change({ aboutBody })} />
-        <DraftBar key={"site:" + form.revision} ref={bar} entity="site_settings" id="true" account={account}
-          payload={settingsPayload(form)} original={settingsPayload(settings)} baseRevision={form.revision ?? 1}
-          dirty={dirty && JSON.stringify(settingsPayload(form)) !== JSON.stringify(settingsPayload(settings))}
-          onRestore={payload => { setDirty(true); setForm(current => restoreSettings(current, payload)); }}
-          onDiscard={() => { setDirty(false); setForm(settings); }}
-          onPublishing={onPublishing} onPublished={async () => { await onPublished(); setDirty(false); }} />
-      </form>
-    </section>
-  </>;
+  const { form } = site;
+  return <section className="page" aria-labelledby="site-heading">
+    <h1 id="site-heading">Site text</h1>
+    <p className="page-lead">The words around your shows. The title and introduction of a shelf can also be edited on its board.</p>
+    <DraftNote item={site} onRetry={onRetry} onKeep={() => onKeep(site)} onDiscard={() => onDiscard(site)} />
+    {home && <DraftNote item={home} name="the homepage introduction" onRetry={onRetry} onKeep={() => onKeep(home)} onDiscard={() => onDiscard(home)} />}
+    <div className="card stack">
+      <h2>Homepage</h2>
+      <Field label="Homepage title" value={form.homeTitle} onChange={homeTitle => onChange({ homeTitle })} />
+      {home && <TextArea label="Introduction" value={home.form.description} onChange={onIntro} />}
+      <Field label="Footer text" value={form.footerText} required={false} onChange={footerText => onChange({ footerText })} />
+    </div>
+    <div className="card stack">
+      <h2>About page</h2>
+      <Field label="About title" value={form.aboutTitle} onChange={aboutTitle => onChange({ aboutTitle })} />
+      <TextArea label="About text" rows={5} value={form.aboutBody} onChange={aboutBody => onChange({ aboutBody })} />
+    </div>
+  </section>;
 }

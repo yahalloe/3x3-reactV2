@@ -15,20 +15,20 @@ export function NoteIdeas({slug, note, update}: {slug:string;note:string;update:
   // Visitors see the short built-in note until the show has its own.
   const builtIn = !note.trim() && Object.hasOwn(notes, slug) ? notes[slug] : undefined;
   return <>
-    {builtIn && <p className="field-hint built-in-note">Visitors see the built-in note for now: “{builtIn}”{" "}
+    {builtIn && <p className="field-hint">Visitors see the built-in note for now: “{builtIn}”{" "}
       <button type="button" className="editor-text-button" onClick={()=>update(builtIn)}>Edit it</button></p>}
-    <details className="import-panel">
+    <details className="fold">
       <summary>Add a spoiler, soundtrack or favorite</summary>
-      {idea && <div className="mb-4">
-        <p className="studio-caption">Draft to personalize</p>
-        <p className="my-2">{idea}</p>
+      {idea && <div className="idea">
+        <p className="field-hint">Draft to personalize</p>
+        <p>{idea}</p>
         <button type="button" className="editor-secondary-button" disabled={note.includes(idea)}
           onClick={()=>update((note.trim() && !idea.startsWith(note.trim()) ? note.trim()+"\n\n" : "")+idea)}>Use draft</button>
       </div>}
       <p className="field-hint">Each button adds a line to your archive note for you to finish. Spoilers stay hidden until opened. For Spotify, paste a public open.spotify.com track link.</p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="chips">
         {["Favorite character", "First watched", "Favorite soundtrack", "Spoiler", "Spotify"].map(label =>
-          <button type="button" key={label} className="editor-secondary-button"
+          <button type="button" key={label}
             onClick={()=>update((note ? note+"\n" : "")+label+": ")}>{label}</button>)}
       </div>
     </details>
