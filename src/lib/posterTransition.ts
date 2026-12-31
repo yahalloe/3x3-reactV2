@@ -17,7 +17,7 @@ function onScreen(element: HTMLElement) {
 }
 
 /** Navigate while one poster moves to its place on the next page. Falls back to a plain navigation. */
-export function movePoster(poster: HTMLElement | null, navigate: () => void, destination: string) {
+function movePoster(poster: HTMLElement | null, navigate: () => void, destination: string) {
   if (!poster || !document.startViewTransition || !loadedDetail() ||
       matchMedia("(prefers-reduced-motion: reduce)").matches) {
     navigate();

@@ -249,3 +249,81 @@ test("opening a show moves its poster without a skeleton, and back again", async
   assert.equal(new URL(page.url()).pathname, "/");
   assert.equal(await page.evaluate(() => window.moves), 2);
 });
+
+test("shuffle opens a carousel that is already spinning, slows down and lands on a show", async t => {
+  const page = await visit(t, { hasTouch:true });
+  await page.waitForLoadState("networkidle");
+  const shuffle = async () => {
+    await page.evaluate(() => {
+      window.passed = [];
+      window.opening = [];
+      (function watch() {
+        const show = document.querySelector("#show");
+        if (show) {
+          const dots = [...show.querySelectorAll(".dots button")].map(dot => Number(dot.style.getPropertyValue("--active")));
+          if (window.opening.length < 6) window.opening.push(dots.join());
+          const widest = dots.indexOf(Math.max(...dots));
+          if (window.passed.at(-1) !== widest) window.passed.push(widest);
+        }
+        window.watching = requestAnimationFrame(watch);
+      })();
+    });
+    await page.locator("#random").click();
+    await page.locator("#show").waitFor();
+  };
+  await shuffle();
+  const opened = new URL(page.url()).pathname;
+  await page.waitForFunction(from => location.pathname !== from, opened);
+  assert.ok(await page.evaluate(() => new Set(window.opening).size >= 5), "it moves from the first frame, without resting on a show");
+  assert.ok(await page.evaluate(() => window.passed.length > 12), "at least a dozen posters pass by");
+  const landed = await page.evaluate(() => ({
+    title: document.querySelector("#show h1").textContent,
+    dot: document.querySelector(".dots [aria-current]").title,
+    hidden: document.querySelector("#show").classList.contains("spinning"),
+    spin: window.history.state?.usr?.spin,
+  }));
+  assert.equal(landed.title, landed.dot);
+  assert.equal(landed.hidden, false);
+  assert.equal(landed.spin, undefined, "reloading does not spin again");
+  await page.goBack();
+  await page.locator(".grid").waitFor();
+
+  // Any other movement takes over, and the text comes back.
+  await page.evaluate(() => window.cancelAnimationFrame(window.watching));
+  await shuffle();
+  await page.waitForFunction(() => window.passed.length > 4);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => !document.querySelector("#show").classList.contains("spinning"));
+  await page.waitForFunction(() => !window.history.state?.usr?.spin);
+  const [title, dot] = await page.evaluate(() => [document.querySelector("#show h1").textContent, document.querySelector(".dots [aria-current]").title]);
+  assert.equal(title, dot);
+});
+
+test("shuffle opens the show directly when motion is reduced", async t => {
+  const page = await board(t, 390, 2);
+  await page.locator("#random").click();
+  await page.locator("#show").waitFor();
+  const { pathname } = new URL(page.url());
+  await page.waitForTimeout(600);
+  assert.equal(new URL(page.url()).pathname, pathname);
+  assert.equal(await page.locator("#show.spinning").count(), 0);
+});
+
+test("every title takes two lines of space, so the text below stays put", async t => {
+  const page = await board(t, 1440, 1, "anime/hyouka");
+  for (const width of [320, 390, 821, 1440]) {
+    await page.setViewportSize({ width, height:844 });
+    const heights = await page.evaluate(() => {
+      const heading = document.querySelector(".show-text h1");
+      const original = heading.textContent;
+      const heights = ["Hyouka", "Rascal Does Not Dream of Bunny Girl Senpai", "Re:ZERO -Starting Life in Another World- Season 4"].map(title => {
+        heading.firstChild.data = title;
+        heading.style.setProperty("--length", title.length);
+        return heading.offsetHeight;
+      });
+      heading.firstChild.data = original;
+      return heights;
+    });
+    assert.equal(new Set(heights).size, 1, heights + " at " + width);
+  }
+});

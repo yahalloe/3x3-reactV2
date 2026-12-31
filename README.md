@@ -162,7 +162,7 @@ Use [Studio](docs/editor.md) to change shows, notes, collections, artwork and mo
 | Footer links | [`archiveLinks.ts`](src/content/archiveLinks.ts) |
 | The short built-in notes on the cards. They also fill in when a show has no note in Studio | `notes` in [`archiveLabels.ts`](src/lib/archiveLabels.ts) |
 | How notes show links, spoilers and songs | [`OpinionText.tsx`](src/components/OpinionText.tsx) |
-| Swiping between shows | [`useCarousel.ts`](src/lib/useCarousel.ts) |
+| Swiping between shows, and the Shuffle spin | [`useCarousel.ts`](src/lib/useCarousel.ts) |
 | The animation when a poster opens | [`posterTransition.ts`](src/lib/posterTransition.ts), and `view-transition` in [`archive.css`](src/styles/archive.css) |
 | The Share and Shuffle buttons | [`ShelfActions.tsx`](src/components/ShelfActions.tsx) |
 | The picture people download or share | [`exportImage.ts`](src/lib/exportImage.ts) |
@@ -170,7 +170,7 @@ Use [Studio](docs/editor.md) to change shows, notes, collections, artwork and mo
 | A cover that needs sharper artwork | [`covers.ts`](src/lib/covers.ts) |
 | Poster sizes and quality | [`variants.mjs`](scripts/variants.mjs) and [`posterSizes.ts`](src/lib/posterSizes.ts) |
 | Page titles and descriptions in search results | [`pageMetadata.ts`](src/lib/pageMetadata.ts) and [`shelfTitle.ts`](src/lib/shelfTitle.ts) |
-| Studio’s anime search | [`catalogSearch.ts`](src/lib/catalogSearch.ts), which tries AniList, then Jikan, then Kitsu |
+| Studio’s anime search | [`catalogSearch.ts`](src/lib/catalogSearch.ts), which tries AniList, then Kitsu |
 | Studio’s show form, library and rearranging | [`ShowForm.tsx`](src/components/admin/ShowForm.tsx), [`ShowLibrary.tsx`](src/components/admin/ShowLibrary.tsx) and [`ShelfBoard.tsx`](src/components/admin/ShelfBoard.tsx) |
 | Saving and publishing drafts | [`DraftBar.tsx`](src/components/admin/DraftBar.tsx) and [`editorDrafts.ts`](src/lib/editorDrafts.ts) |
 | The years on the history page | [Save a year](docs/editor.md#save-a-year) |

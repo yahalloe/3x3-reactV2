@@ -1,6 +1,7 @@
 import { useState, useRef, useLayoutEffect, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
+import { SPIN_POSTERS, SPIN_SECONDS, spun } from "./spin";
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -24,6 +25,7 @@ export function useCarousel(
   root: RefObject<HTMLElement | null>,
   list: Anime[],
   index: number,
+  spinTo?: string,
 ) {
   const [visibleIndex, setVisibleIndex] = useState(index);
   // The router returns a new function after every navigation. Restarting the
@@ -34,11 +36,18 @@ export function useCarousel(
   const advance = useRef<(delta: number) => void>(() => {});
   const sync = useRef<(i: number) => void>(() => {});
   const latest = useRef(index);
+  const spin = useRef(spinTo);
   const keys = JSON.stringify(list.map((item) => item.slug));
 
   useLayoutEffect(() => {
     go.current = navigate;
-  }, [navigate]);
+    spin.current = spinTo;
+  }, [navigate, spinTo]);
+
+  // The article has changed to the show that a spin is landing on.
+  useLayoutEffect(() => {
+    root.current?.classList.remove("spinning");
+  }, [visibleIndex, root]);
 
   useLayoutEffect(() => {
     latest.current = index;
@@ -48,13 +57,14 @@ export function useCarousel(
   useLayoutEffect(() => {
     const first = latest.current;
     setVisibleIndex(first);
-    if (!root.current || first < 0) return;
+    const show = root.current;
+    if (!show || first < 0) return;
     const items: string[] = JSON.parse(keys);
     const count = items.length;
     if (count < 2) return;
-    const rail = root.current.querySelector<HTMLElement>(".rail")!;
-    const detail = root.current.querySelector<HTMLElement>(".show-layout")!;
-    const carousel = root.current.querySelector<HTMLElement>(".carousel")!;
+    const rail = show.querySelector<HTMLElement>(".rail")!;
+    const detail = show.querySelector<HTMLElement>(".show-layout")!;
+    const carousel = show.querySelector<HTMLElement>(".carousel")!;
     const frames = Array.from(rail.querySelectorAll<HTMLElement>(".frame"));
     const shades = frames.map((frame) => frame.querySelector<HTMLElement>(".shade")!);
     const dots = Array.from(carousel.querySelectorAll<HTMLElement>(".dots button"));
@@ -69,7 +79,7 @@ export function useCarousel(
     // Shows this carousel navigated to, until their route renders.
     const navigated: number[] = [];
     let target: number | null = null;
-    let glide: { from: number; to: number; velocity: number; startedAt: number } | null = null;
+    let glide: { from: number; to: number; velocity: number; startedAt: number; spin?: boolean } | null = null;
     let raf = 0;
     let windowWidth = 0;
     let width = 0;
@@ -137,7 +147,12 @@ export function useCarousel(
       const elapsed = Math.max(0, now - glide.startedAt) / 1000;
       const distance = glide.from - glide.to;
       let speed = 0;
-      if (coarse.matches) {
+      if (glide.spin) {
+        const time = elapsed / SPIN_SECONDS;
+        position = glide.from - distance * spun(time);
+        // Finish by the clock. The last part is slower than a spring's.
+        speed = time < 1 ? Infinity : 0;
+      } else if (coarse.matches) {
         // A bounded ease-out avoids long settling tails between quick flicks.
         position = glide.to + distance * (1 - Math.min(1, elapsed / 0.23)) ** 3;
       } else {
@@ -148,7 +163,7 @@ export function useCarousel(
         position = glide.to + (distance + pull * elapsed) * decay;
         speed = (glide.velocity - STIFFNESS * pull * elapsed) * decay;
       }
-      currentVelocity = speed;
+      currentVelocity = glide.spin ? 0 : speed;
       if (Math.abs(position - glide.to) * step < 0.3 && Math.abs(speed) * step < 10) {
         position = glide.to;
         stopGlide();
@@ -159,8 +174,30 @@ export function useCarousel(
       schedule();
     }
 
+    // Shuffle opens the page with the carousel already spinning.
+    let spinning = false;
+    function startSpin(to: number) {
+      const distance = mod(to - position, count);
+      target = position + distance + Math.ceil((SPIN_POSTERS - distance) / count) * count;
+      glide = { from: position, to: target, velocity: 0, startedAt: performance.now(), spin: true };
+      spinning = true;
+      show!.classList.add("spinning");
+      rail.classList.add("gliding");
+      // Lay out every poster so that their artwork loads before they pass by.
+      frames.forEach((frame) => { frame.style.display = "block"; });
+      schedule();
+    }
+    // Any other movement takes over from a spin.
+    function endSpin() {
+      if (!spinning) return;
+      spinning = false;
+      show!.classList.remove("spinning");
+      if (glide?.spin) target = null;
+    }
+
     let currentVelocity = 0;
     function stopGlide() {
+      endSpin();
       glide = null;
       currentVelocity = 0;
       target = null;
@@ -171,9 +208,10 @@ export function useCarousel(
       const next = mod(Math.round(position), count);
       position = next;
       paint();
-      if (committed === next) return;
+      // Landing also clears the request to spin, so a reload doesn't repeat it.
+      if (committed === next && !spin.current) return;
+      if (committed !== next) navigated.push(next);
       committed = next;
-      navigated.push(next);
       go.current("/anime/" + items[next], {
         replace: true,
         state: { carousel: true },
@@ -182,6 +220,7 @@ export function useCarousel(
 
     function moveTo(to: number, velocity = currentVelocity) {
       if (drag || touch?.locked) return;
+      endSpin();
       if (reduced.matches || Math.abs(position - to) * step < 0.3) {
         stopGlide();
         position = to;
@@ -205,6 +244,7 @@ export function useCarousel(
 
     function advanceBy(delta: number) {
       swipe = null;
+      endSpin();
       moveTo((target ?? Math.round(position)) + delta);
     }
     advance.current = advanceBy;
@@ -432,12 +472,15 @@ export function useCarousel(
     observer.observe(rail);
     measure();
     paint();
+    const landing = spin.current ? items.indexOf(spin.current) : -1;
+    if (landing >= 0 && !reduced.matches) startSpin(landing);
     return () => {
       controller.abort();
       gesture.abort();
       observer.disconnect();
       clearTimeout(swipeTimer);
       cancelAnimationFrame(raf);
+      show.classList.remove("spinning");
       sync.current = move.current = advance.current = () => {};
       rail.classList.remove("dragging", "gliding");
     };

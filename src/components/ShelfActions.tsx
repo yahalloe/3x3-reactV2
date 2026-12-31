@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Anime } from "../content/ContentProvider";
 import { collectionPath } from "../lib/publicNavigation";
-import { boardPoster, movePoster, showPoster } from "../lib/posterTransition";
+import { spinStart } from "../lib/spin";
 import { keepThumbnail } from "../lib/thumbnail";
 import { Icon } from "./ArchiveIcon";
 
@@ -33,10 +33,10 @@ export function ShelfActions({
           id="random"
           aria-label="Shuffle"
           onClick={() => {
-            const { slug } = slots[Math.floor(Math.random() * slots.length)];
-            const cover = document.querySelector<HTMLElement>(boardPoster(slug));
-            keepThumbnail(cover?.querySelector("img"));
-            movePoster(cover, () => void navigate("/anime/" + slug), showPoster);
+            const pick = Math.floor(Math.random() * slots.length);
+            document.querySelectorAll<HTMLImageElement>(".grid .cover img").forEach(keepThumbnail);
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) void navigate("/anime/" + slots[pick].slug);
+            else void navigate("/anime/" + slots[spinStart(pick, slots.length)].slug, { state: { spin: slots[pick].slug } });
           }}
         >
           <Icon name="shuffle" />

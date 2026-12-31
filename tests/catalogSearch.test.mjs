@@ -21,12 +21,19 @@ test("catalog imports stable MAL identities and caches normalized searches", asy
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("GraphQL failure falls back to Jikan", async t => {
-  t.mock.method(globalThis, "fetch", async url => String(url).includes("anilist")
-    ? Response.json({ errors: [{}] })
-    : Response.json({ data: [{ mal_id: 11, title: "Example" }] }));
-  const matches = await searchCatalog("Example", new AbortController().signal);
-  assert.equal(matches[0].malId, 11);
+test("an AniList failure or empty answer falls back to Kitsu", async t => {
+  let anilist = { errors: [{}] };
+  t.mock.method(globalThis, "fetch", async url => Response.json(String(url).includes("anilist") ? anilist
+    : { data: [{ id: "11", attributes: { canonicalTitle: "Example" } }] }));
+  const signal = new AbortController().signal;
+  assert.equal((await searchCatalog("Example", signal))[0].kitsuId, "11");
+  anilist = { data: { Page: { media: [] } } };
+  assert.equal((await searchCatalog("Example two", signal))[0].kitsuId, "11");
+});
+
+test("reports a failure when neither service answers", async t => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  await assert.rejects(searchCatalog("Both down", new AbortController().signal), /Catalog search is unavailable/);
 });
 
 test("cancelled searches never start a fallback", async t => {
