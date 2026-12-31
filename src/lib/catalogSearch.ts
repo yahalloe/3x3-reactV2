@@ -1,4 +1,5 @@
-import { searchJikanAnime, type JikanSearchResult } from "./jikan.ts";
+import type { JikanSearchResult } from "./jikan.ts";
+import { searchKitsuAnime } from "./kitsu.ts";
 
 interface Media {
   idMal: number | null;
@@ -58,7 +59,7 @@ export async function searchCatalog(value: string, signal: AbortSignal): Promise
   }
 
   try {
-    return await searchJikanAnime(term, AbortSignal.any([signal, AbortSignal.timeout(8500)]));
+    return await searchKitsuAnime(term, AbortSignal.any([signal, AbortSignal.timeout(8500)]));
   } catch {
     signal.throwIfAborted();
     throw new Error("Catalog search is unavailable. Retry or enter details manually.");
