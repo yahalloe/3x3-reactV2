@@ -1,91 +1,31 @@
-import { type AnimeForm } from "../../lib/editorPayloads";
+import { useEffect, useRef } from "react";
 import { label, notes } from "../../lib/archiveLabels";
-import type { Anime, Collection } from "../../content/ContentProvider";
-import { SavedArtwork } from "../SavedArtwork";
-import { OpinionText } from "../OpinionText";
-import { preferredCover, preferredPortrait } from "../../lib/covers";
+import { preferredPortrait } from "../../lib/covers";
+import type { Shelf, Show } from "../../lib/studioModel";
 import { ShelfIcon } from "../ArchiveIcon";
+import { OpinionText } from "../OpinionText";
+import { SavedArtwork } from "../SavedArtwork";
+import { EditorIcon } from "./EditorIcon";
 
-export function PosterFan({ library }: { library: Anime[] }) {
-  const favorites = library.filter((a) => a.collectionSlug === "favorites").slice(0, 3);
-  return (
-    <div className="poster-fan" aria-hidden="true">
-      {favorites.map((a) => (
-        <SavedArtwork
-          key={a.id}
-          sizes="150px"
-          className="fan-cover"
-          title=""
-          sources={[preferredCover(a.slug, a.cardImageUrl, a.artworkLocked), a.cardImageUrl]}
-        />
-      ))}
-    </div>
-  );
-}
-
-export function EntryPreview({
-  form,
-  shelf,
-  library,
-  expanded = false,
-}: {
-  form: AnimeForm;
-  shelf?: Collection;
-  library: Anime[];
-  expanded?: boolean;
-}) {
+/** The show as its page will present it, with links, spoilers and formatting working. */
+export function EntryPreview({ show: { form }, shelf, onClose }: { show: Show; shelf?: Shelf; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
   const detail = form.detailImageUrl || form.cardImageUrl;
-  const source = expanded ? preferredPortrait(form.slug, detail, form.artworkLocked) ?? detail : form.cardImageUrl;
   const note = form.editorNote || notes[form.slug];
-  if (!source && !expanded)
-    return (
-      <aside className="entry-invite">
-        <PosterFan library={library} />
-        <h3>{form.title || "Your next pick"}</h3>
-        <p>
-          {form.title
-            ? "Choose artwork to preview this show."
-            : "Pick a show from the catalog to see its cover here."}
-        </p>
-      </aside>
-    );
-  return (
-    <article className={expanded ? "entry-proof expanded" : "entry-proof"}>
-      {source && (
-        <SavedArtwork
-          sizes="320px"
-          className="proof-art"
-          title={form.title}
-          sources={[source, form.cardImageUrl]}
-          focalX={form.focalX}
-          focalY={form.focalY}
-        />
-      )}
+  return <dialog ref={dialog} className="page-preview" aria-label={`Preview of ${form.title || "this show"}`} onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+    <article>
+      <button type="button" className="round" aria-label="Close preview" onClick={() => dialog.current?.close()}><EditorIcon name="close" /></button>
+      <SavedArtwork sizes="320px" className="proof-art" title={form.title} focalX={form.focalX} focalY={form.focalY}
+        sources={[preferredPortrait(form.slug, detail, form.artworkLocked) ?? detail, form.cardImageUrl]} />
       <div>
-        {shelf && (
-          <p className="proof-shelf">
-            <ShelfIcon slug={shelf.slug} />
-            {label(shelf)}
-            {form.sortOrder >= 0 && <span> · Spot {form.sortOrder + 1}</span>}
-          </p>
-        )}
-        <h3>{form.title || "Untitled show"}</h3>
-        {note && (
-          <section className="proof-note">
-            <h4>Archive note</h4>
-            <OpinionText text={note} />
-          </section>
-        )}
-        {expanded && form.synopsis && (
-          <section>
-            <h4>Synopsis</h4>
-            <p>{form.synopsis}</p>
-          </section>
-        )}
-        {expanded && !!form.streamingProviders.length && (
-          <p className="capitalize">{form.streamingProviders.join(" · ")}</p>
-        )}
+        {shelf && <p className="proof-shelf"><ShelfIcon slug={shelf.form.slug} />{label(shelf.form)}</p>}
+        <h2>{form.title || "Untitled show"}</h2>
+        {note && <section><h3>Archive note</h3><OpinionText text={note} /></section>}
+        {form.synopsis && <section><h3>Synopsis</h3><p>{form.synopsis}</p></section>}
+        {!!form.streamingProviders.length && <p className="capitalize">{form.streamingProviders.join(" · ")}</p>}
       </div>
     </article>
-  );
+  </dialog>;
 }

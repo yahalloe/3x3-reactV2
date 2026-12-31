@@ -95,7 +95,7 @@ Every Vercel build starts from the live copy. The saved copy in Git changes only
 ### When you publish
 
 1. Studio saves a private draft while you type.
-2. **Publish** replaces the public version with your draft. The previous version stays in Studio’s history.
+2. **Publish** lists everything you changed, then replaces the public version with your drafts. The previous versions stay in Studio, under **Drafts**.
 3. Studio calls [`api/rebuild.js`](api/rebuild.js), which checks that you are an editor and asks Vercel to rebuild the site.
 4. Visitors get the new content the next time they open or return to the site. The ready-made pages and link previews catch up when the rebuild finishes.
 
@@ -171,8 +171,8 @@ Use [Studio](docs/editor.md) to change shows, notes, collections, artwork and mo
 | Poster sizes and quality | [`variants.mjs`](scripts/variants.mjs) and [`posterSizes.ts`](src/lib/posterSizes.ts) |
 | Page titles and descriptions in search results | [`pageMetadata.ts`](src/lib/pageMetadata.ts) and [`shelfTitle.ts`](src/lib/shelfTitle.ts) |
 | Studio’s anime search | [`catalogSearch.ts`](src/lib/catalogSearch.ts), which tries AniList, then Kitsu |
-| Studio’s show form, library and rearranging | [`ShowForm.tsx`](src/components/admin/ShowForm.tsx), [`ShowLibrary.tsx`](src/components/admin/ShowLibrary.tsx) and [`ShelfBoard.tsx`](src/components/admin/ShelfBoard.tsx) |
-| Saving and publishing drafts | [`DraftBar.tsx`](src/components/admin/DraftBar.tsx) and [`editorDrafts.ts`](src/lib/editorDrafts.ts) |
+| Studio’s board, dragging and side panel | [`Board.tsx`](src/components/admin/Board.tsx), [`useTileDrag.ts`](src/components/admin/useTileDrag.ts) and [`ShowPanel.tsx`](src/components/admin/ShowPanel.tsx). [`Workspace.tsx`](src/components/admin/Workspace.tsx) puts them together |
+| Saving drafts, and what **Publish** sends | [`draftStore.ts`](src/lib/draftStore.ts), [`studioModel.ts`](src/lib/studioModel.ts) and [`publishChanges.ts`](src/lib/publishChanges.ts) |
 | The years on the history page | [Save a year](docs/editor.md#save-a-year) |
 | Redirects and caching | [`vercel.json`](vercel.json) |
 

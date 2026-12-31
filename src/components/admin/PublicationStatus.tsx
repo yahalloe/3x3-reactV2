@@ -1,36 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
-const messages = {
-  idle: "",
-  waiting: "Saved. Updating your site…",
-  queued: "Saved. Visitors see the change now, and link previews catch up in a few minutes.",
-  local: "Saved locally. This preview never deploys.",
-  setup: "Saved. Visitors see the change now, but link previews only update from the live site’s editor.",
-  delayed: "Saved. The site update is taking a while. Check Deployments in Vercel before retrying.",
-  failed: "Saved, but the site update couldn’t be confirmed. Link previews may be out of date.",
+// Visitors already see the change by now. These are about the copies made while the site builds.
+const problems = {
+  setup: "Published. Link previews only update from the live site’s editor.",
+  delayed: "Published. Updating the link previews is taking a while. Check Deployments in Vercel before retrying.",
+  failed: "Published, but the link previews may be out of date.",
 };
 
-export function usePublicationStatus() {
-  const [status, setStatus] = useState<keyof typeof messages>("idle");
+/** Asks Vercel to rebuild the site after publishing. It only speaks up when that goes wrong. */
+export function useRebuild() {
+  const [problem, setProblem] = useState<keyof typeof problems | null>(null);
   const latest = useRef(0);
-  // Good news clears itself. Problems stay until they are dismissed.
-  useEffect(() => {
-    if (status !== "queued" && status !== "local") return;
-    const timer = setTimeout(() => setStatus("idle"), 8000);
-    return () => clearTimeout(timer);
-  }, [status]);
-  async function rebuild() {
+  const rebuild = useCallback(async () => {
     // A newer publication can start before the previous hook responds.
     const request = ++latest.current;
-    const report = (next: keyof typeof messages) => {
-      if (latest.current === request) setStatus(next);
+    const report = (next: keyof typeof problems | null) => {
+      if (latest.current === request) setProblem(next);
     };
-    if (import.meta.env.DEV && import.meta.env.MODE === "studio") {
-      report("local");
-      return;
-    }
-    report("waiting");
+    report(null);
+    if (import.meta.env.DEV && import.meta.env.MODE === "studio") return;
     try {
       const token = (await supabase?.auth.getSession())?.data.session?.access_token;
       if (!token) throw Error();
@@ -44,26 +33,10 @@ export function usePublicationStatus() {
       });
       if (result.status === 503) report("setup");
       else if (result.status === 504) report("delayed");
-      else if (result.status === 202 && (await result.json()).queued) report("queued");
-      else report("failed");
+      else if (result.status !== 202 || !(await result.json()).queued) report("failed");
     } catch (error) {
       report(error instanceof Error && error.name === "TimeoutError" ? "delayed" : "failed");
     }
-  }
-  const banner = status !== "idle" && (
-    <div className="build-status" role="status">
-      {messages[status]}
-      {(status === "failed" || status === "setup" || status === "delayed") && (
-        <button type="button" className="editor-text-button" onClick={rebuild}>
-          Retry update
-        </button>
-      )}
-      {status !== "waiting" && (
-        <button type="button" aria-label="Dismiss update status" onClick={() => setStatus("idle")}>
-          ×
-        </button>
-      )}
-    </div>
-  );
-  return { banner, rebuild };
+  }, []);
+  return { rebuild, message: problem && problems[problem], dismiss: useCallback(() => setProblem(null), []) };
 }

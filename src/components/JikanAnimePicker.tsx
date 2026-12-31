@@ -47,7 +47,7 @@ export function JikanAnimePicker({ onSelect }: { onSelect: (anime: JikanSearchRe
       if (event.key === "Escape") { search(""); }
     }} /></div>
     <p id={`${id}-status`} role="status" className="mt-2 text-xs leading-5 text-zinc-400">
-      {selected ? `Selected ${selected.title}. Images and synopsis have been filled in.` : status === "idle" ? "Search by English or Japanese title, or fill in the fields below." : status === "loading" ? "Searching anime…" : status === "ready" ? results.length ? `${results.length} suggested matches. Pick a cover to add it.` : "No matches found. Try another title." : error}
+      {selected ? `Selected ${selected.title}. Images and synopsis have been filled in.` : status === "idle" ? "Search by English or Japanese title." : status === "loading" ? "Searching anime…" : status === "ready" ? results.length ? `${results.length} ${results.length === 1 ? "match" : "matches"}. Pick one to use it.` : "No matches found. Try another title." : error}
     </p>
     {status === "idle" && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs text-zinc-500">Try</span>{["Your Name", "Frieren", "Hyouka"].map((title) => <button type="button" key={title} onClick={() => search(title)} className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-300 hover:border-coral-300/50 hover:text-coral-200">{title}</button>)}</div>}
     {status === "loading" && <div className="mt-4 flex animate-pulse items-center gap-3 rounded-xl bg-white/5 p-3" aria-hidden="true"><div className="h-16 w-11 rounded bg-white/10" /><div className="grid flex-1 gap-3"><div className="h-3 w-3/4 rounded bg-white/10" /><div className="h-2 w-1/2 rounded bg-white/5" /></div></div>}
@@ -64,6 +64,6 @@ export function JikanAnimePicker({ onSelect }: { onSelect: (anime: JikanSearchRe
         </button>
       </li>)}
     </ul>
-    {selected && <div className="mt-3 flex items-center gap-3 rounded-xl bg-coral-300/10 p-3"><Cover src={selected.imageUrl} title="" className="h-20 w-14 rounded-lg" /><div className="min-w-0 flex-1"><p className="text-sm font-bold">{selected.title}</p><p className="mt-1 text-xs text-coral-200">✓ Imported to your draft</p>{(!selected.imageUrl || !selected.synopsis) && <p className="mt-1 text-xs text-zinc-400">Some details are missing. You can fill them in below.</p>}</div><button type="button" className="editor-text-button" onClick={() => { setSelected(null); input.current?.focus(); }}>Change</button></div>}
+    {selected && <div className="mt-3 flex items-center gap-3 rounded-xl bg-coral-300/10 p-3"><Cover src={selected.imageUrl} title="" className="h-20 w-14 rounded-lg" /><div className="min-w-0 flex-1"><p className="text-sm font-bold">{selected.title}</p><p className="mt-1 text-xs text-coral-200">✓ Imported to your draft</p>{(!selected.imageUrl || !selected.synopsis) && <p className="mt-1 text-xs text-zinc-400">Some details are missing. You can fill them in yourself.</p>}</div><button type="button" className="editor-text-button" onClick={() => { setSelected(null); input.current?.focus(); }}>Change</button></div>}
   </div>;
 }

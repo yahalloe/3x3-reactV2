@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const port = 5189;
+const port = Number(process.env.STUDIO_PORT ?? 5189);
 const url = "http://127.0.0.1:" + port;
 let server, browser;
 before(async () => {
@@ -39,10 +39,16 @@ async function phone(t, width = 390) {
   return page;
 }
 
-test("mobile editor imports, previews, publishes, hides and restores a show locally", async (t) => {
+test("a show can be added, published, hidden, trashed and restored on a phone", async (t) => {
   const page = await phone(t);
   const button = (name) => page.getByRole("button", { name, exact: true });
-  const confirm = async (name) => page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const menu = async (name) => { await button("More").tap(); await button(name).tap(); };
+  const publish = async () => {
+    await button("Publish").tap();
+    await dialog.getByRole("button", { name: "Publish", exact: true }).tap();
+    await page.getByText("Published in this preview").waitFor();
+  };
   await page.route("https://graphql.anilist.co/", (route) =>
     route.fulfill({
       json: {
@@ -61,39 +67,47 @@ test("mobile editor imports, previews, publishes, hides and restores a show loca
       },
     }),
   );
-  await page.goto(url + "/admin");
-  await page.getByText("Local preview", { exact: true }).first().waitFor();
-  await button("Switch to dark theme").click();
-  await button("+ Add show").click();
+  await page.goto(url + "/admin?shelf=music");
+  await menu("Dark theme");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await button("Add a show to spot 5").tap();
   await page.getByPlaceholder("Start typing an anime title…").fill("Firefly");
-  await page.getByRole("button", { name: /Select Firefly Test/ }).click();
-  await page.getByLabel("Archive note", { exact: true }).fill("I loved the ending.");
-  await page.getByText("Draft saved", { exact: true }).first().waitFor();
-  await button("Artwork").click();
-  await button("Increase vertical position").click();
-  await button("Placement").click();
-  await page.locator("#editor-anime form select").selectOption({ index: 4 });
-  await button("Center, available").click();
-  await button("Preview").click();
-  await page.locator(".expanded").getByText("I loved the ending.").waitFor();
-  await button("Publish show").click();
-  await confirm("Publish show");
-  await page.getByText(/Saved locally/).waitFor();
-  await button("Unpublish").click();
-  await confirm("Unpublish");
-  await button("Publish show").waitFor();
-  await button("Move to Trash").click();
-  await confirm("Continue");
-  await button("Drafts").click();
-  await button("Restore unpublished").click();
-  await confirm("Restore");
-  await page.getByText(/Restored as unpublished/).waitFor();
-  await button("Anime").click();
-  await page.getByRole("button", { name: /Firefly Test.*Hidden/ }).waitFor();
+  await button("Select Firefly Test, anime").tap();
+  await page.getByRole("textbox", { name: "Archive note" }).fill("I loved the ending.\nSpoiler: They meet.");
+  await page.getByText("Draft saved", { exact: true }).waitFor();
+  await button("Preview its page").tap();
+  await dialog.getByText("I loved the ending.").waitFor();
+  await dialog.getByText("Show spoiler").tap();
+  await dialog.getByText("They meet.").waitFor();
+  await button("Close preview").tap();
+  await button("Close").tap();
+  await page.waitForURL(url + "/admin?shelf=music");
+  await button("Edit Firefly Test, new").waitFor();
+  await publish();
+
+  // Hiding is a change like any other: visitors see it once it is published.
+  await button("Edit Firefly Test").tap();
+  await page.getByRole("switch", { name: /Show on your site/ }).tap();
+  await button("Close").tap();
+  await publish();
+  await button("Edit Firefly Test, hidden").tap();
+  await button("Move to Trash").tap();
+  await dialog.getByRole("button", { name: "Move to Trash" }).tap();
+  await page.getByText(/^Moved to Trash/).waitFor();
+  await button("Add a show to spot 5").waitFor();
+  await menu("Drafts");
+  await button("Restore Firefly Test").tap();
+  await dialog.getByRole("button", { name: "Restore" }).tap();
+  await page.getByText(/Firefly Test is back, hidden/).waitFor();
+  await button("Music").tap();
+  await button("Edit Firefly Test, hidden").waitFor();
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    for (const path of ["", "?tab=recovery", "?tab=site", "?tab=collections", "?show=hyouka"]) {
+      await page.goto(url + "/admin" + path);
+      await page.locator(".tile, .card").first().waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, path + " fits " + width);
+    }
   }
 });
 
@@ -169,32 +183,54 @@ test("sharing uses full decoded poster pixels on high-density phones", async (t)
   }
 });
 
-test("mobile library opens listed shows, preserves filters and publishes a note", async t => {
-  const page = await phone(t, 360);
-  const button = name => page.getByRole("button", {name,exact:true});
-  await page.goto(url+"/admin");
-  const search = page.getByLabel("Search your shows");
-  await search.fill("hyou");
-  const show = button("Edit Hyouka");
-  await show.tap();
-  await button("Change cover").tap();
-  assert.equal(await button("Artwork").getAttribute("aria-pressed"),"true");
-  await button("Details").tap();
-  await page.getByRole("button",{name:"Details",exact:true,pressed:true}).waitFor();
-  const note = page.getByRole("textbox",{name:"Archive note"});
-  await note.fill("A second look at the classics club.");
-  await page.getByText("Draft saved",{exact:true}).first().waitFor();
-  await button("← All shows").tap();
-  assert.equal(await search.inputValue(),"hyou");
-  await button("Edit Hyouka Draft").tap();
-  assert.equal(await note.inputValue(),"A second look at the classics club.");
-  await button("Publish changes").tap();
-  await page.getByRole("dialog").getByRole("button",{name:"Publish changes"}).tap();
-  await page.getByText(/Saved locally/).waitFor();
-  await button("← All shows").tap();
-  await show.tap();
-  assert.equal(await note.inputValue(),"A second look at the classics club.");
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+test("find jumps to a show, and one Publish button sends only the changes that are ticked", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6500);
+  await page.route("https://**/*", route => route.abort());
+  const button = name => page.getByRole("button", { name, exact: true });
+  const note = page.getByRole("textbox", { name: "Archive note" });
+  const review = page.getByRole("dialog");
+  await page.goto(url + "/admin");
+  await button("Edit Hyouka").waitFor();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("chuuni");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/admin?show=chuunibyou");
+  await page.locator(".tabs [aria-current=page]", { hasText: "Romcom" }).waitFor();
+  await note.fill("A dark flame of a show.");
+  await page.keyboard.press("Escape");
+  // The arrows change show once you are done typing.
+  await page.keyboard.press("ArrowRight");
+  await page.waitForURL("**/admin?show=the-dangers-in-my-heart");
+  await page.keyboard.press("Escape");
+  await page.waitForURL("**/admin?shelf=romcom");
+
+  // The title and introduction are edited on the board itself.
+  await page.getByRole("textbox", { name: "Shelf title" }).fill("Love");
+  await page.keyboard.press("Enter");
+  await page.getByRole("textbox", { name: "Shelf introduction" }).fill("Hearts, mostly.");
+  await page.locator(".tabs").getByRole("button", { name: "Love", exact: true }).waitFor();
+  await page.getByText("2 changes").waitFor();
+  await button("Publish").click();
+  await review.getByText("Archive note").waitFor();
+  await review.getByText("Title, Introduction").waitFor();
+  await review.getByRole("checkbox", { name: /^Love/ }).uncheck();
+  await review.getByRole("button", { name: "Publish 1 of 2" }).click();
+  await page.getByText("Published in this preview").waitFor();
+  await page.getByText("1 change", { exact: true }).waitFor();
+
+  const visitor = await browser.newPage();
+  t.after(() => visitor.close());
+  await visitor.goto(url + "/romcom");
+  await visitor.getByRole("heading", { name: "Romcom 3×3" }).waitFor();
+  await visitor.goto(url + "/anime/chuunibyou");
+  await visitor.getByText("A dark flame of a show.").waitFor();
+
+  // Typing the old words again leaves nothing to publish.
+  await page.getByRole("textbox", { name: "Shelf title" }).fill("Romcom");
+  await page.getByRole("textbox", { name: "Shelf introduction" }).fill("Peak shows from a peak watching era—funny, tender, and worth another episode.");
+  await page.locator(".pill[data-state=clean]").waitFor({ state: "attached" });
 });
 
 async function observeSwitchTicks(page) {
@@ -242,7 +278,8 @@ test("touch feedback activates a switch only on interaction and respects reduced
   assert.equal(await page.evaluate(()=>window.ticks),1);
   assert.equal(await page.locator("input[switch]").count(),0);
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.getByRole("button",{name:"Preview",exact:true}).tap();
+  await page.getByRole("button",{name:"Close",exact:true}).tap();
+  await page.waitForURL(url+"/admin");
   assert.equal(await page.evaluate(()=>window.ticks),1);
 });
 
@@ -493,126 +530,232 @@ test("wheel down goes to the previous show and wheel up goes to the next", async
   assert.equal(page.url(), url + "/anime/edgerunner");
 });
 
-test("a full shelf can be rearranged by dragging, tapping and arrow keys", async t => {
+const boardOrder = page => page.getByRole("group", { name: /3×3$/ }).locator(".tile").evaluateAll(tiles => tiles
+  .map(tile => [Number(tile.dataset.spot), tile.querySelector(".tile-name").textContent]).sort((a, b) => a[0] - b[0]).map(([, title]) => title));
+const swap = (list, a, b) => list.map((item, index) => list[index === a ? b : index === b ? a : index]);
+
+test("posters can be dragged at any time, and the new order goes live with Publish", async t => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   t.after(() => page.close());
   page.setDefaultTimeout(6500);
   await page.route("https://**/*", route => route.abort());
   const button = name => page.getByRole("button", { name, exact: true });
-  const board = page.getByRole("group", { name: "Arrange Romcom" });
-  const order = () => board.locator(".arrange-tile").evaluateAll(tiles => tiles
-    .map(tile => tile.getAttribute("aria-label").match(/^(.*), spot (\d)$/).slice(1))
-    .sort((a, b) => a[1] - b[1]).map(([title]) => title));
-  const shelf = () => page.locator(".library-shelf", { has: page.getByRole("heading", { name: /^Romcom/ }) })
-    .locator(".library-posters .library-name").allInnerTexts();
-  await page.goto(url + "/admin");
-  await button("Rearrange Romcom").click();
-  const start = await order();
-  assert.equal(start.length, 9);
-  assert.equal(await button("Save order").isDisabled(), true);
+  const middle = async spot => {
+    const box = await page.locator(`[data-spot="${spot}"]`).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const visitorOrder = async () => {
+    const visitor = await browser.newPage();
+    await visitor.goto(url + "/drama");
+    await visitor.waitForLoadState("networkidle");
+    const names = await visitor.locator("#collection .grid .name").allInnerTexts();
+    await visitor.close();
+    return names;
+  };
+  await page.goto(url + "/admin?shelf=drama");
+  await page.locator(".tile-empty:enabled").first().waitFor();
+  await page.waitForTimeout(700);
+  const start = await boardOrder(page), live = await visitorOrder();
 
-  // Drag the first show onto the third. The two trade places.
-  const tile = name => board.getByRole("button", { name: new RegExp("^" + name.replace(/[^\w ]/g, ".") + ", spot") });
-  const from = await tile(start[0]).boundingBox(), to = await tile(start[2]).boundingBox();
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  // The first show and the third trade places. The third already slides over during the drag.
+  const from = await middle(0), to = await middle(2);
+  await page.mouse.move(...from);
   await page.mouse.down();
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
-  await page.waitForFunction(([label, x]) => Math.abs(document.querySelector(`[aria-label^="${label}"]`).getBoundingClientRect().x - x) < 1,
-    [start[2] + ", spot", from.x]);
+  await page.mouse.move(...to, { steps: 8 });
+  await page.waitForFunction(([title, x]) => {
+    const box = [...document.querySelectorAll(".tile")].find(tile => tile.textContent.includes(title)).getBoundingClientRect();
+    return Math.abs(box.x + box.width / 2 - x) < 1;
+  }, [start[2], from[0]]);
   await page.mouse.up();
-  let expected = [start[2], start[1], start[0], ...start.slice(3)];
-  assert.deepEqual(await order(), expected);
+  let expected = swap(start, 0, 2);
+  assert.deepEqual(await boardOrder(page), expected);
+  assert.equal(page.url(), url + "/admin?shelf=drama", "dropping a poster does not open it");
 
-  // Tap one show, then another.
-  await tile(start[3]).click();
-  await tile(start[8]).click();
-  expected = expected.map(title => title === start[3] ? start[8] : title === start[8] ? start[3] : title);
-  assert.deepEqual(await order(), expected);
-  assert.equal(await board.locator("[aria-pressed=true]").count(), 0);
+  // Escape puts a poster back.
+  await page.waitForTimeout(450);
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: 5 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.deepEqual(await boardOrder(page), expected);
 
-  await tile(start[4]).press("ArrowDown");
-  [expected[4], expected[7]] = [expected[7], expected[4]];
-  assert.deepEqual(await order(), expected);
+  // Arrow keys move the focus, and Shift moves the show.
+  await page.locator('[data-spot="4"]').focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.spot), "5");
+  await page.keyboard.press("Shift+ArrowUp");
+  expected = swap(expected, 5, 2);
+  assert.deepEqual(await boardOrder(page), expected);
+  await page.keyboard.press("ArrowLeft");
 
-  await button("Save order").click();
-  await page.getByText(/Saved locally/).waitFor();
-  await button("Rearrange Romcom").waitFor();
-  assert.deepEqual(await shelf(), expected);
+  // The order waits in this browser, and visitors keep seeing the old one until it is published.
   await page.reload();
-  await button("Rearrange Romcom").waitFor();
-  await page.waitForFunction(title => [...document.querySelectorAll(".library-shelf")]
-    .find(shelf => shelf.querySelector("h3").textContent.startsWith("Romcom"))
-    ?.querySelector(".library-name").textContent === title, expected[0]);
-  assert.deepEqual(await shelf(), expected);
-  await button("Rearrange Romcom").click();
-  await board.getByRole("button").first().press("ArrowRight");
-  await button("Cancel").click();
-  assert.deepEqual(await shelf(), expected);
+  await page.locator(".tile-empty:enabled").first().waitFor();
+  assert.deepEqual(await boardOrder(page), expected);
+  assert.deepEqual(await visitorOrder(), live);
+  await button("Publish").click();
+  await page.getByRole("dialog").getByText("3 shows move").waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByText("Published in this preview").waitFor();
+  assert.deepEqual(await boardOrder(page), expected);
+  assert.deepEqual(await visitorOrder(), expected.filter(name => name.trim()));
+
+  // Dragging back, or choosing Undo, leaves nothing to publish.
+  await page.locator('[data-spot="0"]').press("Shift+ArrowRight");
+  await button("Publish").click();
+  await button("Undo Drama order").click();
+  await page.waitForFunction(() => document.querySelector(".pill").dataset.state !== "dirty");
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await boardOrder(page), expected);
+});
+
+test("on a phone, holding a poster picks it up and swiping over it still scrolls", async t => {
+  const page = await phone(t);
+  await page.goto(url + "/admin");
+  await page.getByRole("button", { name: "Edit Hyouka", exact: true }).waitFor();
+  await page.waitForTimeout(700);
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, x, y) => client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const box = async spot => page.locator(`[data-spot="${spot}"]`).boundingBox();
+  const start = await boardOrder(page);
+  let from = await box(4);
+  await touch("touchStart", from.x + 50, from.y + 60);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", from.x + 50, from.y + 60 - i * 25);
+  await touch("touchEnd");
+  await page.waitForFunction(() => window.scrollY > 30);
+  assert.deepEqual(await boardOrder(page), start);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
+
+  from = await box(0);
+  const to = await box(4);
+  await touch("touchStart", from.x + 50, from.y + 60);
+  await page.locator(".tile[data-held]").waitFor();
+  for (let i = 1; i <= 8; i++) await touch("touchMove", from.x + 50 + (to.x - from.x) * i / 8, from.y + 60 + (to.y - from.y) * i / 8);
+  await page.waitForTimeout(80);
+  await touch("touchEnd");
+  assert.deepEqual(await boardOrder(page), swap(start, 0, 4));
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  assert.equal(page.url(), url + "/admin");
+
+  // The panel comes up as a sheet, and pulling it down closes it.
+  await page.getByRole("button", { name: "Edit Frieren: Beyond Journey's End", exact: true }).tap();
+  await page.waitForTimeout(700);
+  const sheet = await page.locator(".sheet").boundingBox();
+  assert.ok(sheet.y > 90 && Math.abs(sheet.y + sheet.height - 844) < 1, "the board stays in view above the sheet");
+  await touch("touchStart", 195, sheet.y + 12);
+  for (let i = 1; i <= 6; i++) await touch("touchMove", 195, sheet.y + 12 + i * 30);
+  await touch("touchEnd");
+  await page.waitForURL(url + "/admin");
 });
 
 test("edits survive switching shows, Back and a refresh without waiting", async t => {
   const page = await phone(t);
   const button = name => page.getByRole("button", { name, exact: true });
   const note = page.getByRole("textbox", { name: "Archive note" });
+  const typed = "Typed just before leaving.";
   await page.goto(url + "/admin");
   await button("Edit Made in Abyss").tap();
   await page.waitForURL("**/admin?show=made-in-abyss");
-  await note.fill("Typed just before leaving.");
+  await note.fill(typed);
   await page.goBack();
-  await button("Edit Made in Abyss Draft").waitFor();
+  await button("Edit Made in Abyss, draft").waitFor();
   await button("Edit Hunter x Hunter").tap();
-  await page.getByRole("heading", { name: "Hunter x Hunter", exact: true }).waitFor();
-  assert.notEqual(await note.inputValue(), "Typed just before leaving.");
+  await page.waitForFunction(() => document.querySelector("textarea[name=title]")?.value === "Hunter x Hunter");
+  assert.notEqual(await note.inputValue(), typed);
+  // Moving on opens an untouched show too.
+  await button("Next show").tap();
+  await page.waitForFunction(() => document.querySelector("textarea[name=title]").value !== "Hunter x Hunter");
+  assert.notEqual(await note.inputValue(), typed);
   await page.goBack();
   await page.waitForURL(url + "/admin");
 
   // The draft opens by itself, also from its address in a new visit.
   await page.goto(url + "/admin?show=made-in-abyss");
-  await page.getByText("Unpublished changes", { exact: true }).waitFor();
-  assert.equal(await note.inputValue(), "Typed just before leaving.");
-  await page.reload();
-  await page.getByText("Unpublished changes", { exact: true }).waitFor();
-  assert.equal(await note.inputValue(), "Typed just before leaving.");
+  await page.getByText("Draft saved", { exact: true }).waitFor();
+  assert.equal(await note.inputValue(), typed);
 
-  await button("Publish changes").tap();
-  await page.getByText("Changing: Archive note.").waitFor();
-  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).tap();
+  // Even without a connection, the last words are still there after a refresh.
+  await page.route("**/rest/v1/rpc/**", route => route.abort());
+  await note.fill(typed + " And after.");
+  await page.getByText("Not saved", { exact: true }).waitFor();
+  page.once("dialog", leaving => leaving.accept());
+  await page.unroute("**/rest/v1/rpc/**");
+  await page.reload();
+  await page.getByText("Draft saved", { exact: true }).waitFor();
+  assert.equal(await note.inputValue(), typed + " And after.");
+
   await button("Discard changes").tap();
   await page.getByRole("dialog").getByRole("button", { name: "Discard" }).tap();
-  await page.getByText("Published", { exact: true }).first().waitFor();
-  assert.notEqual(await note.inputValue(), "Typed just before leaving.");
-  await button("← All shows").tap();
+  await page.getByText("On your site", { exact: true }).waitFor();
+  assert.notEqual(await note.inputValue(), typed);
+  await button("Close").tap();
   await button("Edit Made in Abyss").waitFor();
 });
 
-test("undoing an edit removes its draft, and unfinished shows stay in the library", async t => {
+test("a show started by hand stays on the board, says what it needs, and vanishes when it is left empty", async t => {
   const page = await phone(t);
   const button = name => page.getByRole("button", { name, exact: true });
-  await page.goto(url + "/admin");
-  await button("Edit Monogatari Series").tap();
-  const title = page.getByRole("textbox", { name: "Title" });
-  await title.fill("Monogatari");
-  await page.getByText("Draft saved", { exact: true }).first().waitFor();
-  await title.fill("Monogatari Series");
-  await page.getByRole("form", { name: "Edit show" }).getByText("Edits save as you type.").waitFor();
-  await button("← All shows").tap();
-  await button("Edit Monogatari Series").waitFor();
-
-  await page.getByRole("button", { name: /^Add a show to Music/ }).tap();
-  await page.getByRole("button", { name: /^Music · Spot/ }).waitFor();
+  const title = page.getByRole("textbox", { name: "Title", exact: true });
+  await page.goto(url + "/admin?shelf=music");
+  await button("Add a show to spot 7").tap();
+  await button("Fill it in by hand").tap();
+  await title.waitFor();
+  await button("Close").tap();
+  await button("Add a show to spot 7").tap();
+  await button("Fill it in by hand").tap();
   await title.fill("Half an idea");
-  await button("← All shows").tap();
-  const draft = button("Edit Half an idea Draft");
-  await draft.waitFor();
+  await page.getByText("It needs artwork.").waitFor();
+  await page.getByText("Draft saved", { exact: true }).waitFor();
   await page.reload();
-  await draft.tap();
-  await page.getByText("Draft saved", { exact: true }).first().waitFor();
+  await page.getByText("Draft saved", { exact: true }).waitFor();
   assert.equal(await title.inputValue(), "Half an idea");
-  await button("Discard draft").tap();
-  await page.getByRole("dialog").getByRole("button", { name: "Discard" }).tap();
-  await page.waitForURL(url + "/admin");
+  await button("Close").tap();
+  await button("Edit Half an idea, new").waitFor();
+
+  // It cannot go live by accident, and the list leads back to what is missing.
+  await button("Publish").tap();
+  const review = page.getByRole("dialog");
+  assert.equal(await review.getByRole("checkbox", { name: /^Half an idea/ }).isDisabled(), true);
+  await button("Choose artwork: Half an idea").tap();
+  await page.waitForURL("**/admin?show=*");
+  await button("Delete this draft").tap();
+  await review.getByRole("button", { name: "Delete" }).tap();
+  await button("Add a show to spot 7").waitFor();
   await page.waitForFunction(() => !document.body.textContent.includes("Half an idea"));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+});
+
+test("a new collection gets its web address, a tab once published, and shows from other shelves", async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6500);
+  await page.route("https://**/*", route => route.abort());
+  const button = name => page.getByRole("button", { name, exact: true });
+  const tab = page.locator(".tabs").getByRole("button", { name: "Cozy", exact: true });
+  const publish = async () => {
+    await button("Publish").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByText("Published in this preview").waitFor();
+  };
+  await page.goto(url + "/admin?tab=collections");
+  await button("New collection").click();
+  await page.getByRole("textbox", { name: "Title" }).fill("Cozy");
+  assert.equal(await page.getByRole("textbox", { name: "Web address" }).inputValue(), "cozy");
+  await page.getByRole("switch", { name: /Show this collection/ }).click();
+  await publish();
+  await tab.click();
+  await page.waitForURL("**/admin?shelf=cozy");
+
+  await page.goto(url + "/admin?show=erased");
+  await page.locator("[data-field=shelf]").getByRole("button", { name: "Cozy" }).click();
+  await page.locator(".tabs [aria-current=page]", { hasText: "Cozy" }).waitFor();
+  await publish();
+  const visitor = await browser.newPage();
+  t.after(() => visitor.close());
+  await visitor.goto(url + "/collection/cozy");
+  await visitor.locator("#collection .grid .name", { hasText: "Erased" }).waitFor();
 });
 
 test("framing shows the crop visitors see and follows a drag", async t => {
@@ -624,9 +767,10 @@ test("framing shows the crop visitors see and follows a drag", async t => {
   const crop = locator => locator.evaluate(image => window.getComputedStyle(image).objectPosition);
   const live = await crop(page.locator('[data-show="hyouka"] img'));
   await page.goto(url + "/admin?show=hyouka");
-  await page.getByRole("button", { name: "Artwork", exact: true }).click();
   const card = page.getByRole("img", { name: "Hyouka card on a computer" });
+  const tile = page.locator(".tile", { hasText: "Hyouka" }).locator("img");
   assert.equal(await crop(card), live);
+  await page.waitForTimeout(600);
   const box = await card.boundingBox();
   await page.mouse.move(box.x + 50, box.y + 50);
   await page.mouse.down();
@@ -635,7 +779,11 @@ test("framing shows the crop visitors see and follows a drag", async t => {
   const [x, y] = (await crop(card)).split(" ").map(parseFloat);
   assert.equal(x, 50);
   assert.ok(y < parseFloat(live.split(" ")[1]), "dragging down reveals more of the top");
+  assert.equal(await crop(tile), await crop(card), "the board follows");
+  await page.locator(".frame").press("ArrowDown");
+  assert.equal(await crop(card), `50% ${y + 5}%`);
+  assert.equal(page.url(), url + "/admin?show=hyouka", "arrow keys on the picture do not change show");
   await page.getByRole("button", { name: "Reset framing" }).click();
   assert.equal(await crop(card), live);
-  await page.waitForTimeout(1200);
+  await page.locator(".pill[data-state=clean]").waitFor({ state: "attached" });
 });
